@@ -1,0 +1,41 @@
+# Lean 4 / Lake build artifacts and dependencies
+/.lake/
+*.olean
+*.ilean
+*.trace
+
+# LaTeX auxiliary and intermediate build files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.dvi
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.ps
+*.run.xml
+*.snm
+*.synctex.gz
+*.synctex(busy)
+*.tdo
+*.thm
+*.toc
+*.vrb
+*.xdv
+*-blx.bib
+_minted*/
+auto/
+
+# Editor and OS files
+*~
+*.swp
+*.swo
+.DS_Store

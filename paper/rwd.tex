@@ -1,0 +1,535 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[vmargin=0.92in,hmargin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.markings}
+\usepackage[colorlinks=true,linkcolor=NavyBlue,citecolor=NavyBlue,urlcolor=NavyBlue]{hyperref}
+\usepackage[nameinlink,capitalise,noabbrev]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{conjecture}[proposition]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[proposition]{Definition}
+\newtheorem{problem}[proposition]{Problem}
+
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+
+\crefname{proposition}{Proposition}{Propositions}
+\Crefname{proposition}{Proposition}{Propositions}
+\crefname{conjecture}{Conjecture}{Conjectures}
+\Crefname{conjecture}{Conjecture}{Conjectures}
+\crefname{definition}{Definition}{Definitions}
+\Crefname{definition}{Definition}{Definitions}
+\crefname{problem}{Problem}{Problems}
+\Crefname{problem}{Problem}{Problems}
+\crefname{remark}{Remark}{Remarks}
+\Crefname{remark}{Remark}{Remarks}
+
+% Lean blueprint-compatible reference macros (\providecommand preserves compatibility
+% if this document is later processed with leanblueprint / plasTeX).
+\emergencystretch=2em
+\ExplSyntaxOn
+\cs_new_protected:Nn \rwd_format_ident:n
+  {
+    {\ttfamily
+      \str_set:Nn \l_tmpa_str {#1}
+      \str_map_inline:Nn \l_tmpa_str
+        {
+          \str_if_eq:nnTF {##1} {_}
+            { \textunderscore\allowbreak }
+            {
+              \str_if_eq:nnTF {##1} {.}
+                { .\allowbreak }
+                { ##1 }
+            }
+        }
+    }
+  }
+\NewDocumentCommand{\leancode}{m}{\rwd_format_ident:n {#1}}
+\providecommand{\lean}[1]
+  {
+    {
+      \normalfont\footnotesize\color{NavyBlue!80!black}
+      [\textsc{Lean}:\nobreakspace
+      \bool_set_true:N \l_tmpa_bool
+      \clist_map_inline:nn {#1}
+        {
+          \bool_if:NTF \l_tmpa_bool
+            { \bool_set_false:N \l_tmpa_bool }
+            { ,\hspace{0.35em plus 0.4em minus 0.1em} }
+          \rwd_format_ident:n {##1}
+        }]
+    }
+    \hspace{0.35em}\ignorespaces
+  }
+\providecommand{\leanok}{\ignorespaces}
+\providecommand{\uses}[1]{\ignorespaces}
+\providecommand{\proves}[1]{\ignorespaces}
+\ExplSyntaxOff
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\0}{\mathbf{0}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\calA}{\mathcal{A}}
+
+\title{\textbf{The Problem of the Randomly Walked Dog}\\[2pt]
+\large A Mathematical Formalization and Lean~4 Companion}
+\author{}
+\date{\vspace{-2em}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a clean mathematical formalization of the \emph{Problem of the Randomly Walked Dog}: given $n \ge 3$ nonzero displacement vectors in the plane summing to zero, a walk traverses them in a uniformly random order and succeeds if the resulting continuous closed polygonal path has no self-intersections. We record equivalent topological and segment-based formulations of this simplicity condition, establish basic symmetries and invariance properties (including $\GL_2(\R)$-invariance and reduction to unoriented cyclic orderings), verify the conjectured baseline lower bound of $2/(n-1)$ for all $n \ge 3$, and confirm the conjecture for $n \in \{3,4\}$. Every definition, equivalence, symmetry, and proved result is formalized and machine-checked without \texttt{sorry} in Lean~4 using Mathlib; each formal statement is cross-referenced using standard Lean blueprint conventions (\texttt{\textbackslash lean}, \texttt{\textbackslash leanok}, \texttt{\textbackslash uses}).
+\end{abstract}
+
+\section{Informal Problem}
+
+The problem is posed informally as follows:
+\begin{quote}
+A person walks their dog every day. Before a walk, the dog is asked for a list of $n$ steps, each being a positive distance with a direction. They start from home and repeat the following process $n$ times: (1)~pick a random step from the list; (2)~walk the step in a straight line; (3)~drop the step from the list. When all steps are done, they should be back home. The dog earns a treat if they visited home exactly twice and all other points on their continuous path exactly once.
+
+For fixed $n \ge 3$, find a list of $n$ steps that maximizes the probability of earning a treat.
+\end{quote}
+
+To translate this story into a rigorous mathematical statement while preserving its simplicity, four features deserve explicit attention:
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt]
+  \item \emph{Ambient space:} the walk takes place in the Euclidean plane $\R^2$, with home at the origin $\0=(0,0)$.
+  \item \emph{Repeated steps:} the input is an indexed \emph{list} (an $n$-tuple) rather than a set, so duplicate steps may occur with multiplicity and are drawn uniformly without replacement by index.
+  \item \emph{Continuous path vs.\ waypoints:} the treat condition applies to \emph{every} point along the continuous piecewise-linear trajectory, not merely the endpoints of individual steps.
+  \item \emph{Collinear consecutive steps:} consecutive steps in the \emph{same} direction simply subdivide a straight segment and preserve simplicity, whereas consecutive steps in \emph{opposite} directions backtrack and immediately fail.
+\end{enumerate}
+
+\section{Mathematical Formalization}
+
+Throughout, let $n \ge 3$ be an integer, write $[n] = \{1,2,\dots,n\}$, and let $S_n$ denote the symmetric group of all permutations of $[n]$. (In the Lean formalization, indices are $0$-based via \leancode{Fin n} and $\R^2$ is represented by \leancode{Rwd.Plane}, defined as $\R \times \R$.)
+
+\begin{definition}[Admissible step lists]
+\label{def:steplist}
+\lean{Rwd.Plane, Rwd.StepList}
+\leanok
+A \emph{step} is a nonzero vector $s_i \in \R^2 \setminus \{\0\}$ (equivalently, a positive length $\|s_i\| > 0$ together with a unit direction $s_i/\|s_i\| \in S^1$). An \emph{admissible list of $n$ steps} is an $n$-tuple
+\[
+  s = (s_1, s_2, \dots, s_n) \in (\R^2 \setminus \{\0\})^n
+  \qquad\text{such that}\qquad
+  \sum_{i=1}^n s_i = \0.
+\]
+We denote by $\calA_n$ the set of all admissible lists of $n$ steps.
+\end{definition}
+
+By commutativity of vector addition, the condition $\sum_{i=1}^n s_i = \0$ is necessary and sufficient for every ordering of the steps to end back at the origin $\0$.
+
+\begin{definition}[Random polygonal walk]
+\label{def:walk}
+\lean{Rwd.StepList.waypoint, Rwd.StepList.walk, Rwd.StepList.continuous_walk}
+\leanok
+\uses{def:steplist}
+Fix $s = (s_1,\dots,s_n) \in \calA_n$ and a permutation $\pi \in S_n$. Define the \emph{waypoints} (partial sums) $v_0, v_1, \dots, v_n \in \R^2$ by
+\[
+  v_0 = \0, \qquad
+  v_k = \sum_{j=1}^k s_{\pi(j)} \quad (1 \le k \le n),
+\]
+so that $v_n = \0 = v_0$. The \emph{continuous walk} associated with $(s,\pi)$ is the continuous, piecewise-affine map $\gamma_{s,\pi} \colon [0,n] \to \R^2$ defined on each interval $[k-1,k]$ ($k \in [n]$) by
+\[
+  \gamma_{s,\pi}(t) = v_{k-1} + \bigl(t - (k-1)\bigr)\, s_{\pi(k)}
+\]
+(the two formulas agree at each integer $t = k$, where both equal $v_k$). When $s$ is fixed, we abbreviate $\gamma_{s,\pi}$ to $\gamma_\pi$ and write $v_k(\pi)$ when displaying dependence on $\pi$.
+
+Picking entries from the list $s$ uniformly at random without replacement corresponds to sampling $\pi \sim \Unif(S_n)$, where each of the $n!$ permutations has probability $1/n!$.
+\end{definition}
+
+\begin{definition}[Simple walks and treat probability]
+\label{def:simple}
+\lean{Rwd.StepList.preimageInWalk, Rwd.StepList.IsSimpleWalk, Rwd.StepList.treatProb}
+\leanok
+\uses{def:walk}
+For $s \in \calA_n$ and $\pi \in S_n$, we say that the walk $\gamma_{s,\pi}$ is \emph{simple} (the dog \emph{earns a treat}) if
+\[
+  \bigl|\gamma_{s,\pi}^{-1}(\0)\bigr| = 2
+  \qquad\text{and}\qquad
+  \bigl|\gamma_{s,\pi}^{-1}(x)\bigr| = 1
+  \quad\text{for all } x \in \gamma_{s,\pi}([0,n]) \setminus \{\0\}.
+\]
+The \emph{treat probability} of $s \in \calA_n$ is
+\[
+  p(s) := \mathbb{P}_{\pi \sim \Unif(S_n)}\bigl(\gamma_{s,\pi} \text{ is simple}\bigr)
+  = \frac{1}{n!}\,\bigl|\{\pi \in S_n : \gamma_{s,\pi} \text{ is simple}\}\bigr|.
+\]
+\end{definition}
+
+\begin{remark}[Independence of walking speed]
+\label{rem:reparam}
+\lean{Rwd.StepList.isSimpleWalk_iff_reparam}
+\leanok
+\uses{def:simple}
+Although $\gamma_{s,\pi}$ assigns unit time to each step, any walk traversing the same steps in straight lines at arbitrary positive speeds (for example, at constant unit speed on $[0, \sum_{i=1}^n \|s_i\|]$) has the form $\gamma_{s,\pi} \circ \varphi$ for a strictly increasing bijection $\varphi$. Such a reparametrization preserves the cardinality of every preimage, so simplicity is completely independent of speed.
+\end{remark}
+
+For any two distinct points $a,b \in \R^2$, let
+\[
+  [a,b] = \{a + \lambda(b-a) : \lambda \in [0,1]\}
+  \qquad\text{and}\qquad
+  [a,b) = \{a + \lambda(b-a) : \lambda \in [0,1)\}
+\]
+denote the closed and half-open line segments from $a$ to $b$ (\leancode{Rwd.closedSeg}, \leancode{Rwd.halfOpenSeg}). For a walk $\gamma_\pi$, let $e_k = [v_{k-1},v_k]$ and $h_k = [v_{k-1},v_k)$ ($k \in [n]$) be its closed and half-open step segments (\leancode{Rwd.StepList.closedStepSeg}, \leancode{Rwd.StepList.halfOpenStepSeg}).
+
+\begin{proposition}[Equivalent characterizations of simplicity]
+\label{prop:equiv}
+\lean{Rwd.StepList.isSimpleWalk_iff_injOn_Ico, Rwd.StepList.isSimpleWalk_iff_isEmbedding_circleWalk, Rwd.StepList.isSimpleWalk_iff_pairwise_disjoint_halfOpen, Rwd.StepList.isSimpleWalk_iff_closedStepSeg_inter}
+\leanok
+\uses{def:simple}
+Let $n \ge 3$, $s \in \calA_n$, and $\pi \in S_n$. The following four statements are equivalent:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*,itemsep=2pt]
+  \item The walk $\gamma_\pi$ is simple: $|\gamma_\pi^{-1}(\0)| = 2$ and $|\gamma_\pi^{-1}(x)| = 1$ for every $x \in \gamma_\pi([0,n]) \setminus \{\0\}$.
+  \item The restriction $\gamma_\pi|_{[0,n)}$ is injective; equivalently, the induced map $\bar{\gamma}_\pi \colon \R/n\mathbb{Z} \to \R^2$ (well-defined since $\gamma_\pi(0)=\gamma_\pi(n)$) is injective, hence a simple closed (Jordan) curve.
+  \item The half-open segments $h_1, h_2, \dots, h_n$ are pairwise disjoint.
+  \item For all $1 \le j < k \le n$, the closed segments $e_j$ and $e_k$ satisfy
+  \[
+    e_j \cap e_k =
+    \begin{cases}
+      \{v_j\} & \text{if } k = j + 1,\\
+      \{\0\}  & \text{if } (j,k) = (1,n),\\
+      \emptyset & \text{otherwise.}
+    \end{cases}
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\leanok
+\emph{(i) $\Leftrightarrow$ (ii).} Since $\gamma_\pi(0) = \gamma_\pi(n) = \0$, condition~(i) says precisely that $\gamma_\pi^{-1}(\0) = \{0,n\}$ and every $x \in \gamma_\pi([0,n]) \setminus \{\0\}$ has a unique preimage in $(0,n)$. This holds if and only if $\gamma_\pi$ takes distinct values on $[0,n)$. Because $[0,n)$ is a complete set of representatives for the compact circle $\R/n\mathbb{Z}$ and $\R^2$ is Hausdorff, injectivity of $\gamma_\pi|_{[0,n)}$ is equivalent to $\bar{\gamma}_\pi$ being a topological embedding (a Jordan curve).
+
+\emph{(ii) $\Leftrightarrow$ (iii).} Because $s_{\pi(k)} \neq \0$, the restriction of $\gamma_\pi$ to $[k-1,k)$ is a bijection onto $h_k$ for each $k \in [n]$. Since $[0,n) = \bigsqcup_{k=1}^n [k-1,k)$, the map $\gamma_\pi|_{[0,n)}$ is injective if and only if the images $h_1,\dots,h_n$ are pairwise disjoint.
+
+\emph{(ii) $\Rightarrow$ (iv).} Assume $\gamma_\pi|_{[0,n)}$ is injective, let $1 \le j < k \le n$, and let $x \in e_j \cap e_k$. Choose $t_1 \in [j-1,j]$ and $t_2 \in [k-1,k]$ with $\gamma_\pi(t_1) = \gamma_\pi(t_2) = x$, so $t_1 \le j \le k-1 \le t_2$. If $t_1 = t_2$, then $t_1 = j = k-1 = t_2$, whence $k = j+1$ and $x = v_j$. If $t_1 < t_2$, injectivity on $[0,n)$ forces $t_2 = n$, so $\gamma_\pi(t_1) = \gamma_\pi(n) = \0 = \gamma_\pi(0)$ and thus $t_1 = 0$; hence $(j,k) = (1,n)$ and $x = \0$. Since $n \ge 3$, the cases $k = j+1$ and $(j,k) = (1,n)$ are mutually exclusive, and clearly $v_j \in e_j \cap e_{j+1}$ and $\0 \in e_1 \cap e_n$, establishing~(iv).
+
+\emph{(iv) $\Rightarrow$ (ii).} Suppose~(iv) holds and let $0 \le t_1 < t_2 < n$ satisfy $\gamma_\pi(t_1) = \gamma_\pi(t_2) = x$. Choose $j,k \in [n]$ with $t_1 \in [j-1,j)$ and $t_2 \in [k-1,k)$. Since $s_{\pi(j)} \neq \0$, $\gamma_\pi$ is injective on $[j-1,j]$, so $j < k$ and $x \in h_j \cap h_k \subseteq e_j \cap e_k$. By~(iv), either $k = j+1$ and $x = v_j$, which contradicts $x \in h_j = [v_{j-1},v_j)$, or $(j,k) = (1,n)$ and $x = \0 = v_n$, which contradicts $x \in h_n = [v_{n-1},v_n)$. Thus $\gamma_\pi|_{[0,n)}$ is injective.
+\end{proof}
+
+\begin{remark}[Collinear consecutive steps]
+\label{rem:collinear}
+\lean{Rwd.StepList.not_isSimpleWalk_of_opposite_adj}
+\leanok
+\uses{prop:equiv}
+By \cref{prop:equiv}, if two cyclically consecutive steps point in the \emph{same} direction (i.e., $s_{\pi(k+1)} = \lambda s_{\pi(k)}$ with $\lambda > 0$, indices modulo $n$), their half-open segments are disjoint and their closed segments meet only at their shared waypoint; thus straight pass-throughs are allowed. If they point in \emph{opposite} directions ($\lambda < 0$), the two segments overlap on a non-degenerate interval and simplicity fails.
+\end{remark}
+
+We can now state the optimization problem formally.
+
+\begin{problem}[The Randomly Walked Dog]
+\label{prob:rwd}
+\lean{Rwd.maxTreatProb, Rwd.isGreatest_maxTreatProb}
+\leanok
+\uses{def:simple}
+For each fixed integer $n \ge 3$, determine the maximum treat probability
+\[
+  p^*(n) := \max_{s \in \calA_n} p(s)
+\]
+and characterize the admissible step lists $s \in \calA_n$ that attain $p^*(n)$.
+\end{problem}
+
+The maximum in \cref{prob:rwd} is indeed attained (formalized as \leancode{Rwd.isGreatest_maxTreatProb}): for every $n \ge 3$, the set $\calA_n$ is nonempty (for instance, see \cref{prop:lower} below), and $p(s)$ takes values in the finite set $\{k/n! : 0 \le k \le n!\}$ (\leancode{Rwd.range_treatProb_finite}).
+
+\section{Symmetries and Structural Remarks}
+
+The functional $p \colon \calA_n \to [0,1]$ enjoys several natural symmetries that simplify the analysis of \cref{prob:rwd}.
+
+\begin{proposition}[Invariances and reduction to cyclic orderings]
+\label{prop:sym}
+\lean{Rwd.StepList.treatProb_relabel, Rwd.StepList.treatProb_mapLinear, Rwd.StepList.isSimpleWalk_comp_dihedral, Rwd.card_dihedralSubgroup, Rwd.StepList.treatProb_eq_cyclicOrdering_ratio}
+\leanok
+\uses{def:simple, prop:equiv}
+Let $n \ge 3$ and let $s = (s_1,\dots,s_n) \in \calA_n$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*,itemsep=3pt]
+  \item \emph{Relabeling invariance:} For every $\sigma \in S_n$, the permuted list $s_\sigma = (s_{\sigma(1)},\dots,s_{\sigma(n)})$ belongs to $\calA_n$ and satisfies $p(s_\sigma) = p(s)$. Thus $p(s)$ depends only on the underlying multiset of steps.
+  \item \emph{Linear invariance:} For every invertible linear map $A \in \GL_2(\R)$, the transformed list $As = (As_1,\dots,As_n)$ belongs to $\calA_n$ and satisfies $p(As) = p(s)$.
+  \item \emph{Dihedral invariance:} Let $\tau, \rho \in S_n$ be the cyclic shift $\tau(k) = (k \bmod n) + 1$ and the reversal $\rho(k) = n + 1 - k$. For every $\pi \in S_n$, the walks $\gamma_{s,\pi \circ \tau}$ and $\gamma_{s,\pi \circ \rho}$ are simple if and only if $\gamma_{s,\pi}$ is simple.
+\end{enumerate}
+In particular, the dihedral group $D_n = \langle \tau, \rho \rangle \le S_n$ of order $2n$ acts freely on $S_n$ by right composition, partitioning $S_n$ into $(n-1)!/2$ unoriented cyclic orderings of $[n]$, and $p(s)$ equals the fraction of these unoriented cyclic orderings that yield a simple closed polygonal curve.
+\end{proposition}
+
+\begin{proof}
+\leanok
+(1)~Left composition by $\sigma$ ($\pi \mapsto \sigma \circ \pi$) is a bijection on $S_n$, and $\gamma_{s_\sigma,\pi} = \gamma_{s,\sigma \circ \pi}$.
+
+(2)~Since $A \in \GL_2(\R)$ is linear and bijective, $As \in \calA_n$ and $\gamma_{As,\pi} = A \circ \gamma_{s,\pi}$. Thus $\gamma_{As,\pi}|_{[0,n)}$ is injective if and only if $\gamma_{s,\pi}|_{[0,n)}$ is injective.
+
+(3)~Let $\pi' = \pi \circ \tau$. Writing $(t + 1) \bmod n$ for the representative in $[0,n)$, a direct check on each unit interval gives
+\[
+  \gamma_{\pi'}(t) = \gamma_\pi\bigl((t + 1) \bmod n\bigr) - v_1(\pi)
+  \qquad (t \in [0,n]).
+\]
+Equivalently, each half-open step segment of $\gamma_{\pi'}$ is obtained by translating the cyclically shifted segment of $\gamma_\pi$ by $-v_1(\pi)$, preserving pairwise disjointness (and hence simplicity by \cref{prop:equiv}). Similarly, for $\pi'' = \pi \circ \rho$, the waypoints satisfy
+\[
+  v_k(\pi'') = \sum_{j=1}^k s_{\pi(n+1-j)} = \sum_{m=n-k+1}^n s_{\pi(m)} = -\sum_{m=1}^{n-k} s_{\pi(m)} = -v_{n-k}(\pi),
+\]
+and by piecewise linearity,
+\[
+  \gamma_{\pi''}(t) = -\gamma_\pi(n - t) \qquad (t \in [0,n]).
+\]
+Thus $\bar{\gamma}_{\pi''}$ is obtained from $\bar{\gamma}_\pi$ by reversing the circle parameter and applying central inversion $x \mapsto -x$ in $\R^2$, again preserving injectivity.
+
+Because $n \ge 3$, the subgroup $D_n = \langle \tau, \rho \rangle \le S_n$ has order $2n$, so every left coset $\pi D_n$ has size $2n$. Since $\tau$ and $\rho$ generate $D_n$, simplicity is constant on each coset by~(3), yielding the stated reduction.
+\end{proof}
+
+In particular, \cref{prop:sym}(3) shows that home plays no distinguished geometric role: changing the starting point along a closed polygonal cycle merely translates the curve so that the new starting waypoint lies at $\0$.
+
+\begin{remark}[Role of $n \ge 3$ and dimension $d = 2$]
+\label{rem:degenerate}
+\lean{Rwd.StepList.isEmpty_one, Rwd.StepList.treatProb_two_eq_zero}
+\leanok
+\uses{rem:collinear}
+The restrictions $n \ge 3$ and $d = 2$ are both essential:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item For $n = 1$, $\calA_1 = \emptyset$; for $n = 2$, every $s \in \calA_2$ has $s_2 = -s_1$, so both walks backtrack and $p(s) = 0$.
+  \item In dimension $d = 1$, every walk with $n \ge 2$ must reverse direction at least once, giving $p(s) = 0$.
+  \item In any dimension $d \ge 3$ with $n \ge 4$, the analogous problem is trivial: $p^*(n) = 1$. Indeed, for each $\pi \in S_n$ and each non-adjacent pair $e_j, e_k$, the affine lines containing $e_j$ and $e_k$ can meet only if the vectors $s_{\pi(j)}$, $s_{\pi(k)}$, and $v_{k-1} - v_{j-1}$ are linearly dependent, which cuts out a proper closed algebraic subset of $\calA_n(\R^d)$ (since $v_{k-1}-v_{j-1}$ contains at least one step outside $\{s_{\pi(j)}, s_{\pi(k)}\}$ and omits at least one). Likewise, collinearity of consecutive steps is a proper closed subset. Every $s$ outside this finite union of lower-dimensional sets satisfies $p(s) = 1$.
+\end{itemize}
+\end{remark}
+
+\section{The Conjecture and Baseline Results}
+
+\begin{conjecture}
+\label{conj:main}
+\lean{Rwd.MainConjecture}
+\uses{prob:rwd}
+For every integer $n \ge 3$,
+\[
+  p^*(n) = \frac{2}{n-1}.
+\]
+Moreover, this maximum is attained by the admissible list $s^{(n)} = (s_1, s_2, \dots, s_n) \in \calA_n$ defined by
+\[
+  s_1 = (2-n, 0), \qquad
+  s_2 = (0, 2-n), \qquad
+  s_i = (1, 1) \quad (3 \le i \le n).
+\]
+\end{conjecture}
+
+\begin{proposition}[Conjectured lower bound]
+\label{prop:lower}
+\lean{Rwd.conjecturedList, Rwd.isSimpleWalk_conjecturedList_iff, Rwd.treatProb_conjecturedList, Rwd.two_div_sub_one_le_maxTreatProb}
+\leanok
+\uses{def:steplist, prop:equiv, prop:sym}
+For every integer $n \ge 3$, the list $s^{(n)}$ satisfies $s^{(n)} \in \calA_n$ and
+\[
+  p\bigl(s^{(n)}\bigr) = \frac{2}{n-1}.
+\]
+Consequently, $p^*(n) \ge \frac{2}{n-1}$.
+\end{proposition}
+
+\begin{proof}
+\leanok
+Since $n \ge 3$, we have $2 - n \le -1 < 0$, so every entry of $s^{(n)}$ is nonzero, and
+\[
+  \sum_{i=1}^n s_i = (2-n, 0) + (0, 2-n) + (n-2)(1,1) = \0;
+\]
+hence $s^{(n)} \in \calA_n$. See \cref{fig:walks} for an illustration with $n = 5$.
+
+Fix a permutation $\pi \in S_n$. By cyclic-shift invariance (\cref{prop:sym}(3)), we may replace $\pi$ by a cyclic shift so that $\pi(1) = 1$. Let $m \in \{2,\dots,n\}$ be the unique index with $\pi(m) = 2$, and set $k = m - 2 \in \{0,1,\dots,n-2\}$, the number of $(1,1)$ steps separating $s_1$ from $s_2$ along the cycle.
+
+\medskip
+\noindent\emph{Case 1: $k = 0$ or $k = n - 2$ (equivalently, $s_1$ and $s_2$ are cyclically adjacent).}
+If $k = 0$, the walk takes the steps $s_1, s_2, (1,1), \dots, (1,1)$ in order. Its half-open step segments are
+\begin{align*}
+  h_1 &= \{(x, 0) : 2-n < x \le 0\}, \\
+  h_2 &= \{(2-n, y) : 2-n < y \le 0\}, \\
+  h_{j+2} &= \{(t, t) : 2-n+j-1 \le t < 2-n+j\} \qquad (1 \le j \le n-2).
+\end{align*}
+These $n$ sets are visibly pairwise disjoint: $h_1$ and $h_2$ are separated by $x > 2-n$ versus $x = 2-n$; every point of $\bigcup_{j=1}^{n-2} h_{j+2}$ satisfies $x = y \in [2-n,0)$, whereas the only points on $h_1$ or $h_2$ with $x = y$ would be $(0,0) \notin \bigcup_{j=1}^{n-2} h_{j+2}$ and $(2-n,2-n) \notin h_2$; and the diagonal intervals $[2-n+j-1, 2-n+j)$ are pairwise disjoint. By \cref{prop:equiv}(iii), the walk is simple.
+
+If $k = n - 2$, reversing the $k = 0$ sequence $(s_1, s_2, (1,1),\dots,(1,1))$ and cyclically moving its final entry $s_1$ back to the front produces $(s_1, (1,1),\dots,(1,1), s_2)$; hence this walk is also simple by \cref{prop:sym}(3).
+
+\medskip
+\noindent\emph{Case 2: $1 \le k \le n - 3$ ($s_1$ and $s_2$ are not cyclically adjacent).}
+Here $v_0 = (0,0)$, $v_1 = (2-n,0)$, $v_{k+1} = (2-n+k, k)$, and $v_{k+2} = (2-n+k, k+2-n)$. Consider the point $q = (2-n+k, 0)$. Since $1 \le k \le n - 3$, both $\lambda := \frac{n-2-k}{n-2}$ and $\mu := \frac{k}{n-2}$ lie strictly in $(0,1)$, and
+\[
+  q = v_0 + \lambda s_1 = v_{k+1} + \mu s_2.
+\]
+Hence $q \in h_1 \cap h_{k+2}$, so the walk is not simple by \cref{prop:equiv}(iii).
+
+\medskip
+Combining the two cases, $\gamma_{s^{(n)},\pi}$ is simple if and only if $\pi^{-1}(1)$ and $\pi^{-1}(2)$ are cyclically adjacent modulo $n$. For $\pi \sim \Unif(S_n)$, conditioned on $\pi^{-1}(1)$, the position $\pi^{-1}(2)$ is uniformly distributed over the $n - 1$ remaining indices, exactly $2$ of which are cyclically adjacent to $\pi^{-1}(1)$ (distinct since $n \ge 3$). Therefore $p(s^{(n)}) = 2/(n-1)$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  scale=0.84,
+  >=Stealth,
+  steparrow/.style={
+    thick,
+    postaction={decorate},
+    decoration={
+      markings,
+      mark=at position #1 with {\arrow{Stealth[length=5pt,width=4pt]}}
+    }
+  },
+  steparrow/.default=0.56,
+  gridstyle/.style={very thin, black!15},
+  vtx/.style={circle, fill=NavyBlue, inner sep=1.5pt},
+  home/.style={circle, fill=white, draw=NavyBlue, very thick, inner sep=2.2pt},
+  cross/.style={circle, fill=BrickRed, inner sep=2pt}
+]
+
+% Panel (a): (s_1, s_2, s_3, s_4, s_5)
+\begin{scope}[shift={(0,0)}]
+  \draw[gridstyle] (-3,-3) grid (0,0);
+  \draw[steparrow, NavyBlue] (0,0) -- (-3,0);
+  \draw[steparrow, NavyBlue] (-3,0) -- (-3,-3);
+  \draw[steparrow, NavyBlue] (-3,-3) -- (-2,-2);
+  \draw[steparrow, NavyBlue] (-2,-2) -- (-1,-1);
+  \draw[steparrow, NavyBlue] (-1,-1) -- (0,0);
+  \node[vtx] at (-3,0) {};
+  \node[vtx] at (-3,-3) {};
+  \node[vtx] at (-2,-2) {};
+  \node[vtx] at (-1,-1) {};
+  \node[home] at (0,0) {};
+  \node[above right, font=\footnotesize] at (0,0) {$\0$};
+  \node[above, font=\scriptsize, NavyBlue] at (-1.5,0.06) {$s_1$};
+  \node[left, font=\scriptsize, NavyBlue] at (-3.06,-1.5) {$s_2$};
+  \node[below right, font=\scriptsize, NavyBlue] at (-1.5,-1.55) {$s_3,s_4,s_5$};
+  \node[below, font=\small, align=center] at (-1.5,-3.35) {(a) Simple ($k=0$)\\[-1pt]\footnotesize $(s_1,s_2,s_3,s_4,s_5)$};
+\end{scope}
+
+% Panel (b): Cyclic shift (s_4, s_5, s_1, s_2, s_3)
+\begin{scope}[shift={(3.2,-2)}]
+  \draw[gridstyle] (-1,-1) grid (2,2);
+  \draw[steparrow, NavyBlue] (0,0) -- (1,1);
+  \draw[steparrow, NavyBlue] (1,1) -- (2,2);
+  \draw[steparrow, NavyBlue] (2,2) -- (-1,2);
+  \draw[steparrow, NavyBlue] (-1,2) -- (-1,-1);
+  \draw[steparrow, NavyBlue] (-1,-1) -- (0,0);
+  \node[vtx] at (1,1) {};
+  \node[vtx] at (2,2) {};
+  \node[vtx] at (-1,2) {};
+  \node[vtx] at (-1,-1) {};
+  \node[home] at (0,0) {};
+  \node[below right, font=\footnotesize] at (0.02,-0.02) {$\0$};
+  \node[above, font=\scriptsize, NavyBlue] at (0.5,2.06) {$s_1$};
+  \node[left, font=\scriptsize, NavyBlue] at (-1.06,0.5) {$s_2$};
+  \node[below, font=\small, align=center] at (0.5,-1.35) {(b) Cyclic shift of (a)\\[-1pt]\footnotesize $(s_4,s_5,s_1,s_2,s_3)$};
+\end{scope}
+
+% Panel (c): Self-intersecting (s_1, s_3, s_2, s_4, s_5)
+\begin{scope}[shift={(10.4,-1)}]
+  \draw[gridstyle] (-3,-2) grid (0,1);
+  \draw[steparrow=0.38, NavyBlue] (0,0) -- (-3,0);
+  \draw[steparrow, NavyBlue] (-3,0) -- (-2,1);
+  \draw[steparrow=0.62, NavyBlue] (-2,1) -- (-2,-2);
+  \draw[steparrow, NavyBlue] (-2,-2) -- (-1,-1);
+  \draw[steparrow, NavyBlue] (-1,-1) -- (0,0);
+  \node[vtx] at (-3,0) {};
+  \node[vtx] at (-2,1) {};
+  \node[vtx] at (-2,-2) {};
+  \node[vtx] at (-1,-1) {};
+  \node[home] at (0,0) {};
+  \node[cross] at (-2,0) {};
+  \node[above right, font=\footnotesize] at (0,0) {$\0$};
+  \node[below left, font=\scriptsize, BrickRed] at (-2.04,-0.04) {$q$};
+  \node[above, font=\scriptsize, NavyBlue] at (-1.05,0.06) {$s_1$};
+  \node[left, font=\scriptsize, NavyBlue] at (-2.06,-1.15) {$s_2$};
+  \node[below, font=\small, align=center] at (-1.5,-2.35) {(c) Self-intersecting ($k=1$)\\[-1pt]\footnotesize $(s_1,s_3,s_2,s_4,s_5)$};
+\end{scope}
+
+\end{tikzpicture}
+\caption{Walks for the conjectured extremal list $s^{(5)} = ((-3,0),(0,-3),(1,1),(1,1),(1,1))$. (a)~When $s_1$ and $s_2$ are cyclically adjacent, the walk traces a triangle whose hypotenuse is subdivided by collinear steps. (b)~A cyclic shift translates the triangle so that home $\0$ (open circle) lies along the subdivided hypotenuse, visited only at start and finish. (c)~When $s_1$ and $s_2$ are separated by $k=1$ diagonal step, they cross transversely at $q = (-2,0)$.}
+\label{fig:walks}
+\end{figure}
+
+\begin{remark}[Linear equivalence class of $s^{(n)}$]
+\label{rem:linequiv}
+\lean{Rwd.treatProb_linear_equiv_conjecturedList}
+\leanok
+\uses{prop:sym, prop:lower}
+By \cref{prop:sym}(2), every admissible list of the form $(w_1, w_2, u, \dots, u)$ where $w_1, w_2 \in \R^2$ are linearly independent and $u = -\frac{1}{n-2}(w_1 + w_2)$ is a $\GL_2(\R)$-image of $s^{(n)}$, and hence also achieves treat probability $2/(n-1)$.
+\end{remark}
+
+We now verify \cref{conj:main} for the first two cases $n = 3$ and $n = 4$, illustrating how \cref{prop:equiv,prop:sym} apply directly.
+
+\begin{proposition}[Verification for $n = 3$ and $n = 4$]
+\label{prop:small}
+\lean{Rwd.maxTreatProb_three, Rwd.exists_not_isSimpleWalk_four, Rwd.treatProb_four_le, Rwd.maxTreatProb_four}
+\leanok
+\uses{prop:equiv, prop:sym, prop:lower, rem:collinear}
+We have $p^*(3) = 1$ and $p^*(4) = \frac{2}{3}$, confirming \cref{conj:main} for $n \in \{3,4\}$.
+\end{proposition}
+
+\begin{proof}
+\leanok
+By \cref{prop:lower}, since $p(s) \le 1$ is trivial for $n = 3$, it remains to show $p(s) \le 2/3$ for every $s = (s_1,s_2,s_3,s_4) \in \calA_4$. By \cref{prop:sym}(3), there are $(4-1)!/2 = 3$ unoriented cyclic orderings of $[4]$, so $p(s) \le 2/3$ holds as soon as at least one permutation $\pi \in S_4$ yields a non-simple walk.
+
+Denote the two-dimensional determinant by $x \wedge y = x_1 y_2 - x_2 y_1$ (\leancode{Rwd.det2}).
+
+\emph{Case 1: $s_i \wedge s_j = 0$ for all $i,j \in [4]$.}
+Then all four steps are collinear, so $s_i = r_i s_1$ for nonzero scalars $r_i \in \R$ with $r_1 = 1$ and $r_1 + r_2 + r_3 + r_4 = 0$. Hence some $j \in \{2,3,4\}$ satisfies $r_j < 0$. Any permutation placing $s_1$ and $s_j$ consecutively backtracks and is not simple (\cref{rem:collinear}).
+
+\emph{Case 2: $s_i \wedge s_j \neq 0$ for some $i,j \in [4]$.}
+Choose an ordered pair $(i_1,i_2) \in [4]^2$ maximizing $s_{i_1} \wedge s_{i_2}$. Since $x \wedge y = -(y \wedge x)$ and $x \wedge x = 0$, the maximum $W := s_{i_1} \wedge s_{i_2}$ is strictly positive and $i_1 \neq i_2$. Choose a permutation $\pi \in S_4$ placing $i_1$ first and $i_2$ third, and write the steps in walk order as $(a,c,b,d) = (s_{\pi(1)}, s_{\pi(2)}, s_{\pi(3)}, s_{\pi(4)})$, so $a + c + b + d = \0$ and $a \wedge b = W > 0$.
+
+By maximality of $W$, we have $b \wedge c \le W$, $b \wedge d \le W$, $c \wedge a \le W$, and $d \wedge a \le W$. On the other hand, substituting $c + d = -a - b$ gives
+\[
+  (b \wedge c) + (b \wedge d) = b \wedge (-a - b) = a \wedge b = W,
+  \qquad
+  (c \wedge a) + (d \wedge a) = (-a - b) \wedge a = a \wedge b = W,
+\]
+whence $0 \le b \wedge d \le W$ and $0 \le d \wedge a \le W$. Set $\lambda := (b \wedge d)/W \in [0,1]$ and $\mu := (d \wedge a)/W \in [0,1]$. By the Pl\"ucker identity $(b \wedge d) a + (d \wedge a) b + (a \wedge b) d = \0$ in $\R^2$, we obtain
+\[
+  q := \lambda a = -d - \mu b = (a + c) + (1 - \mu)\, b,
+\]
+using $a + c = -b - d$. Since $\lambda, 1 - \mu \in [0,1]$, the point $q$ lies in both $e_1 = [\0, a]$ and $e_3 = [a+c, a+c+b]$. As $e_1$ and $e_3$ are non-adjacent segments of the $4$-step walk $(a,c,b,d)$, the walk is not simple by \cref{prop:equiv}(iv).
+\end{proof}
+
+\section{Lean 4 Formalization}
+\label{sec:lean}
+
+The accompanying Lean~4 formalization (toolchain \texttt{leanprover/lean4:v4.37.0-rc1}, using Mathlib) is organized under the root library \leancode{Rwd}. Every definition, equivalence, invariance property, and theorem proved in Sections~2--4 has been verified by the Lean kernel with no \texttt{sorry}s, no custom axioms, and zero linter warnings under Mathlib's standard linter set. \cref{conj:main} is formalized as the open proposition \leancode{Rwd.MainConjecture} (omitting \texttt{\textbackslash leanok} in accordance with Lean blueprint conventions for unproved statements).
+
+Following the Lean blueprint standard, each formal item in this paper is tagged with \texttt{\textbackslash lean\{...\}} naming its corresponding Lean declaration(s), \texttt{\textbackslash leanok} when fully verified in Lean, and \texttt{\textbackslash uses\{...\}} recording its logical dependencies. Two implementation choices keep the Lean development concise and faithful:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \emph{Coordinates and indexing:} $\R^2$ is modeled as \leancode{Rwd.Plane} ($:= \R \times \R$), which carries the real vector space, product topology, and Hausdorff structure directly while making $\GL_2(\R) \cong (\R^2 \simeq_{\R} \R^2)$ and determinants effortless; $n$ steps are $0$-indexed by \leancode{Fin n}.
+  \item \emph{Exact visit counts and Jordan curves:} Preimage cardinalities use Mathlib's extended natural cardinality \leancode{Set.encard} (distinguishing finite from infinite preimages without side conditions), and the induced closed curve $\bar{\gamma}_\pi \colon \R/n\mathbb{Z} \to \R^2$ is constructed via \leancode{AddCircle.liftIco}, yielding \leancode{Topology.IsEmbedding} directly from compactness of \leancode{AddCircle n}.
+\end{itemize}
+
+\cref{tab:leanmap} summarizes the correspondence between this document and the Lean modules.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X l@{}}
+\toprule
+Paper Item & Module (\leancode{Rwd.*}) & Main Declaration(s) & Status \\
+\midrule
+\cref{def:steplist} & \leancode{Basic} & \leancode{Plane}, \leancode{StepList} & Verified \\
+\cref{def:walk} & \leancode{Basic} & \leancode{StepList.waypoint}, \leancode{StepList.walk}, \leancode{StepList.continuous_walk} & Verified \\
+\cref{def:simple} & \leancode{Basic} & \leancode{StepList.IsSimpleWalk}, \leancode{StepList.treatProb} & Verified \\
+\cref{rem:reparam} & \leancode{Basic} & \leancode{StepList.isSimpleWalk_iff_reparam} & Verified \\
+\cref{prop:equiv} & \leancode{Equivalences} & \leancode{isSimpleWalk_iff_injOn_Ico}, \leancode{isSimpleWalk_iff_isEmbedding_circleWalk}, \leancode{isSimpleWalk_iff_pairwise_disjoint_halfOpen}, \leancode{isSimpleWalk_iff_closedStepSeg_inter} & Verified \\
+\cref{rem:collinear} & \leancode{Equivalences} & \leancode{StepList.not_isSimpleWalk_of_opposite_adj} & Verified \\
+\cref{prob:rwd} & \leancode{Basic}, \leancode{Conjecture} & \leancode{maxTreatProb}, \leancode{isGreatest_maxTreatProb} & Verified \\
+\cref{prop:sym} & \leancode{Symmetries} & \leancode{treatProb_relabel}, \leancode{treatProb_mapLinear}, \leancode{dihedralSubgroup}, \leancode{card_dihedralSubgroup}, \leancode{treatProb_eq_cyclicOrdering_ratio} & Verified \\
+\cref{rem:degenerate} & \leancode{Symmetries} & \leancode{StepList.isEmpty_one}, \leancode{StepList.treatProb_two_eq_zero} & Verified \\
+\cref{conj:main} & \leancode{Conjecture} & \leancode{MainConjecture} & Open \\
+\cref{prop:lower} & \leancode{Conjecture} & \leancode{conjecturedList}, \leancode{isSimpleWalk_conjecturedList_iff}, \leancode{treatProb_conjecturedList} & Verified \\
+\cref{rem:linequiv} & \leancode{Conjecture} & \leancode{treatProb_linear_equiv_conjecturedList} & Verified \\
+\cref{prop:small} & \leancode{SmallCases} & \leancode{maxTreatProb_three}, \leancode{exists_not_isSimpleWalk_four}, \leancode{maxTreatProb_four} & Verified \\
+\bottomrule
+\end{tabularx}
+\caption{Correspondence between mathematical statements in this paper and declarations in the Lean~4 formalization under \leancode{Rwd/} (all in namespace \leancode{Rwd}).}
+\label{tab:leanmap}
+\end{table}
+
+\end{document}
