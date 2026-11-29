@@ -89,7 +89,7 @@
 \maketitle
 
 \begin{abstract}
-We present a clean mathematical formalization of the \emph{Problem of the Randomly Walked Dog}: given $n \ge 3$ nonzero displacement vectors in the plane summing to zero, a walk traverses them in a uniformly random order and succeeds if the resulting continuous closed polygonal path has no self-intersections. We record equivalent topological and segment-based formulations of this simplicity condition, establish basic symmetries and invariance properties (including $\GL_2(\R)$-invariance and reduction to unoriented cyclic orderings), verify the conjectured baseline lower bound of $2/(n-1)$ for all $n \ge 3$, and confirm the conjecture for $n \in \{3,4\}$. Every formal definition, proposition, and baseline theorem proved here (together with the backtracking obstruction and the degenerate $n \in \{1,2\}$ cases) is formalized and machine-checked without \texttt{sorry} in Lean~4 using Mathlib; each formal statement is cross-referenced using standard Lean blueprint conventions (\texttt{\textbackslash lean}, \texttt{\textbackslash leanok}, \texttt{\textbackslash uses}).
+We present a clean mathematical formalization of the \emph{Problem of the Randomly Walked Dog}: given $n \ge 3$ nonzero displacement vectors in the plane summing to zero, a walk traverses them in a uniformly random order and succeeds if the resulting continuous closed polygonal path has no self-intersections. We record equivalent topological and segment-based formulations of this simplicity condition, establish basic symmetries and invariance properties (including $\GL_2(\R)$-invariance and reduction to unoriented cyclic orderings), verify the conjectured baseline lower bound of $2/(n-1)$ for all $n \ge 3$, and confirm the conjecture for $n \in \{3,4\}$. Every formal definition, proposition, and baseline theorem proved here (together with speed invariance, the backtracking obstruction, the degenerate $n \in \{1,2\}$ cases, and the $\GL_2(\R)$-orbit of $s^{(n)}$) is formalized and machine-checked without \texttt{sorry} in Lean~4 using Mathlib; each formal statement is cross-referenced using standard Lean blueprint conventions (\texttt{\textbackslash lean}, \texttt{\textbackslash leanok}, \texttt{\textbackslash uses}).
 \end{abstract}
 
 \section{Informal Problem and Conjecture}
@@ -250,9 +250,9 @@ The functional $p \colon \calA_n \to [0,1]$ enjoys several natural symmetries th
 
 \begin{proposition}[Invariances and reduction to cyclic orderings]
 \label{prop:sym}
-\lean{Rwd.StepList.treatProb_relabel, Rwd.StepList.treatProb_mapLinear, Rwd.dihedralSubgroup, Rwd.StepList.isSimpleWalk_comp_dihedral, Rwd.card_dihedralSubgroup, Rwd.StepList.treatProb_eq_cyclicOrdering_ratio}
+\lean{Rwd.StepList.treatProb_relabel, Rwd.StepList.treatProb_mapLinear, Rwd.dihedralSubgroup, Rwd.StepList.isSimpleWalk_comp_dihedral, Rwd.card_dihedralSubgroup, Rwd.StepList.card_cyclicOrdering, Rwd.StepList.treatProb_eq_cyclicOrdering_ratio}
 \leanok
-\uses{def:simple, prop:equiv}
+\uses{def:simple, rem:reparam, prop:equiv}
 Let $n \ge 3$ and let $s = (s_1,\dots,s_n) \in \calA_n$.
 \begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*,itemsep=3pt]
   \item \emph{Relabeling invariance:} For every $\sigma \in S_n$, the permuted list $s_\sigma = (s_{\sigma(1)},\dots,s_{\sigma(n)})$ belongs to $\calA_n$ and satisfies $p(s_\sigma) = p(s)$. Thus $p(s)$ depends only on the underlying multiset of steps.
@@ -323,7 +323,7 @@ Moreover, this maximum is attained by the admissible list $s^{(n)} = (s_1, s_2, 
 \label{prop:lower}
 \lean{Rwd.conjecturedList, Rwd.isSimpleWalk_conjecturedList_iff, Rwd.treatProb_conjecturedList, Rwd.two_div_sub_one_le_maxTreatProb}
 \leanok
-\uses{def:steplist, prop:equiv, prop:sym}
+\uses{def:steplist, prop:equiv, prob:rwd, prop:sym}
 For every integer $n \ge 3$, the list $s^{(n)}$ satisfies $s^{(n)} \in \calA_n$ and
 \[
   p\bigl(s^{(n)}\bigr) = \frac{2}{n-1}.
@@ -464,7 +464,7 @@ We now verify \cref{conj:main} for the first two cases $n = 3$ and $n = 4$, illu
 \label{prop:small}
 \lean{Rwd.maxTreatProb_three, Rwd.exists_not_isSimpleWalk_four, Rwd.treatProb_four_le, Rwd.maxTreatProb_four}
 \leanok
-\uses{prop:equiv, prop:sym, prop:lower, rem:collinear}
+\uses{prop:equiv, rem:collinear, prob:rwd, prop:sym, prop:lower}
 We have $p^*(3) = 1$ and $p^*(4) = \frac{2}{3}$, confirming \cref{conj:main} for $n \in \{3,4\}$.
 \end{proposition}
 
@@ -496,12 +496,12 @@ using $a + c = -b - d$. Since $\lambda, 1 - \mu \in [0,1]$, the point $q$ lies i
 \section{Lean 4 Formalization}
 \label{sec:lean}
 
-The accompanying Lean~4 formalization (toolchain \texttt{leanprover/lean4:v4.37.0-rc1}, using Mathlib) is organized under the root library \leancode{Rwd}. Every formal definition, equivalence, invariance property, and theorem proved in Sections~2--4 (along with the backtracking obstruction of \cref{rem:collinear} and the $n \in \{1,2\}$ cases of \cref{rem:degenerate}) has been verified by the Lean kernel with no \texttt{sorry}s, no custom axioms, and zero linter warnings under Mathlib's standard linter set. \cref{conj:main} is formalized as the open proposition \leancode{Rwd.MainConjecture} (omitting \texttt{\textbackslash leanok} in accordance with Lean blueprint conventions for unproved statements).
+The accompanying Lean~4 formalization (toolchain \texttt{leanprover/lean4:v4.37.0-rc1}, using Mathlib) is organized under the root library \leancode{Rwd}. Every formal definition, equivalence, invariance property, and theorem proved in Sections~2--4 (along with speed invariance in \cref{rem:reparam}, the backtracking obstruction of \cref{rem:collinear}, the $n \in \{1,2\}$ cases of \cref{rem:degenerate}, and the $\GL_2(\R)$-orbit of \cref{rem:linequiv}) has been verified by the Lean kernel with no \texttt{sorry}s, no custom axioms, and zero linter warnings under Mathlib's standard linter set. \cref{conj:main} is formalized as the open proposition \leancode{Rwd.MainConjecture} (omitting \texttt{\textbackslash leanok} in accordance with Lean blueprint conventions for unproved statements).
 
-Following the Lean blueprint standard, each formal item in this paper is tagged with \texttt{\textbackslash lean\{...\}} naming its corresponding Lean declaration(s), \texttt{\textbackslash leanok} when fully verified in Lean, and \texttt{\textbackslash uses\{...\}} recording its logical dependencies. Two implementation choices keep the Lean development concise and faithful:
+Following the Lean blueprint standard, each formal item in this paper is tagged with \texttt{\textbackslash lean\{...\}} naming its corresponding Lean declaration(s), \texttt{\textbackslash leanok} when all listed declarations are verified in Lean without \texttt{sorry}, and \texttt{\textbackslash uses\{...\}} recording its logical dependencies. Two implementation choices keep the Lean development concise and faithful:
 \begin{itemize}[leftmargin=*,itemsep=2pt]
   \item \emph{Coordinates and indexing:} $\R^2$ is modeled as \leancode{Rwd.Plane} ($:= \R \times \R$), which carries the real vector space, product topology, and Hausdorff structure directly while making $\GL_2(\R) \cong (\R^2 \simeq_{\R} \R^2)$ and determinants effortless; $n$ steps are $0$-indexed by \leancode{Fin n}.
-  \item \emph{Exact visit counts and Jordan curves:} Preimage cardinalities use Mathlib's extended natural cardinality \leancode{Set.encard} (distinguishing finite from infinite preimages without side conditions), and the induced closed curve $\bar{\gamma}_\pi \colon \R/n\mathbb{Z} \to \R^2$ is constructed via \leancode{AddCircle.liftIco}, yielding \leancode{Topology.IsEmbedding} directly from compactness of \leancode{AddCircle n}.
+  \item \emph{Exact visit counts and Jordan curves:} Preimage cardinalities use Mathlib's extended natural cardinality \leancode{Set.encard} (distinguishing finite from infinite preimages without side conditions), and the induced closed curve $\bar{\gamma}_\pi \colon \R/n\mathbb{Z} \to \R^2$ is constructed via \leancode{AddCircle.liftIco}, yielding \leancode{Topology.IsEmbedding} directly from compactness of \leancode{AddCircle} with period $(n : \R)$.
 \end{itemize}
 
 \cref{tab:leanmap} summarizes the exact correspondence between the tagged statements in this document and the Lean modules.
@@ -511,7 +511,7 @@ Following the Lean blueprint standard, each formal item in this paper is tagged 
 \footnotesize
 \renewcommand{\arraystretch}{1.12}
 \setlength{\tabcolsep}{5pt}
-\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{2.05cm} >{\scriptsize\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.90cm}@{}}
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{2.05cm} >{\scriptsize\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.25cm}@{}}
 \toprule
 Paper Item & Module & \footnotesize Main Declaration(s) (under \leancode{Rwd.*}) & Status \\
 \midrule
@@ -520,13 +520,13 @@ Paper Item & Module & \footnotesize Main Declaration(s) (under \leancode{Rwd.*})
 \cref{def:simple} & \leancode{Basic} & \leancode{StepList.preimageInWalk}, \leancode{StepList.IsSimpleWalk}, \leancode{StepList.treatProb} & Verified \\[3pt]
 \cref{rem:reparam} & \leancode{Basic} & \leancode{StepList.isSimpleWalk_iff_reparam} & Verified \\[3pt]
 \cref{prop:equiv} & \leancode{Equivalences} & \leancode{StepList.isSimpleWalk_iff_injOn_Ico}, \leancode{StepList.isSimpleWalk_iff_isEmbedding_circleWalk}, \leancode{StepList.isSimpleWalk_iff_pairwise_disjoint_halfOpen}, \leancode{StepList.isSimpleWalk_iff_closedStepSeg_inter} & Verified \\[3pt]
-\cref{rem:collinear} & \leancode{Equivalences} & \leancode{StepList.not_isSimpleWalk_of_opposite_adj} & Verified {\scriptsize(backtracking)} \\[3pt]
-\cref{prob:rwd} & \leancode{Basic}, \leancode{Conjecture} & \leancode{maxTreatProb}, \leancode{isGreatest_maxTreatProb} & Verified \\[3pt]
-\cref{prop:sym} & \leancode{Symmetries} & \leancode{StepList.treatProb_relabel}, \leancode{StepList.treatProb_mapLinear}, \leancode{dihedralSubgroup}, \leancode{StepList.isSimpleWalk_comp_dihedral}, \leancode{card_dihedralSubgroup}, \leancode{StepList.treatProb_eq_cyclicOrdering_ratio} & Verified \\[3pt]
-\cref{rem:degenerate} & \leancode{Symmetries} & \leancode{StepList.isEmpty_one}, \leancode{StepList.treatProb_two_eq_zero} & Verified {\scriptsize($n=1,2$)} \\[3pt]
+\cref{rem:collinear} & \leancode{Equivalences} & \leancode{StepList.not_isSimpleWalk_of_opposite_adj} & Verified\newline{\scriptsize(backtracking)} \\[3pt]
+\cref{prob:rwd} & \leancode{Basic}, \leancode{Conjecture} & \leancode{maxTreatProb}, \leancode{isGreatest_maxTreatProb} & Verified\newline{\scriptsize(defined, attained)} \\[3pt]
+\cref{prop:sym} & \leancode{Symmetries} & \leancode{StepList.treatProb_relabel}, \leancode{StepList.treatProb_mapLinear}, \leancode{dihedralSubgroup}, \leancode{StepList.isSimpleWalk_comp_dihedral}, \leancode{card_dihedralSubgroup}, \leancode{StepList.card_cyclicOrdering}, \leancode{StepList.treatProb_eq_cyclicOrdering_ratio} & Verified \\[3pt]
+\cref{rem:degenerate} & \leancode{Symmetries} & \leancode{StepList.isEmpty_one}, \leancode{StepList.treatProb_two_eq_zero} & Verified\newline{\scriptsize($n=1,2$)} \\[3pt]
 \cref{conj:main} & \leancode{Conjecture} & \leancode{MainConjecture} & Open \\[3pt]
 \cref{prop:lower} & \leancode{Conjecture} & \leancode{conjecturedList}, \leancode{isSimpleWalk_conjecturedList_iff}, \leancode{treatProb_conjecturedList}, \leancode{two_div_sub_one_le_maxTreatProb} & Verified \\[3pt]
-\cref{rem:linequiv} & \leancode{Conjecture} & \leancode{treatProb_linear_equiv_conjecturedList} & Verified {\scriptsize(linear orbit)} \\[3pt]
+\cref{rem:linequiv} & \leancode{Conjecture} & \leancode{treatProb_linear_equiv_conjecturedList} & Verified\newline{\scriptsize(linear orbit)} \\[3pt]
 \cref{prop:small} & \leancode{SmallCases} & \leancode{maxTreatProb_three}, \leancode{exists_not_isSimpleWalk_four}, \leancode{treatProb_four_le}, \leancode{maxTreatProb_four} & Verified \\
 \bottomrule
 \end{tabularx}

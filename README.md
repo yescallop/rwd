@@ -22,6 +22,7 @@ The repository is structured as a Lean 4 / Lake project at the root (for first-c
 .
 ├── AGENTS.md              # Guide and conventions for AI agents working on this repo
 ├── README.md              # Project overview and build instructions
+├── LICENSE                # Apache 2.0 license
 ├── .gitignore             # Ignores for Lean/Lake, LaTeX aux files, and editors
 ├── lean-toolchain         # Pinned Lean 4 toolchain matching Mathlib (v4.37.0-rc1)
 ├── lakefile.toml          # Lake configuration with Mathlib dependency and linters
@@ -40,15 +41,15 @@ The repository is structured as a Lean 4 / Lake project at the root (for first-c
 
 ## Formalization Status
 
-Every formal definition, equivalence, invariance property, and baseline theorem proved in `paper/rwd.tex` (along with the backtracking obstruction of Remark 2.6 and the `n ∈ {1, 2}` cases of Remark 3.2) is machine-checked in Lean 4 with **zero `sorry`s**, **zero custom axioms**, and **zero warnings** under Mathlib's standard linter set (`weak.linter.mathlibStandardSet = true`). The open conjecture itself is stated as the `Prop` `Rwd.MainConjecture`.
+Every formal definition, equivalence, invariance property, and baseline theorem proved in `paper/rwd.tex` (along with speed invariance in Remark 2.4, the backtracking obstruction of Remark 2.6, the `n ∈ {1, 2}` cases of Remark 3.2, and the `GL₂(ℝ)`-orbit of Remark 4.3) is machine-checked in Lean 4 with **zero `sorry`s**, **zero custom axioms**, and **zero warnings** under Mathlib's standard linter set (`weak.linter.mathlibStandardSet = true`). The open conjecture itself is stated as the `Prop` `Rwd.MainConjecture`.
 
-| Module | Key Declarations | Paper Reference | Status |
+| Module | Key Declarations (under `Rwd.*`) | Paper Reference | Status |
 | :--- | :--- | :--- | :--- |
-| `Rwd.Basic` | `Rwd.Plane`, `Rwd.StepList`, `StepList.waypoint`, `StepList.walk`, `StepList.continuous_walk`, `StepList.preimageInWalk`, `StepList.IsSimpleWalk`, `StepList.treatProb`, `StepList.isSimpleWalk_iff_reparam`, `Rwd.maxTreatProb` | Definitions 2.1–2.3, Remark 2.4, Problem 2.7 | Verified |
+| `Rwd.Basic` | `Plane`, `StepList`, `StepList.waypoint`, `StepList.walk`, `StepList.continuous_walk`, `StepList.preimageInWalk`, `StepList.IsSimpleWalk`, `StepList.treatProb`, `StepList.isSimpleWalk_iff_reparam`, `maxTreatProb` | Definitions 2.1–2.3, Remark 2.4, Problem 2.7 (definition) | Verified |
 | `Rwd.Equivalences` | `StepList.isSimpleWalk_iff_injOn_Ico`, `StepList.isSimpleWalk_iff_isEmbedding_circleWalk`, `StepList.isSimpleWalk_iff_pairwise_disjoint_halfOpen`, `StepList.isSimpleWalk_iff_closedStepSeg_inter`, `StepList.not_isSimpleWalk_of_opposite_adj` | Proposition 2.5, Remark 2.6 (backtracking) | Verified |
-| `Rwd.Symmetries` | `StepList.treatProb_relabel`, `StepList.treatProb_mapLinear`, `dihedralSubgroup`, `StepList.isSimpleWalk_comp_dihedral`, `card_dihedralSubgroup`, `StepList.treatProb_eq_cyclicOrdering_ratio`, `StepList.isEmpty_one`, `StepList.treatProb_two_eq_zero` | Proposition 3.1, Remark 3.2 (`n = 1, 2`) | Verified |
-| `Rwd.Conjecture` | `conjecturedList`, `isSimpleWalk_conjecturedList_iff`, `treatProb_conjecturedList`, `isGreatest_maxTreatProb`, `two_div_sub_one_le_maxTreatProb`, `treatProb_linear_equiv_conjecturedList` | Problem 2.7, Proposition 4.2, Remark 4.3 (linear orbit) | Verified |
-| `Rwd.Conjecture` | `Rwd.MainConjecture` | Conjecture 4.1 | Open (stated) |
+| `Rwd.Symmetries` | `StepList.treatProb_relabel`, `StepList.treatProb_mapLinear`, `dihedralSubgroup`, `StepList.isSimpleWalk_comp_dihedral`, `card_dihedralSubgroup`, `StepList.card_cyclicOrdering`, `StepList.treatProb_eq_cyclicOrdering_ratio`, `StepList.isEmpty_one`, `StepList.treatProb_two_eq_zero` | Proposition 3.1, Remark 3.2 (`n = 1, 2`) | Verified |
+| `Rwd.Conjecture` | `conjecturedList`, `isSimpleWalk_conjecturedList_iff`, `treatProb_conjecturedList`, `isGreatest_maxTreatProb`, `two_div_sub_one_le_maxTreatProb`, `treatProb_linear_equiv_conjecturedList` | Problem 2.7 (attainment), Proposition 4.2, Remark 4.3 (linear orbit) | Verified |
+| `Rwd.Conjecture` | `MainConjecture` | Conjecture 4.1 | Open (stated) |
 | `Rwd.SmallCases` | `maxTreatProb_three`, `exists_not_isSimpleWalk_four`, `treatProb_four_le`, `maxTreatProb_four` | Proposition 4.4 | Verified |
 
 ### Lean–LaTeX Cross-Referencing
@@ -56,7 +57,7 @@ Every formal definition, equivalence, invariance property, and baseline theorem 
 `paper/rwd.tex` follows the Lean community blueprint convention (`\lean{...}`, `\leanok`, `\uses{...}`):
 
 - Each definition, proposition, remark, problem, and conjecture carries `\lean{...}` listing its exact Lean declaration(s) and `\uses{...}` recording its dependencies.
-- Verified statements and proofs carry `\leanok`; the open conjecture (`Conjecture 4.1`) carries `\lean{Rwd.MainConjecture}` without `\leanok`.
+- Items whose listed Lean declarations are verified without `sorry` carry `\leanok`; the open conjecture (`Conjecture 4.1`) carries `\lean{Rwd.MainConjecture}` without `\leanok`.
 - The macros are defined via `\providecommand`, so `paper/rwd.tex` compiles cleanly with standard `pdflatex` while remaining compatible with `leanblueprint` / `plasTeX`.
 
 ---
@@ -81,7 +82,7 @@ Every formal definition, equivalence, invariance property, and baseline theorem 
 
 ### LaTeX Paper
 
-Requires a standard TeX Live installation (`pdflatex` with `amsmath`, `amsthm`, `booktabs`, `tabularx`, `tikz`, `hyperref`, `cleveref`, `microtype`):
+Requires a standard TeX Live installation (`pdflatex` with `amsmath`, `amssymb`, `amsthm`, `mathtools`, `geometry`, `enumitem`, `xcolor`, `booktabs`, `tabularx`, `tikz`, `hyperref`, `cleveref`, `lmodern`, `microtype`):
 
 ```bash
 cd paper

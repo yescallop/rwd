@@ -22,7 +22,7 @@ The core mathematical goal is the open conjecture `Rwd.MainConjecture` (`Conject
 - `Rwd.lean`: Root module importing all `Rwd.*` submodules. Any new file added under `Rwd/` must be publicly imported here (`public import Rwd.<NewModule>`).
 - `Rwd/Basic.lean`: Core definitions (`Plane`, 2D determinant `det2`, `det2_plucker`, `linearEquivOfDet2`, `StepList`, `waypoint`, `walk`, `IsSimpleWalk`, `treatProb`, `maxTreatProb`, `closedSeg` (`= segment ℝ`), `halfOpenSeg`, reparametrization invariance).
 - `Rwd/Equivalences.lean`: Four-way equivalence of walk simplicity (preimage counts, injectivity on `[0, n)` / `AddCircle` Jordan-curve `Topology.IsEmbedding`, pairwise disjoint half-open segments, closed-segment intersection condition) and the backtracking obstruction.
-- `Rwd/Symmetries.lean`: Relabeling invariance, `GL₂(ℝ)` (`Plane ≃ₗ[ℝ] Plane`) invariance, cyclic shift `cyclicShift` (`finRotate`), reversal `reversePerm` (`Fin.revPerm`), dihedral action `dihedralHom : DihedralGroup (m + 1) →* S_{m+1}`, `dihedralSubgroup` of order `2n`, reduction to `CyclicOrdering n`, and degenerate cases `n = 1, 2`.
+- `Rwd/Symmetries.lean`: Relabeling invariance, `GL₂(ℝ)` (`Plane ≃ₗ[ℝ] Plane`) invariance, cyclic shift `cyclicShift` (`finRotate`), reversal `reversePerm` (`Fin.revPerm`), dihedral action `dihedralHom : DihedralGroup (m + 1) →* S_{m+1}`, `dihedralSubgroup` of order `2n`, reduction to `StepList.CyclicOrdering n`, and degenerate cases `n = 1, 2`.
 - `Rwd/Conjecture.lean`: Attainment of `maxTreatProb` (`isGreatest_maxTreatProb`), `MainConjecture` (and equivalences `mainConjecture_iff_*`), `permSendingTwo`, conjectured extremal list `conjecturedList`, proof that `treatProb = 2 / (n - 1)`, and its `GL₂(ℝ)` equivalence class.
 - `Rwd/SmallCases.lean`: Proofs of `maxTreatProb 3 = 1`, `exists_not_isSimpleWalk_four`, `treatProb_four_le`, and `maxTreatProb 4 = 2 / 3`.
 - `paper/rwd.tex` & `paper/rwd.pdf`: Formalization paper and compiled PDF.
@@ -55,7 +55,7 @@ The core mathematical goal is the open conjecture `Rwd.MainConjecture` (`Conject
 
 Because `lakefile.toml` enables `weak.linter.mathlibStandardSet = true` and Mathlib v4.37 uses the Lean 4 module system, follow these rules in every `.lean` file:
 
-1. **Module system header**: Begin every file with the standard license comment block, followed by `module`, `public import ...`, a module docstring `/-! ... -/`, and `@[expose] public section`.
+1. **Module system header**: Begin every file with the standard license comment block, followed by `module`, `public import ...`, a module docstring `/-! ... -/`, and (in modules with declarations under `Rwd/`) `@[expose] public section`.
 2. **Zero `sorry`, zero custom axioms, zero warnings**:
    - Open conjectures must be stated as `def ... : Prop` (like `Rwd.MainConjecture`), **never** as `axiom` or `theorem ... := by sorry`.
    - Before completing any task, verify `lake build` exits with code 0 and produces **no warnings**, and confirm no `sorry` or `axiom` exists in `Rwd/` or `Rwd.lean`.
@@ -84,7 +84,7 @@ Whenever definitions, theorem statements, module names, or proof statuses change
 1. **Blueprint macros**: Tag every formal statement in `paper/rwd.tex` with:
    - `\label{...}`
    - `\lean{Full.Lean.Name, ...}` (exact fully-qualified declaration names; literal underscores are handled automatically by the preamble's `expl3` macro—do not escape them as `\_`).
-   - `\leanok` **only** when completely proved in Lean without `sorry` (omit `\leanok` on open conjectures).
+   - `\leanok` **only** when every declaration listed in `\lean{...}` is proved in Lean without `sorry` (omit `\leanok` on open conjectures, and qualify partial-coverage remarks and problem definitions in Table 1).
    - `\uses{label1, label2}` for logical dependencies.
 2. **Summary table**: Keep Table 1 (`\label{tab:leanmap}`) in Section 5 of `paper/rwd.tex` and the table in `README.md` synchronized with the actual modules and declarations under `Rwd/`.
 3. **PDF verification**: Always recompile `paper/rwd.tex` to `paper/rwd.pdf`, verify zero errors/warnings/overfull boxes, and visually inspect any modified pages.
