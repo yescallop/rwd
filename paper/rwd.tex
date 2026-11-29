@@ -92,13 +92,18 @@
 We present a clean mathematical formalization of the \emph{Problem of the Randomly Walked Dog}: given $n \ge 3$ nonzero displacement vectors in the plane summing to zero, a walk traverses them in a uniformly random order and succeeds if the resulting continuous closed polygonal path has no self-intersections. We record equivalent topological and segment-based formulations of this simplicity condition, establish basic symmetries and invariance properties (including $\GL_2(\R)$-invariance and reduction to unoriented cyclic orderings), verify the conjectured baseline lower bound of $2/(n-1)$ for all $n \ge 3$, and confirm the conjecture for $n \in \{3,4\}$. Every formal definition, proposition, and baseline theorem proved here (together with the backtracking obstruction and the degenerate $n \in \{1,2\}$ cases) is formalized and machine-checked without \texttt{sorry} in Lean~4 using Mathlib; each formal statement is cross-referenced using standard Lean blueprint conventions (\texttt{\textbackslash lean}, \texttt{\textbackslash leanok}, \texttt{\textbackslash uses}).
 \end{abstract}
 
-\section{Informal Problem}
+\section{Informal Problem and Conjecture}
 
 The problem is posed informally as follows:
 \begin{quote}
 A person walks their dog every day. Before a walk, the dog is asked for a list of $n$ steps, each being a positive distance with a direction. They start from home and repeat the following process $n$ times: (1)~pick a random step from the list; (2)~walk the step in a straight line; (3)~drop the step from the list. When all steps are done, they should be back home. The dog earns a treat if they visited home exactly twice and all other points on their continuous path exactly once.
 
 For fixed $n \ge 3$, find a list of $n$ steps that maximizes the probability of earning a treat.
+\end{quote}
+
+It is conjectured that no step list can exceed treat probability $2/(n-1)$:
+\begin{quote}
+\emph{Conjecture.} For every integer $n \ge 3$, the maximum probability of earning a treat is $2/(n-1)$, achievable by the list of steps $(s_1, s_2, \dots, s_n)$ where $s_1 = (2-n, 0)$, $s_2 = (0, 2-n)$, and $s_i = (1, 1)$ for all $3 \le i \le n$ (formalized as \cref{conj:main} below).
 \end{quote}
 
 To translate this story into a rigorous mathematical statement while preserving its simplicity, four features deserve explicit attention:
