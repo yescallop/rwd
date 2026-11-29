@@ -40,14 +40,14 @@ The repository is structured as a Lean 4 / Lake project at the root (for first-c
 
 ## Formalization Status
 
-Every definition, equivalence, invariance property, and baseline theorem proved in `paper/rwd.tex` is machine-checked in Lean 4 with **zero `sorry`s**, **zero custom axioms**, and **zero warnings** under Mathlib's standard linter set (`weak.linter.mathlibStandardSet = true`). The open conjecture itself is stated as the `Prop` `Rwd.MainConjecture`.
+Every formal definition, equivalence, invariance property, and baseline theorem proved in `paper/rwd.tex` (along with the backtracking obstruction of Remark 2.6 and the `n ∈ {1, 2}` cases of Remark 3.2) is machine-checked in Lean 4 with **zero `sorry`s**, **zero custom axioms**, and **zero warnings** under Mathlib's standard linter set (`weak.linter.mathlibStandardSet = true`). The open conjecture itself is stated as the `Prop` `Rwd.MainConjecture`.
 
 | Module | Key Declarations | Paper Reference | Status |
 | :--- | :--- | :--- | :--- |
-| `Rwd.Basic` | `Rwd.Plane`, `Rwd.StepList`, `StepList.walk`, `StepList.continuous_walk`, `StepList.IsSimpleWalk`, `StepList.treatProb`, `StepList.isSimpleWalk_iff_reparam`, `Rwd.maxTreatProb` | Definitions 2.1–2.3, Remark 2.4, Problem 2.7 | Verified |
-| `Rwd.Equivalences` | `isSimpleWalk_iff_injOn_Ico`, `isSimpleWalk_iff_isEmbedding_circleWalk`, `isSimpleWalk_iff_pairwise_disjoint_halfOpen`, `isSimpleWalk_iff_closedStepSeg_inter`, `not_isSimpleWalk_of_opposite_adj` | Proposition 2.5, Remark 2.6 | Verified |
-| `Rwd.Symmetries` | `treatProb_relabel`, `treatProb_mapLinear`, `dihedralSubgroup`, `card_dihedralSubgroup`, `treatProb_eq_cyclicOrdering_ratio`, `isEmpty_one`, `treatProb_two_eq_zero` | Proposition 3.1, Remark 3.2 | Verified |
-| `Rwd.Conjecture` | `conjecturedList`, `isSimpleWalk_conjecturedList_iff`, `treatProb_conjecturedList`, `isGreatest_maxTreatProb`, `two_div_sub_one_le_maxTreatProb`, `treatProb_linear_equiv_conjecturedList` | Problem 2.7, Proposition 4.2, Remark 4.3 | Verified |
+| `Rwd.Basic` | `Rwd.Plane`, `Rwd.StepList`, `StepList.waypoint`, `StepList.walk`, `StepList.continuous_walk`, `StepList.preimageInWalk`, `StepList.IsSimpleWalk`, `StepList.treatProb`, `StepList.isSimpleWalk_iff_reparam`, `Rwd.maxTreatProb` | Definitions 2.1–2.3, Remark 2.4, Problem 2.7 | Verified |
+| `Rwd.Equivalences` | `StepList.isSimpleWalk_iff_injOn_Ico`, `StepList.isSimpleWalk_iff_isEmbedding_circleWalk`, `StepList.isSimpleWalk_iff_pairwise_disjoint_halfOpen`, `StepList.isSimpleWalk_iff_closedStepSeg_inter`, `StepList.not_isSimpleWalk_of_opposite_adj` | Proposition 2.5, Remark 2.6 (backtracking) | Verified |
+| `Rwd.Symmetries` | `StepList.treatProb_relabel`, `StepList.treatProb_mapLinear`, `dihedralSubgroup`, `StepList.isSimpleWalk_comp_dihedral`, `card_dihedralSubgroup`, `StepList.treatProb_eq_cyclicOrdering_ratio`, `StepList.isEmpty_one`, `StepList.treatProb_two_eq_zero` | Proposition 3.1, Remark 3.2 (`n = 1, 2`) | Verified |
+| `Rwd.Conjecture` | `conjecturedList`, `isSimpleWalk_conjecturedList_iff`, `treatProb_conjecturedList`, `isGreatest_maxTreatProb`, `two_div_sub_one_le_maxTreatProb`, `treatProb_linear_equiv_conjecturedList` | Problem 2.7, Proposition 4.2, Remark 4.3 (linear orbit) | Verified |
 | `Rwd.Conjecture` | `Rwd.MainConjecture` | Conjecture 4.1 | Open (stated) |
 | `Rwd.SmallCases` | `maxTreatProb_three`, `exists_not_isSimpleWalk_four`, `treatProb_four_le`, `maxTreatProb_four` | Proposition 4.4 | Verified |
 
