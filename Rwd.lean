@@ -10,6 +10,7 @@ public import Rwd.Equivalences
 public import Rwd.Symmetries
 public import Rwd.Conjecture
 public import Rwd.HalfPlane
+public import Rwd.DepthTwo
 public import Rwd.SmallCases
 
 /-!
@@ -24,6 +25,10 @@ Walked Dog*:
 * `Rwd.HalfPlane`: general upper bounds for collinear lists, opposite pairs, and the closed
   half-plane (Tukey depth `1`) regime, exact equality on the generic open half-plane cone, and the
   monotone two-chain crossing lemma.
-* `Rwd.SmallCases`: confirmation of the conjecture for `n = 3, 4, 5`, reduction of `MainConjecture`
-  to `n ≥ 6` with Tukey depth `≥ 2`, and the explicit depth-2 maximizer `depthTwoPentagon`.
+* `Rwd.DepthTwo`: openness of walk simplicity, lower semicontinuity of `treatProb`, the closed
+  Tukey-depth-2 upper bound (`treatProb ≤ 2/(n-1)` for all `n ≥ 3`), and reduction of
+  `MainConjecture` to Tukey depth `≥ 3`.
+* `Rwd.SmallCases`: confirmation of the conjecture for `n = 3, 4, 5, 6`, reductions of
+  `MainConjecture` to `n ≥ 6` (depth `≥ 2`) and `n ≥ 7` (depth `≥ 3`), and the explicit depth-2
+  maximizer `depthTwoPentagon`.
 -/

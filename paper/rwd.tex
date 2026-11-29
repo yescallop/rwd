@@ -73,7 +73,7 @@
         {
           \bool_if:NTF \l_tmpa_bool
             { \bool_set_false:N \l_tmpa_bool }
-            { ,\penalty 0\hspace{0.35em plus 0.4em minus 0.1em} }
+            { ,\penalty 0\hspace{0.35em plus 1.5em minus 0.1em} }
           \rwd_format_ident:n {##1}
         }]
     }
@@ -99,7 +99,7 @@
 \maketitle
 
 \begin{abstract}
-We present a clean mathematical formalization and partial resolution of the \emph{Problem of the Randomly Walked Dog}: given $n \ge 3$ nonzero displacement vectors in the plane summing to zero, a walk traverses them in a uniformly random order and succeeds if the resulting continuous closed polygonal path has no self-intersections. We record equivalent topological and segment-based formulations of this simplicity condition, establish its symmetries (including $\GL_2(\R)$-invariance and reduction to unoriented cyclic orderings), and verify the conjectured lower bound $p^*(n) \ge 2/(n-1)$ for all $n \ge 3$. For general $n \ge 3$, we establish collinear degeneration ($p(s) = 0$), an opposite-pair bound ($p(s) \le 1 - 2/(n-1)$), a \emph{Closed Half-Plane Upper Bound} proving $p(s) \le 2/(n-1)$ whenever some step is separated from the remaining $n-1$ steps by a line through the origin (Tukey depth~$1$), an exact $p(s) = 2/(n-1)$ formula on a full-dimensional open cone of maximizers (showing that $s^{(n)}$ is a local maximizer for every $n \ge 3$), and a \emph{Monotone Two-Chain Crossing Lemma}. Combining these tools with tournament classification and a Grassmann--Pl\"ucker pentagram obstruction, we confirm the conjecture for $n = 5$ ($p^*(5) = 1/2$), construct an explicit Tukey-depth-$2$ maximizer outside the half-plane cone, and reduce the open conjecture to $n \ge 6$ with Tukey depth at least~$2$. Every formal definition, lemma, proposition, and theorem proved here (together with speed invariance, the backtracking obstruction, the degenerate $n \in \{1,2\}$ cases, and the $\GL_2(\R)$-orbit of $s^{(n)}$) is formalized and machine-checked without \texttt{sorry} in Lean~4 using Mathlib; each formal statement is cross-referenced using standard Lean blueprint conventions (\texttt{\textbackslash lean}, \texttt{\textbackslash leanok}, \texttt{\textbackslash uses}).
+We present a clean mathematical formalization and partial resolution of the \emph{Problem of the Randomly Walked Dog}: given $n \ge 3$ nonzero displacement vectors in the plane summing to zero, a walk traverses them in a uniformly random order and succeeds if the resulting continuous closed polygonal path has no self-intersections. We record equivalent topological and segment-based formulations of this simplicity condition, establish its symmetries (including $\GL_2(\R)$-invariance and reduction to unoriented cyclic orderings), and verify the conjectured lower bound $p^*(n) \ge 2/(n-1)$ for all $n \ge 3$. For general $n \ge 3$, we establish collinear degeneration ($p(s) = 0$), an opposite-pair bound ($p(s) \le 1 - 2/(n-1)$), a \emph{Closed Half-Plane Upper Bound} proving $p(s) \le 2/(n-1)$ at Tukey depth~$1$, an exact $p(s) = 2/(n-1)$ formula on a full-dimensional open cone of maximizers (showing that $s^{(n)}$ is a local maximizer for every $n \ge 3$), a \emph{Monotone Two-Chain Crossing Lemma}, openness of walk simplicity (hence lower semicontinuity of $p$), and a \emph{Closed Tukey-Depth-$2$ Upper Bound} proving $p(s) \le 2/(n-1)$ for all $n \ge 3$ whenever some closed half-plane through the origin contains at least $n-2$ steps while strictly excluding at least one step. As applications, we confirm the conjecture for $n = 5$ ($p^*(5) = 1/2$, together with an explicit Tukey-depth-$2$ maximizer outside the half-plane cone) and for $n = 6$ ($p^*(6) = 2/5$), and reduce the open conjecture to $n \ge 7$ with Tukey depth at least~$3$. Every formal definition, lemma, proposition, and theorem proved here (together with speed invariance, the backtracking obstruction, the degenerate $n \in \{1,2\}$ cases, and the $\GL_2(\R)$-orbit of $s^{(n)}$) is formalized and machine-checked without \texttt{sorry} in Lean~4 using Mathlib; each formal statement is cross-referenced using standard Lean blueprint conventions (\texttt{\textbackslash lean}, \texttt{\textbackslash leanok}, \texttt{\textbackslash uses}).
 \end{abstract}
 
 \section{Informal Problem and Conjecture}
@@ -503,10 +503,10 @@ whence $0 \le b \wedge d \le W$ and $0 \le d \wedge a \le W$. Set $\lambda := (b
 using $a + c = -b - d$. Since $\lambda, 1 - \mu \in [0,1]$, the point $q$ lies in both $e_1 = [\0, a]$ and $e_3 = [a+c, a+c+b]$. As $e_1$ and $e_3$ are non-adjacent segments of the $4$-step walk $(a,c,b,d)$, the walk is not simple by \cref{prop:equiv}(iv).
 \end{proof}
 
-\section{General Upper Bounds, the Half-Plane Regime, and \texorpdfstring{$n = 5$}{n = 5}}
+\section{General Upper Bounds, Tukey Depth \texorpdfstring{$\le 2$}{<= 2}, and \texorpdfstring{$n \in \{5,6\}$}{n in \{5,6\}}}
 \label{sec:progress}
 
-In this section we establish general upper bounds and structural theorems valid for all $n \ge 3$, prove \cref{conj:main} in the first genuinely non-trivial higher case $n = 5$, construct a Tukey-depth-$2$ maximizer for $n = 5$, and isolate the remaining open regime ($n \ge 6$ with Tukey depth at least~$2$). Throughout, we continue to write $x \wedge y = x_1 y_2 - x_2 y_1$ for the two-dimensional determinant (\leancode{Rwd.det2}).
+In this section we establish general upper bounds and structural theorems valid for all $n \ge 3$, prove \cref{conj:main} for $n = 5$ (including a Tukey-depth-$2$ maximizer) and for $n = 6$, extend the general upper bound from Tukey depth~$1$ to all step lists of closed Tukey depth at most~$2$, and isolate the remaining open regime ($n \ge 7$ with Tukey depth at least~$3$). Throughout, we continue to write $x \wedge y = x_1 y_2 - x_2 y_1$ for the two-dimensional determinant (\leancode{Rwd.det2}).
 
 \subsection{General Obstructions and the Closed Half-Plane Regime}
 
@@ -828,13 +828,151 @@ contradicting $D_5, D_1, E_5 > 0$, $\ell(s_1) > 0$, and $\ell(s_2), \ell(s_5) \l
 For $s^{\mathrm{pent}}$, direct determinant evaluation verifies alternating angular order ($D = (4,5,4,5,4)$ and $E = (2,3,3,2,4)$), so $s^{\mathrm{pent}}$ has Tukey depth~$2$. By \cref{thm:five}, $p(s^{\mathrm{pent}}) \le 1/2$. Conversely, the identity permutation and the five adjacent transpositions $(1\,2),(2\,3),(3\,4),(4\,5),(1\,5)$ represent $6$ distinct cosets in $S_5/D_5$ whose half-open segments are pairwise disjoint (checked directly in coordinates; see \cref{fig:depth2}(a)), giving $p(s^{\mathrm{pent}}) \ge 6/12 = 1/2$.
 \end{proof}
 
-\begin{remark}[Empirical evidence for $n = 6, 7$ and the remaining obstruction]
-\label{rem:higher}
-The following informal computational observations shed light on the remaining open regime ($n \ge 6$, Tukey depth at least~$2$):
+\subsection{Openness, the Closed Tukey-Depth-\texorpdfstring{$2$}{2} Bound, and \texorpdfstring{$n = 6$}{n = 6}}
+
+We now extend the all-$n$ upper bound from Tukey depth~$1$ (\cref{thm:halfplane}) to closed Tukey depth at most~$2$, which simultaneously resolves \cref{conj:main} for $n = 6$. The first ingredient is a general stability property: walk simplicity is an open condition on $\calA_n$, so $p$ is lower semicontinuous and any upper bound proved in general position extends automatically to degenerate boundary configurations.
+
+\begin{proposition}[Openness of walk simplicity and lower semicontinuity of $p$]
+\label{prop:openness}
+\lean{Rwd.StepList.exists_pos_isSimpleWalk_of_close, Rwd.StepList.exists_pos_treatProb_le_of_close}
+\leanok
+\uses{prop:equiv, rem:collinear}
+Let $n \ge 3$ and $s \in \calA_n$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*,itemsep=2pt]
+  \item For every permutation $\pi \in S_n$ such that $\gamma_{s,\pi}$ is simple, there exists $\delta > 0$ such that $\gamma_{s',\pi}$ is simple whenever $s' \in \calA_n$ satisfies $\max\bigl(|(s'_i)_1 - (s_i)_1|,\, |(s'_i)_2 - (s_i)_2|\bigr) < \delta$ for all $i \in [n]$.
+  \item Consequently, there exists $\delta > 0$ such that $p(s) \le p(s')$ for every $s' \in \calA_n$ satisfying $\max\bigl(|(s'_i)_1 - (s_i)_1|,\, |(s'_i)_2 - (s_i)_2|\bigr) < \delta$ for all $i \in [n]$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\leanok
+(1)~Fix $\pi \in S_n$ with $\gamma_{s,\pi}$ simple. We verify the closed-segment intersection criterion of \cref{prop:equiv}(iv) for sufficiently small coordinate perturbations $s'$ of $s$.
 \begin{itemize}[leftmargin=*,itemsep=2pt]
-  \item For $n = 6$ in general position at Tukey depth~$2$, up to relabeling and linear reflection there are only two realizable tournament out-degree patterns: $(2,3,2,3,2,3)$ and $(2,2,2,3,3,3)$. In extensive sampling and coordinate hill-climbing over $\calA_6$, lists of type $(2,3,2,3,2,3)$ consistently satisfy $p(s) \le 20/60 = 1/3$, while lists of type $(2,2,2,3,3,3)$ never exceed $22/60 = 11/30 < 24/60 = 2/5$. Similarly, at $n = 7$, numerical search over Tukey-depth-$\ge 2$ configurations never exceeded $114/360 < 120/360 = 1/3$.
-  \item Thus, whereas $n = 5$ still admits Tukey-depth-$2$ maximizers (\cref{prop:depth2}), computational evidence suggests a \emph{strict gap} $p(s) < 2/(n-1)$ for all $n \ge 6$ at Tukey depth at least~$2$.
-  \item Why is the general $n \ge 6$, depth-$\ge 2$ bound subtle? Purely topological turning-number obstructions fail asymptotically: a uniformly random permutation of $n$ balanced steps has turning number $\pm 1$ with probability $\Omega(1)$ as $n \to \infty$, far above $2/(n-1) \to 0$. Conversely, fixed-vertex polygonalization upper bounds ($c^n$ simple polygons on $n$ fixed vertices) do not transfer directly because permuting step \emph{vectors} changes the vertex set itself. Proving $p(s) \le 2/(n-1)$ in the depth-$\ge 2$ regime therefore requires an argument sensitive to both vector-sum geometry and the $(n-1)$ decay rate.
+  \item \emph{Non-adjacent pairs:} For each cyclically non-adjacent pair $1 \le j < k \le n$ (i.e., $k \neq j + 1$ and $(j,k) \neq (1,n)$), the closed segments $e_j$ and $e_k$ of $\gamma_{s,\pi}$ are compact and disjoint by \cref{prop:equiv}(iv). Hence the continuous function $(a,b) \mapsto \|(v_{j-1} + a s_{\pi(j)}) - (v_{k-1} + b s_{\pi(k)})\|_1$ attains a strictly positive minimum $d_{j,k} > 0$ on $[0,1]^2$. If every coordinate of every step changes by less than $\delta$, each waypoint moves by at most $n \delta$ in each coordinate and each segment point moves by at most $(2n + 2)\delta$ in $\ell^1$-norm, so taking $(4n + 4)\delta < d_{j,k}$ preserves $e'_j \cap e'_k = \emptyset$.
+  \item \emph{Cyclically adjacent pairs:} For each $j \in [n]$, let $a := s_{\pi(j)}$ and $b := s_{\pi(\tau(j))}$ (where $\tau$ is the cyclic shift). Since $\gamma_{s,\pi}$ is simple, backtracking is impossible (\cref{rem:collinear}), so either $a \wedge b \neq 0$ or $\langle a, b \rangle > 0$. Both strict inequalities are open in $(a,b)$, and either condition forces $[v - a, v] \cap [v, v + b] = \{v\}$: if $v - \lambda a = v + \mu b$ with $\lambda, \mu \in [0,1]$, then $\lambda a + \mu b = \0$, which gives $\lambda = \mu = 0$ when $a \wedge b \neq 0$ and also when $\langle a, b \rangle > 0$ (via taking inner product with $a$, since $\lambda \|a\|^2 + \mu \langle a,b \rangle = 0$).
+\end{itemize}
+Taking $\delta > 0$ to be the minimum over the finitely many non-adjacent and adjacent pairs guarantees that $\gamma_{s',\pi}$ satisfies \cref{prop:equiv}(iv) and is therefore simple.
+
+(2)~Take $\delta > 0$ to be the minimum of the radii from~(1) over the finitely many $\pi \in S_n$ for which $\gamma_{s,\pi}$ is simple (or $\delta = 1$ if none exist). Then every walk that is simple for $s$ remains simple for $s'$, so $p(s) \le p(s')$.
+\end{proof}
+
+We say that an admissible list $s \in \calA_n$ has \emph{closed Tukey depth at most~$2$} (\leancode{Rwd.StepList.HasClosedDepthTwo}) if there exist $a, b \in [n]$ and a linear functional $\ell \colon \R^2 \to \R$ such that
+\[
+  \ell(s_a) > 0
+  \qquad\text{and}\qquad
+  \ell(s_j) \le 0 \quad \text{for all } j \in [n] \setminus \{a, b\}.
+\]
+This condition generalizes the closed half-plane condition (take $b = a$; \leancode{Rwd.StepList.HasClosedHalfPlane.hasClosedDepthTwo}) and is invariant under relabeling and $\GL_2(\R)$ (\leancode{Rwd.StepList.hasClosedDepthTwo_relabel}, \leancode{Rwd.StepList.hasClosedDepthTwo_mapLinear}).
+
+\begin{theorem}[Closed Tukey-Depth-$2$ Upper Bound]
+\label{thm:depth2}
+\lean{Rwd.StepList.HasClosedDepthTwo, Rwd.StepList.HasClosedHalfPlane.hasClosedDepthTwo, Rwd.StepList.hasClosedDepthTwo_relabel, Rwd.StepList.hasClosedDepthTwo_mapLinear, Rwd.StepList.treatProb_le_of_closedDepthTwo, Rwd.mainConjecture_iff_not_hasClosedDepthTwo}
+\leanok
+\uses{prop:equiv, prop:sym, prop:lower, thm:halfplane, prop:openness}
+Let $n \ge 3$ and $s \in \calA_n$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*,itemsep=2pt]
+  \item If $s$ has closed Tukey depth at most~$2$, then
+  \[
+    p(s) \le \frac{2}{n-1}.
+  \]
+  \item Consequently, \cref{conj:main} is equivalent to proving $p(s) \le \frac{2}{n-1}$ for all $n \ge 3$ and all $s \in \calA_n$ of Tukey depth at least~$3$ (i.e., failing the closed Tukey-depth-$2$ condition).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\leanok
+(1)~If $n = 3$, then $p(s) \le 1 = 2/(3-1)$ is trivial. Let $a, b \in [n]$ and $\ell \colon \R^2 \to \R$ certify closed Tukey depth at most~$2$. If $a = b$ or $\ell(s_b) \le 0$, then $s$ satisfies the closed half-plane condition and \cref{thm:halfplane}(1) applies directly. Assume henceforth that $n = m + 2$ with $m \ge 2$, $a \neq b$, and $\ell(s_a), \ell(s_b) > 0$. By relabeling invariance (\cref{prop:sym}(1)), we may take $(a, b) = (1, 2)$, so $\ell(s_1) > 0$, $\ell(s_2) > 0$, and $\ell(s_{k+2}) \le 0$ for all $k \in [m]$.
+
+\medskip
+\noindent\emph{Step 1: Perturbation and $\GL_2(\R)$-normalization.}
+By \cref{prop:openness}(2), there exists $\delta > 0$ such that $p(s) \le p(s')$ for every $s' \in \calA_{m+2}$ within $\delta$ of $s$ in every coordinate. Set $w := s_1 + s_2$ (which satisfies $\ell(w) > 0$) and pick a nonzero vector $p \in \ker \ell$. For sufficiently small $\varepsilon > 0$ and $\eta > 0$, the zero-sum perturbed list
+\[
+  s'_1 = s_1 + \tfrac{m}{2}\varepsilon w + \eta p, \qquad
+  s'_2 = s_2 + \tfrac{m}{2}\varepsilon w - \eta p, \qquad
+  s'_{k+2} = s_{k+2} - \varepsilon w \quad (k \in [m])
+\]
+lies within $\delta$ of $s$, remains in $\calA_{m+2}$, satisfies $\ell(s'_1), \ell(s'_2) > 0$ and $\ell(s'_{k+2}) < 0$ for every $k \in [m]$, and obeys $s'_1 \wedge s'_2 \neq 0$ (choosing $\eta \in \{0, \eta_0\}$ depending on whether $s_1 \wedge s_2$ vanishes).
+
+Write $\alpha := \ell(s'_1) > 0$ and $\beta := \ell(s'_2) > 0$. Since $s'_1, s'_2$ are linearly independent, the unique $A \in \GL_2(\R)$ with $A(s'_1) = (\alpha, 0)$ and $A(s'_2) = (0, \beta)$ transforms $\ell$ to $\tilde{\ell}(x,y) = x + y$, because both linear functionals agree on the basis $\{s'_1, s'_2\}$. Replacing $s'$ by $s'' := A s'$ preserves $p$ (\cref{prop:sym}(2)) and reduces us to showing $p(s'') \le 2/(m+1)$ where
+\[
+  s''_1 = (\alpha, 0), \qquad
+  s''_2 = (0, \beta), \qquad
+  (d_k)_1 + (d_k)_2 < 0 \quad (k \in [m]), \qquad
+  \sum_{k=1}^m d_k = (-\alpha, -\beta),
+\]
+with $d_k := s''_{k+2}$ denoting the $m$ downward steps.
+
+\medskip
+\noindent\emph{Step 2: Downward-orbit double counting and $H$-periodic graph representation.}
+By cyclic-shift invariance (\cref{prop:sym}(3)), $p(s'')$ equals the fraction of the $(m+1)!$ walks starting with $s''_1$ that are simple. For each permutation $\tau \in S_m$ of the downward steps, each starting index $i \in \mathbb{Z}/m\mathbb{Z}$, and each insertion slot $r \in \{0, 1, \dots, m\}$, let $\pi(\tau, i, r)$ be the walk starting with $s''_1$, followed by $r$ consecutive downward steps $d_{\tau(i)}, \dots, d_{\tau(i+r-1)}$, then $s''_2$, then the remaining $m - r$ downward steps $d_{\tau(i+r)}, \dots, d_{\tau(i+m-1)}$. For each fixed $i \in \mathbb{Z}/m\mathbb{Z}$, the map $(\tau, r) \mapsto \pi(\tau, i, r)$ is a bijection onto the $(m+1)!$ walks starting with $s''_1$, so summing over all $i \in \mathbb{Z}/m\mathbb{Z}$ counts every simple walk starting with $s''_1$ exactly $m$ times. Consequently, it suffices to prove that for every fixed $\tau \in S_m$, at most $2m$ of the $m(m+1)$ pairs $(i, r) \in (\mathbb{Z}/m\mathbb{Z}) \times \{0, \dots, m\}$ yield a simple walk $\gamma_{s'',\pi(\tau,i,r)}$, since then
+\[
+  m \cdot (m+1)!\, p(s'') = \sum_{\tau \in S_m} \bigl|\{(i,r) : \gamma_{s'',\pi(\tau,i,r)} \text{ is simple}\}\bigr| \le 2m \cdot m!,
+\]
+giving $p(s'') \le 2/(m+1) = 2/(n-1)$.
+
+Fix $\tau \in S_m$ and form the bi-infinite periodic downward polygonal chain $D \colon \R \to \R^2$ whose unit-time intervals $[k, k+1]$ traverse $d_{\tau(k \bmod m)}$, so $D(t + m) = D(t) + (-\alpha, -\beta)$. Apply the invertible linear map $T(x, y) := (x + y,\, \alpha y - \beta x)$, which sends
+\[
+  T(s''_1) = (\alpha, -\alpha\beta), \qquad
+  T(s''_2) = (\beta, \alpha\beta), \qquad
+  T(-\alpha, -\beta) = (-H, 0), \qquad H := \alpha + \beta > 0.
+\]
+Write $T(D(t)) = (U(t), V(t))$. Because every downward step has $(d_k)_1 + (d_k)_2 < 0$, the continuous function $U \colon \R \to \R$ is strictly decreasing and surjective onto $\R$ with $U(t + m) = U(t) - H$, while $V(t + m) = V(t)$. Hence $T(D)$ is the graph $\{(w, f(w)) : w \in \R\}$ of the continuous $H$-periodic function $f := V \circ U^{-1} \colon \R \to \R$, and the $m$ cyclic vertices map to $m$ strictly decreasing coordinates $u_k := U(k)$ ($k \in \{0,\dots,m-1\}$) lying in $(u_0 - H, u_0]$.
+
+\medskip
+\noindent\emph{Step 3: 1D topological classification, Klein four-group symmetry, and per-vertex charging.}
+For any $(i, r)$, translating $\gamma_{s'',\pi(\tau,i,r)}$ by $D(i)$ and applying $T$ produces a closed curve composed of:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item a segment $H_i$ of slope $-\beta$ over $[u_i, u_i + \alpha]$: $L_H(u_i; w) := f(u_i) - \beta(w - u_i)$;
+  \item a shifted downward arc $A_1 \subseteq \mathrm{graph}(f_1)$ over $[u_j + \alpha, u_i + \alpha]$, where $f_1(w) := f(w - \alpha) - \alpha\beta$ and $u_j := U(i + r) \in [u_i - H, u_i]$;
+  \item a segment $V_j$ of slope $+\alpha$ over $[u_j + \alpha, u_j + H]$: $L_V(u_j; w) := f(u_j) + \alpha(w - (u_j + H))$;
+  \item an unshifted downward arc $A_0 \subseteq \mathrm{graph}(f)$ over $[u_i, u_j + H]$.
+\end{itemize}
+Simplicity of $\gamma_{s'',\pi(\tau,i,r)}$ means these four pieces meet only at their four cyclic corner points.
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \emph{Adjacent slots ($r = 0$ or $r = m$):} When $r = 0$, $H_i$ and $V_i$ form a downward wedge $W_{01}(u_i; \cdot)$ over $[u_i, u_i + H]$ with corner $(u_i + \alpha, f(u_i) - \alpha\beta)$, and simplicity forces $f(w)$ to stay strictly above or strictly below $W_{01}(u_i; w)$ on all of $(u_i, u_i + H)$ (types $\mathrm{01}^+$ and $\mathrm{01}^-$). Symmetrically, $r = m$ yields an upward wedge $W_{10}(u_i; \cdot)$ with corner $(u_i + \beta, f(u_i) + \alpha\beta)$ and types $\mathrm{10}^+$ and $\mathrm{10}^-$.
+  \item \emph{Separated slots ($1 \le r \le m - 1$):} Here $u_i - H < u_j < u_i$. On the overlap interval $[L, R] := [\max(u_i, u_j + \alpha), \min(u_i + \alpha, u_j + H)]$, disjointness of $H_i$ and $V_j$ forces either $L_V < L_H$ (class~$A$) or $L_H < L_V$ (class~$B$) by the intermediate value theorem. Further applying the intermediate value theorem to the pairs $(A_0, A_1)$, $(A_0, H_i)$, $(A_1, H_i)$, $(A_0, V_j)$, and $(A_1, V_j)$ classifies every simple separated pair $(i, r)$ into four 1D regimes: $A_0^+$ or $B_0^-$ (where $A_0$ and $A_1$ lie on the same strict side of $H_i$ or $V_j$, respectively, while straddling the other segment), or $A_1^-$ or $B_1^+$ (the complementary regimes).
+\end{itemize}
+Notice that the space of continuous $H$-periodic models $(\alpha, \beta, f)$ carries a Klein four-group symmetry generated by vertical reflection $(\alpha, \beta, f) \mapsto (\beta, \alpha, -f)$ and horizontal reflection $(\alpha, \beta, f) \mapsto (\beta, \alpha, w \mapsto f(-w))$, which acts transitively on $\{A_0^+, B_0^-, A_1^-, B_1^+\}$ while permuting $\{\mathrm{01}^\pm, \mathrm{10}^\pm\}$.
+
+Charge each simple pair $(i, r)$ to a single vertex $k \in \mathbb{Z}/m\mathbb{Z}$ as follows: charge types $\mathrm{01}^\pm$, $\mathrm{10}^\pm$, $A_0^+$, and $B_0^-$ to vertex $i$, and charge types $A_1^-$ and $B_1^+$ to vertex $j \equiv i + r \pmod m$. At each vertex $k$, define the two wedge-corner signs
+\[
+  \Delta_H(k) := f(u_k + \alpha) - \bigl(f(u_k) - \alpha\beta\bigr),
+  \qquad
+  \Delta_V(k) := f(u_k + \beta) - \bigl(f(u_k) + \alpha\beta\bigr).
+\]
+Six elementary 1D intermediate-value exclusions for $A_0^+$ (propagated across all four regimes by the Klein four-group) show that at every vertex $k$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*,itemsep=1pt]
+  \item each of the four separated types contributes at most $1$ walk charged to $k$ (uniqueness of the partner vertex);
+  \item $(A_0^+, A_1^-)$ are mutually exclusive at $k$, and $(B_1^+, B_0^-)$ are mutually exclusive at $k$;
+  \item each wedge type ($\mathrm{01}^\pm, \mathrm{10}^\pm$) excludes the matching separated types at $k$, and the signs of $(\Delta_H(k), \Delta_V(k))$ rule out incompatible quadrant combinations (e.g., $\Delta_H(k) > 0$ excludes $\mathrm{01}^-$ and $B_0^-$, and $\Delta_H(k) > 0, \Delta_V(k) > 0$ excludes $A_0^+$).
+\end{enumerate}
+Checking all four sign quadrants of $(\Delta_H(k), \Delta_V(k))$ confirms that at most $2$ simple walks are charged to every vertex $k \in \mathbb{Z}/m\mathbb{Z}$. Summing over $k$ yields at most $2m$ simple pairs $(i, r)$ for $\tau$, proving $p(s'') \le 2/(m+1) = 2/(n-1)$.
+
+(2)~Immediate from (1), \cref{prop:lower}, and \cref{prob:rwd}.
+\end{proof}
+
+As an immediate corollary, every non-collinear $6$-step list has closed Tukey depth at most~$2$, completely confirming \cref{conj:main} for $n = 6$.
+
+\begin{theorem}[Verification for $n = 6$ and reduction to $n \ge 7$ with Tukey depth $\ge 3$]
+\label{thm:six}
+\lean{Rwd.treatProb_six_le, Rwd.maxTreatProb_six, Rwd.mainConjecture_iff_ge_seven_and_not_hasClosedDepthTwo}
+\leanok
+\uses{prop:lower, prop:small, prop:collinear-opp, thm:five, thm:depth2}
+We have $p^*(6) = \frac{2}{5}$, confirming \cref{conj:main} for $n = 6$. Consequently, \cref{conj:main} is equivalent to proving $p(s) \le \frac{2}{n-1}$ for every integer $n \ge 7$ and every $s \in \calA_n$ of Tukey depth at least~$3$.
+\end{theorem}
+
+\begin{proof}
+\leanok
+By \cref{prop:lower}, $p^*(6) \ge 2/(6-1) = 2/5$; we show $p(s) \le 2/5$ for every $s \in \calA_6$. If all six steps are collinear, then $p(s) = 0 \le 2/5$ by \cref{prop:collinear-opp}(1). Otherwise, consider the linear functional $\ell(x) := s_1 \wedge x$. Since $\ell(s_1) = 0$, the sets $P := \{j \in [6] : \ell(s_j) > 0\}$ and $N := \{j \in [6] : \ell(s_j) < 0\}$ are disjoint subsets of $[6] \setminus \{1\}$, so $|P| + |N| \le 5$ and hence either $|P| \le 2$ or $|N| \le 2$. Because $s$ is not collinear, some $k \in [6]$ satisfies $\ell(s_k) \neq 0$; combined with $\sum_{j=1}^6 \ell(s_j) = \ell(\0) = 0$, this forces both $P$ and $N$ to be nonempty. If $|P| \le 2$, choosing $a, b \in P$ with $P \subseteq \{a, b\}$ (taking $b = a$ if $|P| = 1$) certifies closed Tukey depth at most~$2$ via $\ell$; symmetrically, if $|N| \le 2$, choosing $a, b \in N$ with $N \subseteq \{a, b\}$ certifies it via $-\ell$. In either case, \cref{thm:depth2}(1) yields $p(s) \le 2/5$. Combining $p^*(n) = 2/(n-1)$ for $n \in \{3, 4, 5, 6\}$ (\cref{prop:small,thm:five}) with \cref{thm:depth2}(2) reduces \cref{conj:main} to $n \ge 7$ with Tukey depth at least~$3$.
+\end{proof}
+
+\begin{remark}[The remaining frontier ($n \ge 7$, Tukey depth $\ge 3$) and the depth-$3$ phase transition]
+\label{rem:higher}
+The following informal computational observations illuminate the remaining open regime ($n \ge 7$, Tukey depth at least~$3$):
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \emph{Strict gap beyond $n = 5$:} Although $n = 5$ still admits Tukey-depth-$2$ maximizers (\cref{prop:depth2}), extensive numerical sampling and coordinate hill-climbing over general-position lists at $n = 6$ (Tukey depth~$2$, where the two realizable tournament out-degree patterns are $(2,3,2,3,2,3)$ and $(2,2,2,3,3,3)$) never exceeded $22/60 = 11/30 < 24/60 = 2/5$, and search over Tukey-depth-$3$ configurations at $n = 7$ never exceeded $114/360 < 120/360 = 1/3$. This suggests a \emph{strict gap} $p(s) < 2/(n-1)$ for all $n \ge 6$ at Tukey depth at least~$2$.
+  \item \emph{Sharpness of the downward-orbit method at depth~$2$:} Both the Closed Half-Plane Upper Bound (\cref{thm:halfplane}) and the Closed Tukey-Depth-$2$ Upper Bound (\cref{thm:depth2}) establish $p(s) \le 2/(n-1)$ \emph{fiberwise}, i.e., separately on the orbit of every single cyclic ordering $\tau$ of the downward steps. At depth~$3$ ($n = 7$, with $3$ upward steps and $4$ downward steps), direct computation reveals individual downward-chain orbits whose simple-walk count exceeds the fiberwise threshold ($42$ simple walks out of $120$, exceeding the $2/(7-1)$ average of $40$), even though the global average across all downward orderings remains strictly below $1/3$. Depth~$2$ is therefore the exact threshold of pure fiberwise downward-orbit charging; resolving Tukey depth $\ge 3$ will require coupling distinct downward orderings or a genuinely global geometric invariant.
+  \item \emph{Obstructions to purely topological or vertex-based bounds:} Purely topological turning-number arguments fail asymptotically (a uniformly random permutation of $n$ balanced steps has turning number $\pm 1$ with probability $\Omega(1)$ as $n \to \infty$, far above $2/(n-1) \to 0$), and fixed-vertex polygonalization upper bounds ($c^n$ simple polygons on $n$ fixed vertices) do not transfer directly because permuting step \emph{vectors} changes the vertex set itself.
 \end{itemize}
 \end{remark}
 
@@ -878,7 +1016,10 @@ Paper Item & Module & \footnotesize Main Declaration(s) (under \leancode{Rwd.*})
 \cref{thm:opencone} & \leancode{HalfPlane} & \leancode{StepList.HasOpenHalfPlane}, \leancode{StepList.treatProb_eq_of_openHalfPlane_generic} & Verified \\[3pt]
 \cref{lem:twochain} & \leancode{HalfPlane} & \leancode{StepList.not_isSimpleWalk_of_twoChain_cross} & Verified \\[3pt]
 \cref{thm:five} & \leancode{SmallCases} & \leancode{StepList.IsAlternatingFive}, \leancode{pentagramPerm}, \leancode{fig8Perm}, \leancode{not_isSimpleWalk_pentagram}, \leancode{not_isSimpleWalk_fig8}, \leancode{exists_relabel_isAlternatingFive}, \leancode{treatProb_five_le}, \leancode{maxTreatProb_five}, \leancode{mainConjecture_iff_ge_six_and_not_hasClosedHalfPlane} & Verified \\[3pt]
-\cref{prop:depth2} & \leancode{SmallCases} & \leancode{StepList.not_hasClosedHalfPlane_of_isAlternatingFive}, \leancode{depthTwoPentagon}, \leancode{not_hasClosedHalfPlane_depthTwoPentagon}, \leancode{treatProb_depthTwoPentagon} & Verified \\
+\cref{prop:depth2} & \leancode{SmallCases} & \leancode{StepList.not_hasClosedHalfPlane_of_isAlternatingFive}, \leancode{depthTwoPentagon}, \leancode{not_hasClosedHalfPlane_depthTwoPentagon}, \leancode{treatProb_depthTwoPentagon} & Verified \\[3pt]
+\cref{prop:openness} & \leancode{DepthTwo} & \leancode{StepList.exists_pos_isSimpleWalk_of_close}, \leancode{StepList.exists_pos_treatProb_le_of_close} & Verified \\[3pt]
+\cref{thm:depth2} & \leancode{DepthTwo} & \leancode{StepList.HasClosedDepthTwo}, \leancode{StepList.HasClosedHalfPlane.hasClosedDepthTwo}, \leancode{StepList.hasClosedDepthTwo_relabel}, \leancode{StepList.hasClosedDepthTwo_mapLinear}, \leancode{StepList.treatProb_le_of_closedDepthTwo}, \leancode{mainConjecture_iff_not_hasClosedDepthTwo} & Verified \\[3pt]
+\cref{thm:six} & \leancode{SmallCases} & \leancode{treatProb_six_le}, \leancode{maxTreatProb_six}, \leancode{mainConjecture_iff_ge_seven_and_not_hasClosedDepthTwo} & Verified \\
 \bottomrule
 \end{tabularx}
 \caption{Exact correspondence between the \texttt{\textbackslash lean}-tagged statements in this paper and declarations in the Lean~4 formalization under \leancode{Rwd/} (all in namespace \leancode{Rwd}).}

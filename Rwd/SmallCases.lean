@@ -5,15 +5,16 @@ Authors: Randomly Walked Dog contributors
 -/
 module
 
-public import Rwd.HalfPlane
+public import Rwd.DepthTwo
 
 /-!
-# Verification of the Conjecture for Small Values (`n = 3`, `n = 4`, and `n = 5`)
+# Verification of the Conjecture for Small Values (`n = 3`, `n = 4`, `n = 5`, and `n = 6`)
 
 This file confirms `MainConjecture` for:
 * `n = 3` (`maxTreatProb_three : maxTreatProb 3 = 1`),
 * `n = 4` (`exists_not_isSimpleWalk_four`, `treatProb_four_le`, `maxTreatProb_four`),
-* `n = 5` (`treatProb_five_le : s.treatProb ≤ 1 / 2`, `maxTreatProb_five : maxTreatProb 5 = 1 / 2`).
+* `n = 5` (`treatProb_five_le : s.treatProb ≤ 1 / 2`, `maxTreatProb_five : maxTreatProb 5 = 1 / 2`),
+* `n = 6` (`treatProb_six_le : s.treatProb ≤ 2 / 5`, `maxTreatProb_six : maxTreatProb 6 = 2 / 5`).
 
 For `n = 5`, combining the Closed Half-Plane Upper Bound
 (`StepList.treatProb_le_of_closedHalfPlane`), collinear degeneration
@@ -21,10 +22,15 @@ For `n = 5`, combining the Closed Half-Plane Upper Bound
 (`exists_relabel_isAlternatingFive`), the Grassmann–Plücker pentagram obstruction
 (`not_isSimpleWalk_pentagram`), and the Monotone Two-Chain Crossing Lemma for the five figure-8
 orderings (`not_isSimpleWalk_fig8`) rules out at least `6` of the `12` unoriented cyclic orderings
-whenever `s` has Tukey depth `≥ 2`. We also record the reduction of `MainConjecture` to `n ≥ 6`
-with Tukey depth `≥ 2` (`mainConjecture_iff_ge_six_and_not_hasClosedHalfPlane`), and exhibit the
-explicit integer depth-2 maximizer `depthTwoPentagon` attaining `treatProb = 1 / 2` outside the
-half-plane cone.
+whenever `s` has Tukey depth `≥ 2`. We also exhibit the explicit integer depth-2 maximizer
+`depthTwoPentagon` attaining `treatProb = 1 / 2` outside the half-plane cone.
+
+For `n = 6`, every non-collinear admissible step list automatically satisfies `s.HasClosedDepthTwo`
+(using the linear functional `x ↦ det2 (s.steps 0) x`, which vanishes at `0` and leaves at most
+five nonzero evaluations, so at most two lie on one side), whence
+`StepList.treatProb_le_of_closedDepthTwo` immediately yields `maxTreatProb 6 = 2 / 5` and reduces
+`MainConjecture` to `n ≥ 7` with Tukey depth `≥ 3`
+(`mainConjecture_iff_ge_seven_and_not_hasClosedDepthTwo`).
 -/
 
 @[expose] public section
@@ -977,5 +983,151 @@ theorem treatProb_depthTwoPentagon : depthTwoPentagon.treatProb = 1 / 2 := by
   rw [hcard_all]
   push_cast
   linarith
+
+/-! ### Confirmation for `n = 6` and reduction to `n ≥ 7` with Tukey depth `≥ 3` -/
+
+private lemma exists_subset_pair_of_card_le_two {α : Type*} [DecidableEq α] {S : Finset α}
+    (hne : S.Nonempty) (hcard : S.card ≤ 2) : ∃ a b : α, a ∈ S ∧ S ⊆ {a, b} := by
+  obtain ⟨a, ha⟩ := hne
+  have hrem : (S.erase a).card ≤ 1 := by
+    rw [Finset.card_erase_of_mem ha]
+    omega
+  rcases (S.erase a).eq_empty_or_nonempty with hemp | ⟨b, hb⟩
+  · refine ⟨a, a, ha, fun j hj => ?_⟩
+    by_cases hja : j = a
+    · simp [hja]
+    · exfalso
+      have : j ∈ S.erase a := Finset.mem_erase.mpr ⟨hja, hj⟩
+      rw [hemp] at this
+      exact Finset.notMem_empty j this
+  · have heq : S.erase a = {b} :=
+      Finset.eq_singleton_iff_unique_mem.mpr ⟨hb, fun x hx => by
+        by_contra hxb
+        have h2 : 2 ≤ (S.erase a).card := by
+          have hsub : ({b, x} : Finset α) ⊆ S.erase a :=
+            Finset.insert_subset_iff.mpr ⟨hb, Finset.singleton_subset_iff.mpr hx⟩
+          have hle := Finset.card_le_card hsub
+          rwa [Finset.card_pair (Ne.symm hxb)] at hle
+        omega⟩
+    refine ⟨a, b, ha, fun j hj => ?_⟩
+    by_cases hja : j = a
+    · simp [hja]
+    · have : j ∈ S.erase a := Finset.mem_erase.mpr ⟨hja, hj⟩
+      rw [heq, Finset.mem_singleton] at this
+      simp [this]
+
+/-- Every admissible `6`-step list has treat probability at most `2 / 5`. -/
+theorem treatProb_six_le (s : StepList 6) : s.treatProb ≤ 2 / 5 := by
+  by_cases hcol : ∀ i j : Fin 6, det2 (s.steps i) (s.steps j) = 0
+  · rw [s.treatProb_eq_zero_of_collinear (by omega) hcol]
+    norm_num
+  · classical
+    push Not at hcol
+    obtain ⟨ia, ib, hab⟩ := hcol
+    let ℓ : Plane →ₗ[ℝ] ℝ := det2Linear (s.steps 0)
+    have hℓ_sum : ∑ j : Fin 6, ℓ (s.steps j) = 0 := by
+      rw [← map_sum, s.sum_eq_zero, map_zero]
+    have hℓ0 : ℓ (s.steps 0) = 0 := det2_self _
+    have hne0 : ∃ k : Fin 6, ℓ (s.steps k) ≠ 0 := by
+      by_contra h
+      push Not at h
+      obtain ⟨ra, hra⟩ := exists_smul_of_det2_eq_zero (s.nonzero 0) (h ia)
+      obtain ⟨rb, hrb⟩ := exists_smul_of_det2_eq_zero (s.nonzero 0) (h ib)
+      apply hab
+      rw [hra, hrb, det2_smul_left, det2_smul_right, det2_self, mul_zero, mul_zero]
+    let pos : Finset (Fin 6) := Finset.univ.filter fun j => 0 < ℓ (s.steps j)
+    let neg : Finset (Fin 6) := Finset.univ.filter fun j => ℓ (s.steps j) < 0
+    have hdisj : Disjoint pos neg := by
+      rw [Finset.disjoint_filter]; intro _ _ h1 h2; linarith
+    have hsub : pos ∪ neg ⊆ Finset.univ.erase (0 : Fin 6) := by
+      intro j hj
+      rw [Finset.mem_erase]
+      refine ⟨?_, Finset.mem_univ j⟩
+      intro hj0
+      subst hj0
+      rcases Finset.mem_union.mp hj with hp | hn
+      · linarith [(Finset.mem_filter.mp hp).2]
+      · linarith [(Finset.mem_filter.mp hn).2]
+    have hsum_card : pos.card + neg.card ≤ 5 := by
+      rw [← Finset.card_union_of_disjoint hdisj]
+      have hle := Finset.card_le_card hsub
+      rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin] at hle
+      exact hle
+    have hpos_ne : pos.Nonempty := by
+      by_contra hemp
+      rw [Finset.not_nonempty_iff_eq_empty] at hemp
+      have hle : ∀ j : Fin 6, ℓ (s.steps j) ≤ 0 := fun j =>
+        not_lt.mp fun hlt => by
+          have : j ∈ pos := Finset.mem_filter.mpr ⟨Finset.mem_univ j, hlt⟩
+          rw [hemp] at this; exact Finset.notMem_empty j this
+      obtain ⟨k, hk⟩ := hne0
+      have hk_neg : ℓ (s.steps k) < 0 := lt_of_le_of_ne (hle k) hk
+      have hneg_sum : 0 < ∑ j : Fin 6, -ℓ (s.steps j) :=
+        Finset.sum_pos' (fun j _ => by linarith [hle j])
+          ⟨k, Finset.mem_univ k, by linarith⟩
+      rw [Finset.sum_neg_distrib] at hneg_sum
+      linarith
+    have hneg_ne : neg.Nonempty := by
+      by_contra hemp
+      rw [Finset.not_nonempty_iff_eq_empty] at hemp
+      have hge : ∀ j : Fin 6, 0 ≤ ℓ (s.steps j) := fun j =>
+        not_lt.mp fun hlt => by
+          have : j ∈ neg := Finset.mem_filter.mpr ⟨Finset.mem_univ j, hlt⟩
+          rw [hemp] at this; exact Finset.notMem_empty j this
+      obtain ⟨k, hk⟩ := hne0
+      have hk_pos : 0 < ℓ (s.steps k) := lt_of_le_of_ne (hge k) hk.symm
+      have hpos_sum : 0 < ∑ j : Fin 6, ℓ (s.steps j) :=
+        Finset.sum_pos' (fun j _ => hge j) ⟨k, Finset.mem_univ k, hk_pos⟩
+      linarith
+    have hd2 : s.HasClosedDepthTwo := by
+      by_cases hpc : pos.card ≤ 2
+      · obtain ⟨a, b, ha, hsub_ab⟩ := exists_subset_pair_of_card_le_two hpos_ne hpc
+        refine ⟨a, b, ℓ, (Finset.mem_filter.mp ha).2, fun j hja hjb => ?_⟩
+        exact not_lt.mp fun hlt => by
+          have hjmem := hsub_ab (Finset.mem_filter.mpr ⟨Finset.mem_univ j, hlt⟩)
+          simp [hja, hjb] at hjmem
+      · have hnc : neg.card ≤ 2 := by omega
+        obtain ⟨a, b, ha, hsub_ab⟩ := exists_subset_pair_of_card_le_two hneg_ne hnc
+        refine ⟨a, b, -ℓ, ?_, fun j hja hjb => ?_⟩
+        · simp only [LinearMap.neg_apply]; linarith [(Finset.mem_filter.mp ha).2]
+        · simp only [LinearMap.neg_apply]
+          have hge : 0 ≤ ℓ (s.steps j) := not_lt.mp fun hlt => by
+            have hjmem := hsub_ab (Finset.mem_filter.mpr ⟨Finset.mem_univ j, hlt⟩)
+            simp [hja, hjb] at hjmem
+          linarith
+    have hle := s.treatProb_le_of_closedDepthTwo (by omega) hd2
+    norm_num at hle
+    exact hle
+
+/-- Confirmation of `MainConjecture` for `n = 6`: the maximum treat probability is `2 / 5`. -/
+theorem maxTreatProb_six : maxTreatProb 6 = 2 / 5 := by
+  apply le_antisymm
+  · obtain ⟨s, hs⟩ := (isGreatest_maxTreatProb (n := 6) (by omega)).1
+    exact hs ▸ treatProb_six_le s
+  · have h := two_div_sub_one_le_maxTreatProb (n := 6) (by omega)
+    norm_num at h
+    exact h
+
+/-- Combining `maxTreatProb_three`, `maxTreatProb_four`, `maxTreatProb_five`, `maxTreatProb_six`,
+and the Closed Tukey-Depth-2 Upper Bound (`StepList.treatProb_le_of_closedDepthTwo`),
+`MainConjecture` reduces to step lists with `n ≥ 7` and Tukey depth `≥ 3`
+(`¬ s.HasClosedDepthTwo`). -/
+theorem mainConjecture_iff_ge_seven_and_not_hasClosedDepthTwo :
+    MainConjecture ↔
+      ∀ (n : ℕ), 7 ≤ n → ∀ (s : StepList n), ¬ s.HasClosedDepthTwo →
+        s.treatProb ≤ 2 / ((n : ℝ) - 1) := by
+  rw [mainConjecture_iff_not_hasClosedDepthTwo]
+  constructor
+  · intro h n hn s hns
+    exact h n (by omega) s hns
+  · intro h n hn s hns
+    by_cases h7 : 7 ≤ n
+    · exact h n h7 s hns
+    · have hcase : n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 := by omega
+      rcases hcase with rfl | rfl | rfl | rfl
+      · norm_num; exact s.treatProb_le_one
+      · norm_num; exact treatProb_four_le s
+      · norm_num; exact treatProb_five_le s
+      · norm_num; exact treatProb_six_le s
 
 end Rwd

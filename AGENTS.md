@@ -25,7 +25,8 @@ The core mathematical goal is the open conjecture `Rwd.MainConjecture` (`Conject
 - `Rwd/Symmetries.lean`: Relabeling invariance, `GL₂(ℝ)` (`Plane ≃ₗ[ℝ] Plane`) invariance, cyclic shift `cyclicShift` (`finRotate`), reversal `reversePerm` (`Fin.revPerm`), dihedral action `dihedralHom : DihedralGroup (m + 1) →* S_{m+1}`, `dihedralSubgroup` of order `2n`, reduction to `StepList.CyclicOrdering n`, and degenerate cases `n = 1, 2`.
 - `Rwd/Conjecture.lean`: Attainment of `maxTreatProb` (`isGreatest_maxTreatProb`), `MainConjecture` (and equivalences `mainConjecture_iff_*`), `permSendingTwo`, `card_perm_cycAdj`, conjectured extremal list `conjecturedList`, proof that `treatProb = 2 / (n - 1)`, and its `GL₂(ℝ)` equivalence class.
 - `Rwd/HalfPlane.lean`: All-$n$ structural theorems: collinear degeneration (`treatProb_eq_zero_of_collinear`), opposite-pair obstruction (`treatProb_le_one_sub_two_div_of_opposite`), Closed Half-Plane / Cycle Lemma bound (`HasClosedHalfPlane`, `treatProb_le_of_closedHalfPlane`, `conjecturedList_hasOpenHalfPlane`, `mainConjecture_iff_not_hasClosedHalfPlane`), full-dimensional open cone of maximizers (`HasOpenHalfPlane`, `treatProb_eq_of_openHalfPlane_generic`), and Monotone Two-Chain Crossing Lemma (`not_isSimpleWalk_of_twoChain_cross`).
-- `Rwd/SmallCases.lean`: Confirmations for `n = 3` (`maxTreatProb_three`), `n = 4` (`exists_not_isSimpleWalk_four`, `treatProb_four_le`, `maxTreatProb_four`), and `n = 5` (`StepList.IsAlternatingFive`, `pentagramPerm`, `fig8Perm`, `not_isSimpleWalk_pentagram`, `not_isSimpleWalk_fig8`, `exists_relabel_isAlternatingFive`, `treatProb_five_le`, `maxTreatProb_five`), reduction `mainConjecture_iff_ge_six_and_not_hasClosedHalfPlane`, and explicit depth-2 maximizer `depthTwoPentagon`.
+- `Rwd/DepthTwo.lean`: Openness of walk simplicity (`exists_pos_isSimpleWalk_of_close`), lower semicontinuity of `treatProb` (`exists_pos_treatProb_le_of_close`), closed Tukey-depth-$\le 2$ predicate and invariances (`HasClosedDepthTwo`, `HasClosedHalfPlane.hasClosedDepthTwo`, `hasClosedDepthTwo_relabel`, `hasClosedDepthTwo_mapLinear`), Closed Tukey-Depth-2 Upper Bound (`treatProb_le_of_closedDepthTwo` via 1D $H$-periodic graph charging and Klein four-group symmetry), and reduction `mainConjecture_iff_not_hasClosedDepthTwo`.
+- `Rwd/SmallCases.lean`: Confirmations for `n = 3` (`maxTreatProb_three`), `n = 4` (`exists_not_isSimpleWalk_four`, `treatProb_four_le`, `maxTreatProb_four`), `n = 5` (`StepList.IsAlternatingFive`, `pentagramPerm`, `fig8Perm`, `not_isSimpleWalk_pentagram`, `not_isSimpleWalk_fig8`, `exists_relabel_isAlternatingFive`, `treatProb_five_le`, `maxTreatProb_five`), and `n = 6` (`treatProb_six_le`, `maxTreatProb_six`), reductions `mainConjecture_iff_ge_six_and_not_hasClosedHalfPlane` and `mainConjecture_iff_ge_seven_and_not_hasClosedDepthTwo`, and explicit depth-2 maximizer `depthTwoPentagon`.
 - `paper/rwd.tex` & `paper/rwd.pdf`: Formalization paper and compiled PDF.
 
 ## 3. Environment & Build Commands
@@ -73,11 +74,12 @@ Because `lakefile.toml` enables `weak.linter.mathlibStandardSet = true` and Math
 - **Ambient space**: `Rwd.Plane := ℝ × ℝ` (coordinate pairs). Keep proofs coordinate-friendly (`ext <;> simp <;> ring`, `det2`) and prefer affine/algebraic arguments over unnecessary trigonometry.
 - **Indexing**: Lean uses `0`-based `Fin n` whereas `paper/rwd.tex` uses `1`-based `[n] = {1, …, n}`. Be careful when translating step indices (`0, 1, …, n - 1` vs. `1, 2, …, n`) and waypoint indices (`0, 1, …, n`).
 - **Preimage counts**: `StepList.IsSimpleWalk` uses `Set.encard` (`ℕ∞`) so infinite preimages (e.g., backtracking) automatically fail without separate finiteness proofs.
-- **Reusable tools for future work (e.g., $n = 6$ or general depth-$\ge 2$ upper bounds)**:
+- **Reusable tools for future work (e.g., $n = 7$ or general depth-$\ge 3$ upper bounds)**:
   - Use `StepList.isSimpleWalk_iff_pairwise_disjoint_halfOpen` or `StepList.isSimpleWalk_iff_closedStepSeg_inter` rather than working directly with `Set.encard`.
+  - Use `StepList.exists_pos_treatProb_le_of_close` to perturb degenerate boundary configurations into general position without decreasing `treatProb`.
   - Use `StepList.treatProb_mapLinear` to normalize two linearly independent steps to standard basis vectors via `GL₂(ℝ)`.
   - Use `StepList.treatProb_eq_cyclicOrdering_ratio` and `StepList.card_cyclicOrdering` to work on the $(n - 1)!/2$ unoriented cyclic orderings.
-  - Use `mainConjecture_iff_ge_six_and_not_hasClosedHalfPlane` to assume `6 ≤ n` and Tukey depth `≥ 2` (`¬ s.HasClosedHalfPlane`), and `StepList.not_isSimpleWalk_of_twoChain_cross` to eliminate monotone two-chain crossings.
+  - Use `mainConjecture_iff_ge_seven_and_not_hasClosedDepthTwo` to assume `7 ≤ n` and Tukey depth `≥ 3` (`¬ s.HasClosedDepthTwo`), and `StepList.not_isSimpleWalk_of_twoChain_cross` to eliminate monotone two-chain crossings.
 
 ## 6. Keeping LaTeX and Lean Synchronized
 
