@@ -20,11 +20,12 @@ The core mathematical goal is the open conjecture `Rwd.MainConjecture` (`Conject
   - `pp.unicode.fun = true`
   - `maxSynthPendingDepth = 3`
 - `Rwd.lean`: Root module importing all `Rwd.*` submodules. Any new file added under `Rwd/` must be publicly imported here (`public import Rwd.<NewModule>`).
-- `Rwd/Basic.lean`: Core definitions (`Plane`, 2D determinant `det2`, `det2_plucker`, `linearEquivOfDet2`, `StepList`, `waypoint`, `walk`, `IsSimpleWalk`, `treatProb`, `maxTreatProb`, `closedSeg` (`= segment ℝ`), `halfOpenSeg`, reparametrization invariance).
+- `Rwd/Basic.lean`: Core definitions (`Plane`, 2D determinant `det2`, `det2_plucker`, `det2_grassmann`, `det2Linear`, `linearEquivOfDet2`, `StepList`, `waypoint`, `walk`, `IsSimpleWalk`, `treatProb`, `maxTreatProb`, `closedSeg` (`= segment ℝ`), `halfOpenSeg`, reparametrization invariance).
 - `Rwd/Equivalences.lean`: Four-way equivalence of walk simplicity (preimage counts, injectivity on `[0, n)` / `AddCircle` Jordan-curve `Topology.IsEmbedding`, pairwise disjoint half-open segments, closed-segment intersection condition) and the backtracking obstruction.
 - `Rwd/Symmetries.lean`: Relabeling invariance, `GL₂(ℝ)` (`Plane ≃ₗ[ℝ] Plane`) invariance, cyclic shift `cyclicShift` (`finRotate`), reversal `reversePerm` (`Fin.revPerm`), dihedral action `dihedralHom : DihedralGroup (m + 1) →* S_{m+1}`, `dihedralSubgroup` of order `2n`, reduction to `StepList.CyclicOrdering n`, and degenerate cases `n = 1, 2`.
-- `Rwd/Conjecture.lean`: Attainment of `maxTreatProb` (`isGreatest_maxTreatProb`), `MainConjecture` (and equivalences `mainConjecture_iff_*`), `permSendingTwo`, conjectured extremal list `conjecturedList`, proof that `treatProb = 2 / (n - 1)`, and its `GL₂(ℝ)` equivalence class.
-- `Rwd/SmallCases.lean`: Proofs of `maxTreatProb 3 = 1`, `exists_not_isSimpleWalk_four`, `treatProb_four_le`, and `maxTreatProb 4 = 2 / 3`.
+- `Rwd/Conjecture.lean`: Attainment of `maxTreatProb` (`isGreatest_maxTreatProb`), `MainConjecture` (and equivalences `mainConjecture_iff_*`), `permSendingTwo`, `card_perm_cycAdj`, conjectured extremal list `conjecturedList`, proof that `treatProb = 2 / (n - 1)`, and its `GL₂(ℝ)` equivalence class.
+- `Rwd/HalfPlane.lean`: All-$n$ structural theorems: collinear degeneration (`treatProb_eq_zero_of_collinear`), opposite-pair obstruction (`treatProb_le_one_sub_two_div_of_opposite`), Closed Half-Plane / Cycle Lemma bound (`HasClosedHalfPlane`, `treatProb_le_of_closedHalfPlane`, `conjecturedList_hasOpenHalfPlane`, `mainConjecture_iff_not_hasClosedHalfPlane`), full-dimensional open cone of maximizers (`HasOpenHalfPlane`, `treatProb_eq_of_openHalfPlane_generic`), and Monotone Two-Chain Crossing Lemma (`not_isSimpleWalk_of_twoChain_cross`).
+- `Rwd/SmallCases.lean`: Confirmations for `n = 3` (`maxTreatProb_three`), `n = 4` (`exists_not_isSimpleWalk_four`, `treatProb_four_le`, `maxTreatProb_four`), and `n = 5` (`StepList.IsAlternatingFive`, `pentagramPerm`, `fig8Perm`, `not_isSimpleWalk_pentagram`, `not_isSimpleWalk_fig8`, `exists_relabel_isAlternatingFive`, `treatProb_five_le`, `maxTreatProb_five`), reduction `mainConjecture_iff_ge_six_and_not_hasClosedHalfPlane`, and explicit depth-2 maximizer `depthTwoPentagon`.
 - `paper/rwd.tex` & `paper/rwd.pdf`: Formalization paper and compiled PDF.
 
 ## 3. Environment & Build Commands
@@ -72,10 +73,11 @@ Because `lakefile.toml` enables `weak.linter.mathlibStandardSet = true` and Math
 - **Ambient space**: `Rwd.Plane := ℝ × ℝ` (coordinate pairs). Keep proofs coordinate-friendly (`ext <;> simp <;> ring`, `det2`) and prefer affine/algebraic arguments over unnecessary trigonometry.
 - **Indexing**: Lean uses `0`-based `Fin n` whereas `paper/rwd.tex` uses `1`-based `[n] = {1, …, n}`. Be careful when translating step indices (`0, 1, …, n - 1` vs. `1, 2, …, n`) and waypoint indices (`0, 1, …, n`).
 - **Preimage counts**: `StepList.IsSimpleWalk` uses `Set.encard` (`ℕ∞`) so infinite preimages (e.g., backtracking) automatically fail without separate finiteness proofs.
-- **Reusable tools for future work (e.g., $n = 5$ or general upper bounds)**:
+- **Reusable tools for future work (e.g., $n = 6$ or general depth-$\ge 2$ upper bounds)**:
   - Use `StepList.isSimpleWalk_iff_pairwise_disjoint_halfOpen` or `StepList.isSimpleWalk_iff_closedStepSeg_inter` rather than working directly with `Set.encard`.
   - Use `StepList.treatProb_mapLinear` to normalize two linearly independent steps to standard basis vectors via `GL₂(ℝ)`.
   - Use `StepList.treatProb_eq_cyclicOrdering_ratio` and `StepList.card_cyclicOrdering` to work on the $(n - 1)!/2$ unoriented cyclic orderings.
+  - Use `mainConjecture_iff_ge_six_and_not_hasClosedHalfPlane` to assume `6 ≤ n` and Tukey depth `≥ 2` (`¬ s.HasClosedHalfPlane`), and `StepList.not_isSimpleWalk_of_twoChain_cross` to eliminate monotone two-chain crossings.
 
 ## 6. Keeping LaTeX and Lean Synchronized
 
@@ -86,5 +88,5 @@ Whenever definitions, theorem statements, module names, or proof statuses change
    - `\lean{Full.Lean.Name, ...}` (exact fully-qualified declaration names; literal underscores are handled automatically by the preamble's `expl3` macro—do not escape them as `\_`).
    - `\leanok` **only** when every declaration listed in `\lean{...}` is proved in Lean without `sorry` (omit `\leanok` on open conjectures, and qualify partial-coverage remarks and problem definitions in Table 1).
    - `\uses{label1, label2}` for logical dependencies.
-2. **Summary table**: Keep Table 1 (`\label{tab:leanmap}`) in Section 5 of `paper/rwd.tex` and the table in `README.md` synchronized with the actual modules and declarations under `Rwd/`.
+2. **Summary table**: Keep Table 1 (`\label{tab:leanmap}`) in Section 6 of `paper/rwd.tex` and the table in `README.md` synchronized with the actual modules and declarations under `Rwd/`.
 3. **PDF verification**: Always recompile `paper/rwd.tex` to `paper/rwd.pdf`, verify zero errors/warnings/overfull boxes, and visually inspect any modified pages.

@@ -16,6 +16,8 @@
 
 \theoremstyle{plain}
 \newtheorem{proposition}{Proposition}[section]
+\newtheorem{theorem}[proposition]{Theorem}
+\newtheorem{lemma}[proposition]{Lemma}
 \newtheorem{conjecture}[proposition]{Conjecture}
 
 \theoremstyle{definition}
@@ -27,6 +29,10 @@
 
 \crefname{proposition}{Proposition}{Propositions}
 \Crefname{proposition}{Proposition}{Propositions}
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\crefname{lemma}{Lemma}{Lemmas}
+\Crefname{lemma}{Lemma}{Lemmas}
 \crefname{conjecture}{Conjecture}{Conjectures}
 \Crefname{conjecture}{Conjecture}{Conjectures}
 \crefname{definition}{Definition}{Definitions}
@@ -47,8 +53,12 @@
       \str_map_inline:Nn \l_tmpa_str
         {
           \str_if_eq:nnTF {##1} {_}
-            { \textunderscore\penalty 800\relax }
-            { ##1 }
+            { \textunderscore\penalty 200\relax }
+            {
+              \str_if_eq:nnTF {##1} {.}
+                { .\penalty 150\relax }
+                { ##1 }
+            }
         }
     }
   }
@@ -89,7 +99,7 @@
 \maketitle
 
 \begin{abstract}
-We present a clean mathematical formalization of the \emph{Problem of the Randomly Walked Dog}: given $n \ge 3$ nonzero displacement vectors in the plane summing to zero, a walk traverses them in a uniformly random order and succeeds if the resulting continuous closed polygonal path has no self-intersections. We record equivalent topological and segment-based formulations of this simplicity condition, establish basic symmetries and invariance properties (including $\GL_2(\R)$-invariance and reduction to unoriented cyclic orderings), verify the conjectured baseline lower bound of $2/(n-1)$ for all $n \ge 3$, and confirm the conjecture for $n \in \{3,4\}$. Every formal definition, proposition, and baseline theorem proved here (together with speed invariance, the backtracking obstruction, the degenerate $n \in \{1,2\}$ cases, and the $\GL_2(\R)$-orbit of $s^{(n)}$) is formalized and machine-checked without \texttt{sorry} in Lean~4 using Mathlib; each formal statement is cross-referenced using standard Lean blueprint conventions (\texttt{\textbackslash lean}, \texttt{\textbackslash leanok}, \texttt{\textbackslash uses}).
+We present a clean mathematical formalization and partial resolution of the \emph{Problem of the Randomly Walked Dog}: given $n \ge 3$ nonzero displacement vectors in the plane summing to zero, a walk traverses them in a uniformly random order and succeeds if the resulting continuous closed polygonal path has no self-intersections. We record equivalent topological and segment-based formulations of this simplicity condition, establish its symmetries (including $\GL_2(\R)$-invariance and reduction to unoriented cyclic orderings), and verify the conjectured lower bound $p^*(n) \ge 2/(n-1)$ for all $n \ge 3$. For general $n \ge 3$, we establish collinear degeneration ($p(s) = 0$), an opposite-pair bound ($p(s) \le 1 - 2/(n-1)$), a \emph{Closed Half-Plane Upper Bound} proving $p(s) \le 2/(n-1)$ whenever some step is separated from the remaining $n-1$ steps by a line through the origin (Tukey depth~$1$), an exact $p(s) = 2/(n-1)$ formula on a full-dimensional open cone of maximizers (showing that $s^{(n)}$ is a local maximizer for every $n \ge 3$), and a \emph{Monotone Two-Chain Crossing Lemma}. Combining these tools with tournament classification and a Grassmann--Pl\"ucker pentagram obstruction, we confirm the conjecture for $n = 5$ ($p^*(5) = 1/2$), construct an explicit Tukey-depth-$2$ maximizer outside the half-plane cone, and reduce the open conjecture to $n \ge 6$ with Tukey depth at least~$2$. Every formal definition, lemma, proposition, and theorem proved here (together with speed invariance, the backtracking obstruction, the degenerate $n \in \{1,2\}$ cases, and the $\GL_2(\R)$-orbit of $s^{(n)}$) is formalized and machine-checked without \texttt{sorry} in Lean~4 using Mathlib; each formal statement is cross-referenced using standard Lean blueprint conventions (\texttt{\textbackslash lean}, \texttt{\textbackslash leanok}, \texttt{\textbackslash uses}).
 \end{abstract}
 
 \section{Informal Problem and Conjecture}
@@ -455,7 +465,7 @@ Combining the two cases, $\gamma_{s^{(n)},\pi}$ is simple if and only if $\pi^{-
 \lean{Rwd.treatProb_linear_equiv_conjecturedList}
 \leanok
 \uses{prop:sym, prop:lower}
-By \cref{prop:sym}(2), every admissible list of the form $(w_1, w_2, u, \dots, u)$ where $w_1, w_2 \in \R^2$ are linearly independent and $u = -\frac{1}{n-2}(w_1 + w_2)$ is a $\GL_2(\R)$-image of $s^{(n)}$, and hence also achieves treat probability $2/(n-1)$. Moreover, for $n \ge 4$, lists outside the $\GL_2(\R)$-orbit of $s^{(n)}$ can also attain $2/(n-1)$---for instance, replacing the $n-2$ copies of $(1,1)$ by unequal positive multiples $(\alpha_i, \alpha_i)$ summing to $(n-2, n-2)$ satisfies the exact same proof as \cref{prop:lower}. Characterizing the full set of maximizers in $\calA_n$ therefore remains a broader open question beyond \cref{conj:main}.
+By \cref{prop:sym}(2), every admissible list of the form $(w_1, w_2, u, \dots, u)$ where $w_1, w_2 \in \R^2$ are linearly independent and $u = -\frac{1}{n-2}(w_1 + w_2)$ is a $\GL_2(\R)$-image of $s^{(n)}$, and hence also achieves treat probability $2/(n-1)$. Moreover, for $n \ge 4$, lists outside the $\GL_2(\R)$-orbit of $s^{(n)}$ can also attain $2/(n-1)$---in fact, \cref{thm:opencone} shows that $2/(n-1)$ is achieved throughout a full-dimensional open cone in $\calA_n$ for every $n \ge 3$, and \cref{prop:depth2} exhibits an explicit maximizer for $n = 5$ outside the entire half-plane cone. Characterizing the full set of maximizers in $\calA_n$ therefore remains a broader open question beyond \cref{conj:main}.
 \end{remark}
 
 We now verify \cref{conj:main} for the first two cases $n = 3$ and $n = 4$, illustrating how \cref{prop:equiv,prop:sym} apply directly.
@@ -493,14 +503,349 @@ whence $0 \le b \wedge d \le W$ and $0 \le d \wedge a \le W$. Set $\lambda := (b
 using $a + c = -b - d$. Since $\lambda, 1 - \mu \in [0,1]$, the point $q$ lies in both $e_1 = [\0, a]$ and $e_3 = [a+c, a+c+b]$. As $e_1$ and $e_3$ are non-adjacent segments of the $4$-step walk $(a,c,b,d)$, the walk is not simple by \cref{prop:equiv}(iv).
 \end{proof}
 
+\section{General Upper Bounds, the Half-Plane Regime, and \texorpdfstring{$n = 5$}{n = 5}}
+\label{sec:progress}
+
+In this section we establish general upper bounds and structural theorems valid for all $n \ge 3$, prove \cref{conj:main} in the first genuinely non-trivial higher case $n = 5$, construct a Tukey-depth-$2$ maximizer for $n = 5$, and isolate the remaining open regime ($n \ge 6$ with Tukey depth at least~$2$). Throughout, we continue to write $x \wedge y = x_1 y_2 - x_2 y_1$ for the two-dimensional determinant (\leancode{Rwd.det2}).
+
+\subsection{General Obstructions and the Closed Half-Plane Regime}
+
+We begin with two elementary obstructions for collinear lists and opposite pairs.
+
+\begin{proposition}[Collinear degeneration and opposite-pair obstruction]
+\label{prop:collinear-opp}
+\lean{Rwd.StepList.treatProb_eq_zero_of_collinear, Rwd.StepList.treatProb_le_one_sub_two_div_of_opposite}
+\leanok
+\uses{prop:equiv, rem:collinear, prop:lower}
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*,itemsep=2pt]
+  \item Let $n \ge 2$ and $s \in \calA_n$. If $s_i \wedge s_j = 0$ for all $i,j \in [n]$, then $p(s) = 0$.
+  \item Let $n \ge 3$ and $s \in \calA_n$. If there exist distinct $a,b \in [n]$ and $c > 0$ such that $s_b = -c\, s_a$, then
+  \[
+    p(s) \le 1 - \frac{2}{n-1}.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\leanok
+(1)~Write $s_i = r_i s_1$ with $r_i \in \R \setminus \{0\}$ and $\sum_{i=1}^n r_i = 0$. For any permutation $\pi \in S_n$, the scalars $r_{\pi(1)}, \dots, r_{\pi(n)}$ take both positive and negative values, so some index $j \in [n]$ satisfies $r_{\pi(j)} > 0$ and $r_{\pi(\tau(j))} < 0$ (where $\tau$ is the cyclic shift). Then $s_{\pi(\tau(j))} = -c\, s_{\pi(j)}$ with $c = -r_{\pi(\tau(j))}/r_{\pi(j)} > 0$, so $\gamma_{s,\pi}$ backtracks and is not simple by \cref{rem:collinear}.
+
+(2)~Whenever $\pi \in S_n$ places $a$ and $b$ at cyclically adjacent positions, the walk backtracks either from $s_a$ to $s_b = -c s_a$ or from $s_b$ to $s_a = -c^{-1} s_b$ and hence is not simple (\cref{rem:collinear}). As in the final step of \cref{prop:lower} (formalized as \leancode{Rwd.card_perm_cycAdj}), the fraction of permutations in $S_n$ placing $a$ and $b$ cyclically adjacent is exactly $2/(n-1)$, giving $p(s) \le 1 - 2/(n-1)$.
+\end{proof}
+
+We say that an admissible step list $s \in \calA_n$ satisfies the \emph{closed half-plane condition} (\leancode{Rwd.StepList.HasClosedHalfPlane}) if there exist $k \in [n]$ and a linear functional $\ell \colon \R^2 \to \R$ such that
+\[
+  \ell(s_k) > 0
+  \qquad\text{and}\qquad
+  \ell(s_j) \le 0 \quad \text{for all } j \in [n] \setminus \{k\},
+\]
+and the \emph{open half-plane condition} (\leancode{Rwd.StepList.HasOpenHalfPlane}) if the second inequality is strict ($\ell(s_j) < 0$ for all $j \neq k$). Equivalently, the step multiset has Tukey (halfspace) depth~$1$ at the origin in the closed half-plane sense: some closed half-plane through $\0$ contains $n-1$ steps while the remaining step lies strictly on the opposite side. Our first main general theorem proves the conjectured upper bound $2/(n-1)$ across this entire regime by a cycle-lemma double-counting argument.
+
+\begin{theorem}[Closed Half-Plane Upper Bound and local maximality of $s^{(n)}$]
+\label{thm:halfplane}
+\lean{Rwd.StepList.HasClosedHalfPlane, Rwd.StepList.treatProb_le_of_closedHalfPlane, Rwd.conjecturedList_hasOpenHalfPlane, Rwd.mainConjecture_iff_not_hasClosedHalfPlane}
+\leanok
+\uses{prop:equiv, prop:sym, conj:main, prop:lower}
+Let $n \ge 3$ and $s \in \calA_n$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*,itemsep=2pt]
+  \item If $s$ satisfies the closed half-plane condition, then
+  \[
+    p(s) \le \frac{2}{n-1}.
+  \]
+  \item For every $n \ge 3$, the conjectured extremal list $s^{(n)}$ satisfies the strict open half-plane condition (with $\ell(x,y) = (1,2) \wedge (x,y) = y - 2x$ and $k = 1$). Since the open half-plane condition is open in $\calA_n$, $s^{(n)}$ is a \emph{local maximizer} of $p$ for every $n \ge 3$.
+  \item \cref{conj:main} is equivalent to the bound $p(s) \le 2/(n-1)$ for all $n \ge 3$ and all $s \in \calA_n$ of Tukey depth at least~$2$ (i.e., failing the closed half-plane condition).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\leanok
+(1)~Write $m := n - 1 \ge 2$. By relabeling invariance (\cref{prop:sym}(1)), assume $k = 1$, so $\ell(s_1) > 0$ and $\ell(s_j) \le 0$ for all $j \in \{2,\dots,n\}$. By cyclic-shift invariance (\cref{prop:sym}(3)), every walk can be shifted uniquely to start with step~$s_1$, so $p(s)$ equals the fraction of tail permutations $\sigma$ of $\{2,\dots,n\}$ whose extended walk $\pi_\sigma = (1, \sigma(2), \dots, \sigma(n))$ is simple.
+
+Fix a tail permutation $\sigma$ and define the cyclic signed heights
+\[
+  y_r := s_1 \wedge \sum_{i=1}^{r} s_{\sigma(i+1)}
+  \qquad (r \in \mathbb{Z}/m\mathbb{Z}),
+\]
+which are well-defined modulo $m$ because $\sum_{i=1}^m s_{\sigma(i+1)} = -s_1$ and $s_1 \wedge (-s_1) = 0$. For any cyclic shift $\sigma_j$ of $\sigma$ by $j \in \mathbb{Z}/m\mathbb{Z}$, the walk $\gamma_{\pi_{\sigma_j}}$ has $v_0 = \0$, $v_1 = s_1$, and for $1 \le r \le m$ its waypoint satisfies
+\[
+  s_1 \wedge v_{r+1}(\pi_{\sigma_j}) = y_{j+r} - y_j.
+\]
+Suppose $\gamma_{\pi_{\sigma_j}}$ is simple. On $[1, n]$, the function $t \mapsto \ell(\gamma_{\pi_{\sigma_j}}(t))$ decreases weakly from $\ell(s_1) > 0$ to $\ell(\0) = 0$, so $0 \le \ell(\gamma_{\pi_{\sigma_j}}(t)) \le \ell(s_1)$ for all $t \in [1, n]$. If $s_1 \wedge \gamma_{\pi_{\sigma_j}}(t) = 0$ for some $t \in (1, n)$, then $\gamma_{\pi_{\sigma_j}}(t) = \lambda s_1$ with $\lambda = \ell(\gamma_{\pi_{\sigma_j}}(t))/\ell(s_1) \in [0, 1]$, meaning $\gamma_{\pi_{\sigma_j}}(t) = \gamma_{\pi_{\sigma_j}}(\lambda)$ with $\lambda \in [0, 1]$ and $t \in (1, n)$---contradicting injectivity of $\gamma_{\pi_{\sigma_j}}|_{[0,n)}$ (\cref{prop:equiv}(ii)).
+
+By continuity and the intermediate value theorem, the function $t \mapsto s_1 \wedge \gamma_{\pi_{\sigma_j}}(t)$ has strict constant sign on $(1, n)$. Evaluating at the interior waypoints $t = 2, \dots, n - 1$ shows that either $y_{j+r} > y_j$ for all $r \not\equiv 0 \pmod{m}$ (so $j$ is the \emph{unique strict global minimum} of $y$) or $y_{j+r} < y_j$ for all $r \not\equiv 0 \pmod{m}$ (so $j$ is the \emph{unique strict global maximum} of $y$). Hence at most $2$ of the $m$ cyclic shifts $\sigma_j$ of $\sigma$ yield a simple walk. Double-counting simple pairs $(\sigma, j)$ over all $m!$ tail permutations $\sigma$ and $m$ shifts $j$ gives
+\[
+  m \cdot \bigl|\{\sigma : \gamma_{\pi_\sigma} \text{ is simple}\}\bigr|
+  = \sum_{\sigma} \bigl|\{j \in \mathbb{Z}/m\mathbb{Z} : \gamma_{\pi_{\sigma_j}} \text{ is simple}\}\bigr|
+  \le 2 \cdot m!,
+\]
+so $p(s) \le 2/m = 2/(n-1)$.
+
+(2)~For $\ell(x,y) = y - 2x$, we have $\ell(2-n, 0) = 2(n-2) > 0$, $\ell(0, 2-n) = 2 - n < 0$, and $\ell(1,1) = -1 < 0$.
+
+(3)~Immediate from (1), \cref{prop:lower}, and \cref{prob:rwd}.
+\end{proof}
+
+Moreover, in the generic interior of the open half-plane cone, the upper bound $2/(n-1)$ is attained identically:
+
+\begin{theorem}[Full-dimensional open cone of maximizers]
+\label{thm:opencone}
+\lean{Rwd.StepList.HasOpenHalfPlane, Rwd.StepList.treatProb_eq_of_openHalfPlane_generic}
+\leanok
+\uses{prop:equiv, thm:halfplane}
+Let $n \ge 3$ and $s \in \calA_n$. Suppose there exist $k \in [n]$ and a linear functional $\ell \colon \R^2 \to \R$ such that $\ell(s_k) > 0$, $\ell(s_j) < 0$ for all $j \neq k$, and
+\[
+  s_k \wedge \sum_{j \in S} s_j \neq 0
+  \qquad\text{for every nonempty proper subset } S \subsetneq [n] \setminus \{k\}.
+\]
+Then $p(s) = \frac{2}{n-1}$.
+\end{theorem}
+
+\begin{proof}
+\leanok
+The upper bound $p(s) \le 2/(n-1)$ holds by \cref{thm:halfplane}(1). Retaining the notation of its proof (with $k = 1$), the non-vanishing hypothesis on proper subset sums ensures that for every tail permutation $\sigma$, the $m = n - 1$ cyclic heights $y_0, \dots, y_{m-1}$ are pairwise distinct. Therefore $y$ attains a unique strict global minimum $j_{\min}$ and a distinct unique strict global maximum $j_{\max} \neq j_{\min}$.
+
+For $j \in \{j_{\min}, j_{\max}\}$, all interior waypoints $v_2, \dots, v_{n-1}$ of $\gamma_{\pi_{\sigma_j}}$ satisfy $s_1 \wedge v_r > 0$ (for $j = j_{\min}$) or $s_1 \wedge v_r < 0$ (for $j = j_{\max}$). Since $s_1 \wedge v_1 = s_1 \wedge v_n = 0$, every convex combination along the edges $e_2, \dots, e_n$ has strictly nonzero $s_1 \wedge \gamma_{\pi_{\sigma_j}}(t)$ on $(1, n)$, preventing any intersection with $e_1 = [\0, s_1]$. Meanwhile, because $\ell(s_j) < 0$ for all $j \neq 1$, the map $t \mapsto \ell(\gamma_{\pi_{\sigma_j}}(t))$ is strictly decreasing on $[1, n]$, so $\gamma_{\pi_{\sigma_j}}$ is injective on $[1, n]$ as well as on $[0, 1]$. Thus $\gamma_{\pi_{\sigma_j}}|_{[0,n)}$ is injective, hence simple by \cref{prop:equiv}(ii). Double-counting therefore yields at least $2$ simple shifts per tail permutation, giving $p(s) \ge 2/(n-1)$.
+\end{proof}
+
+Next we record a general topological crossing criterion that eliminates broad families of non-simple orderings in all dimensions $n \ge 4$ without computing explicit intersection coordinates.
+
+\begin{lemma}[Monotone Two-Chain Crossing Lemma]
+\label{lem:twochain}
+\lean{Rwd.StepList.not_isSimpleWalk_of_twoChain_cross}
+\leanok
+\uses{prop:equiv}
+Let $n \ge 4$, $s \in \calA_n$, $\pi \in S_n$, and $1 \le p \le n - 2$. Write $e := s_{\pi(n)}$ for the final step, $a_i := s_{\pi(i)}$ ($1 \le i \le p$), and $b_j := s_{\pi(p+j)}$ ($1 \le j \le n - 1 - p$). If
+\[
+  e \wedge a_i < 0 \quad (1 \le i \le p), \qquad
+  e \wedge b_j > 0 \quad (1 \le j \le n - 1 - p), \qquad
+  a_p \wedge b_1 > 0,
+\]
+then the walk $\gamma_{s,\pi}$ is not simple.
+\end{lemma}
+
+\begin{proof}
+\leanok
+Introduce orthogonal coordinates $\xi(x) := \langle e, x \rangle$ and $y(x) := e \wedge x$ on $\R^2$ (since $e \neq \0$, the map $x \mapsto (\xi(x), y(x))$ is injective). Write $y(t) := y(\gamma_\pi(t))$. Because $e \wedge a_i < 0$ on $[0, p]$ and $e \wedge b_j > 0$ on $[p, n - 1]$, with $y(0) = 0$ and $y(n - 1) = e \wedge (-e) = 0$, the continuous function $y(t)$ is strictly decreasing on $[0, p]$ from $0$ down to $y_{\min} := y(p) < 0$, and strictly increasing on $[p, n - 1]$ from $y_{\min}$ back up to $0$.
+
+By compactness of $[0, p]$ and $[p, n - 1]$, the two restrictions of $y$ induce homeomorphisms onto $[y_{\min}, 0]$ with continuous inverses $t_A \colon [y_{\min}, 0] \to [0, p]$ and $t_B \colon [y_{\min}, 0] \to [p, n - 1]$. Define the continuous horizontal separation
+\[
+  h(z) := \xi\bigl(\gamma_\pi(t_A(z))\bigr) - \xi\bigl(\gamma_\pi(t_B(z))\bigr)
+  \qquad (z \in [y_{\min}, 0]).
+\]
+At $z = 0$, we have $t_A(0) = 0$ ($\gamma_\pi(0) = \0$) and $t_B(0) = n - 1$ ($\gamma_\pi(n - 1) = -e$), so
+\[
+  h(0) = \xi(\0) - \xi(-e) = \|e\|^2 > 0.
+\]
+Choose $\varepsilon := \frac{1}{2}\min(-e \wedge a_p,\, e \wedge b_1) > 0$, so $y_{\min} + \varepsilon < 0$. Near the bottom vertex $v_p$, the descending and ascending chains pass through height $y_{\min} + \varepsilon$ at
+\[
+  \gamma_\pi\bigl(t_A(y_{\min} + \varepsilon)\bigr) = v_p - \frac{\varepsilon}{-e \wedge a_p}\, a_p,
+  \qquad
+  \gamma_\pi\bigl(t_B(y_{\min} + \varepsilon)\bigr) = v_p + \frac{\varepsilon}{e \wedge b_1}\, b_1.
+\]
+Direct expansion using the identity $\langle e, a_p \rangle (e \wedge b_1) - \langle e, b_1 \rangle (e \wedge a_p) = \|e\|^2 (a_p \wedge b_1)$ yields
+\[
+  h(y_{\min} + \varepsilon)
+  = -\frac{\varepsilon\,\|e\|^2\,(a_p \wedge b_1)}{(-e \wedge a_p)(e \wedge b_1)} < 0.
+\]
+By the intermediate value theorem, there exists $z^* \in [y_{\min} + \varepsilon, 0]$ with $h(z^*) = 0$. Setting $t_1 := t_A(z^*) < p$ and $t_2 := t_B(z^*) > p$, both $t_1, t_2$ lie in $[0, n)$ with $t_1 < t_2$, while $\xi(\gamma_\pi(t_1)) = \xi(\gamma_\pi(t_2))$ and $y(\gamma_\pi(t_1)) = z^* = y(\gamma_\pi(t_2))$, forcing $\gamma_\pi(t_1) = \gamma_\pi(t_2)$. Hence $\gamma_\pi|_{[0,n)}$ is not injective and $\gamma_\pi$ is not simple (\cref{prop:equiv}(ii)).
+\end{proof}
+
+\subsection{Complete Confirmation for \texorpdfstring{$n = 5$}{n = 5} and a Depth-2 Maximizer}
+
+Combining \cref{prop:collinear-opp}, \cref{thm:halfplane}, \cref{lem:twochain}, tournament uniqueness on $5$ vertices, and a Grassmann--Pl\"ucker pentagram obstruction completely resolves \cref{conj:main} for $n = 5$.
+
+\begin{theorem}[Verification for $n = 5$ and reduction to $n \ge 6$]
+\label{thm:five}
+\lean{Rwd.StepList.IsAlternatingFive, Rwd.pentagramPerm, Rwd.fig8Perm, Rwd.not_isSimpleWalk_pentagram, Rwd.not_isSimpleWalk_fig8, Rwd.exists_relabel_isAlternatingFive, Rwd.treatProb_five_le, Rwd.maxTreatProb_five, Rwd.mainConjecture_iff_ge_six_and_not_hasClosedHalfPlane}
+\leanok
+\uses{prop:equiv, prop:sym, prop:lower, prop:small, prop:collinear-opp, thm:halfplane, lem:twochain}
+We have $p^*(5) = \frac{1}{2}$, confirming \cref{conj:main} for $n = 5$. Consequently, \cref{conj:main} is equivalent to proving $p(s) \le \frac{2}{n-1}$ for every integer $n \ge 6$ and every $s \in \calA_n$ of Tukey depth at least~$2$.
+\end{theorem}
+
+\begin{proof}
+\leanok
+By \cref{prop:lower}, $p^*(5) \ge 2/(5-1) = 1/2$; we must show $p(s) \le 1/2$ for every $s \in \calA_5$.
+
+\medskip
+\noindent\emph{Step 1: Half-plane and collinear cases.}
+If $s$ satisfies the closed half-plane condition, \cref{thm:halfplane}(1) directly gives $p(s) \le 1/2$. Assume henceforth that $s$ has Tukey depth at least~$2$ (fails the closed half-plane condition).
+
+Suppose some distinct $a, b \in [5]$ satisfy $s_a \wedge s_b = 0$, and consider $\ell(x) := s_a \wedge x$. Since $\ell(s_a) = \ell(s_b) = 0$, the sets $P = \{j : \ell(s_j) > 0\}$ and $N = \{j : \ell(s_j) < 0\}$ are disjoint subsets of $[5] \setminus \{a,b\}$, so $|P| + |N| \le 3$. Neither $|P| = 1$ nor $|N| = 1$ is possible, as $\ell$ or $-\ell$ would certify the closed half-plane condition. If $|P| \ge 2$, then $|N| = 0$ and $\sum_{j=1}^5 \ell(s_j) > 0$, contradicting $\sum_{j=1}^5 s_j = \0$; similarly $|N| \ge 2$ is impossible. Hence $P = N = \emptyset$, so all five steps are collinear with $s_a$, whence $p(s) = 0 \le 1/2$ by \cref{prop:collinear-opp}(1).
+
+\medskip
+\noindent\emph{Step 2: General position and $2$-regular tournament uniqueness.}
+Assume now that $s$ has Tukey depth at least~$2$ and $s_i \wedge s_j \neq 0$ for all $i \neq j$. Define the tournament $T$ on $[5]$ by $i \to j \iff s_i \wedge s_j > 0$. For each $i \in [5]$, the functional $\ell_i(x) = s_i \wedge x$ vanishes only at $s_i$ and sums to $0$. Out-degrees $0$ and $4$ contradict $\sum_j \ell_i(s_j) = 0$, while out-degrees $1$ and $3$ certify the closed half-plane condition via $\ell_i$ or $-\ell_i$. Thus every vertex has out-degree exactly~$2$.
+
+Up to relabeling, there is a unique $2$-regular tournament on $5$ vertices: pick $i_1 = 1$, order its two out-neighbors as $i_2 \to i_3$, and order the two remaining vertices as $i_4 \to i_5$. Out-degree~$2$ then forces $i_3 \to \{i_4, i_5\}$, $\{i_4, i_5\} \to i_1$, $i_5 \to \{i_1, i_2\}$, and $i_2 \to \{i_3, i_4\}$. Relabeling $s$ by $(i_1, i_2, i_3, i_4, i_5)$ (\cref{prop:sym}(1)), we place $s$ in \emph{alternating angular order} (\leancode{Rwd.StepList.IsAlternatingFive}):
+\[
+  D_k := s_k \wedge s_{k+1} > 0
+  \qquad\text{and}\qquad
+  E_k := s_k \wedge s_{k+2} > 0
+  \qquad (k \in \mathbb{Z}/5\mathbb{Z}).
+\]
+
+\medskip
+\noindent\emph{Step 3: The pentagram ordering is never simple.}
+We show that the pentagram ordering $\pi_{\mathrm{star}} = (1, 3, 5, 2, 4)$ (\leancode{Rwd.pentagramPerm}) fails simplicity. Applying the four-vector Grassmann--Pl\"ucker identity $(u \wedge v)(w \wedge z) - (u \wedge w)(v \wedge z) + (u \wedge z)(v \wedge w) = 0$ (\leancode{Rwd.det2_grassmann}) to $(s_{k-1}, s_k, s_{k+1}, s_{k+2})$ and noting $s_{k-1} \wedge s_{k+2} = -(s_{k+2} \wedge s_{k+4}) = -E_{k+2}$ gives
+\[
+  D_{k-1} D_{k+1} = E_{k-1} E_k + D_k E_{k+2} > D_k E_{k+2}
+  \qquad (k \in \mathbb{Z}/5\mathbb{Z}).
+\]
+Choose $m \in \mathbb{Z}/5\mathbb{Z}$ maximizing $D_m$. Setting $k = m$ gives $D_m E_{m+2} < D_{m-1} D_{m+1}$, whence both $E_{m+2} < D_{m+1}$ (as $D_{m-1} \le D_m$) and $E_{m+2} < D_{m-1}$ (as $D_{m+1} \le D_m$).
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item If $D_{m+3} \le D_{m+2}$, setting $k = m + 2$ yields $D_{m+2} E_{m+4} < D_{m+1} D_{m+3} \le D_{m+1} D_{m+2}$, so $E_{m+4} < D_{m+1}$; taking $i := m + 1$ gives $E_{i+1} < D_i$ and $E_{i+3} < D_i$.
+  \item If $D_{m+2} \le D_{m+3}$, setting $k = m + 3$ yields $D_{m+3} E_m < D_{m+2} D_{m-1} \le D_{m+3} D_{m-1}$, so $E_m < D_{m-1}$; taking $i := m - 1$ again gives $E_{i+1} < D_i$ and $E_{i+3} < D_i$.
+\end{itemize}
+Cyclically relabeling $s$ by $i$ (which shifts the pentagram by $3i$ and preserves both alternating angular order and simplicity by \cref{prop:sym}(3)), we may assume $i = 1$, so $0 < E_2 < D_1$ and $0 < E_4 < D_1$. Write $(a,b,c,d,f) = (s_1,s_2,s_3,s_4,s_5)$ and set $\lambda := E_2/D_1 = (b \wedge d)/(a \wedge b) \in (0,1)$ and $\mu := E_4/D_1 = (d \wedge a)/(a \wedge b) \in (0,1)$. By the Pl\"ucker identity $(b \wedge d) a + (d \wedge a) b + (a \wedge b) d = \0$ and the zero-sum relation $a + c + f = -(b + d)$, the point $q := \lambda a$ satisfies
+\[
+  q = \lambda a = -d - \mu b = (a + c + f) + (1 - \mu)\, b.
+\]
+In the pentagram walk $(a, c, f, b, d)$, the first and fourth closed segments are $e_1 = [\0, a]$ and $e_4 = [a+c+f, a+c+f+b]$; since $\lambda, 1 - \mu \in (0,1)$, we have $q \in e_1 \cap e_4$, contradicting \cref{prop:equiv}(iv).
+
+\medskip
+\noindent\emph{Step 4: Five figure-$8$ orderings are never simple.}
+Consider the figure-$8$ ordering $\pi_{\mathrm{fig8}} = (1, 2, 4, 5, 3)$ (\leancode{Rwd.fig8Perm}) with final step $e = s_3$ and $p = 2$. In alternating angular order we have $s_3 \wedge s_1 = -E_1 < 0$, $s_3 \wedge s_2 = -D_2 < 0$, $s_3 \wedge s_4 = D_3 > 0$, $s_3 \wedge s_5 = E_3 > 0$, and $s_2 \wedge s_4 = E_2 > 0$. By \cref{lem:twochain}, $\gamma_{s,\pi_{\mathrm{fig8}}}$ is not simple. Because alternating angular order is invariant under cyclic relabelings of the five steps, all five cyclic relabelings of $\pi_{\mathrm{fig8}}$ are likewise non-simple.
+
+\medskip
+\noindent\emph{Step 5: Counting unoriented cyclic orderings.}
+By \cref{prop:sym}, there are $(5-1)!/2 = 12$ unoriented cyclic orderings of $[5]$. Direct verification in $S_5 / D_5$ confirms that the pentagram ordering and the five cyclic relabelings of $\pi_{\mathrm{fig8}}$ represent $6$ pairwise distinct cosets in $S_5 / D_5$. Hence at most $12 - 6 = 6$ cyclic orderings can be simple, giving $p(s) \le 6/12 = 1/2$.
+
+Finally, combining $p^*(3) = 1$, $p^*(4) = 2/3$ (\cref{prop:small}), $p^*(5) = 1/2$, and \cref{thm:halfplane}(3) reduces \cref{conj:main} to $n \ge 6$ with Tukey depth at least~$2$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  scale=0.82,
+  >=Stealth,
+  steparrow/.style={
+    thick,
+    postaction={decorate},
+    decoration={
+      markings,
+      mark=at position #1 with {\arrow{Stealth[length=5pt,width=4pt]}}
+    }
+  },
+  steparrow/.default=0.56,
+  gridstyle/.style={very thin, black!15},
+  vtx/.style={circle, fill=NavyBlue, inner sep=1.5pt},
+  home/.style={circle, fill=white, draw=NavyBlue, very thick, inner sep=2.2pt},
+  cross/.style={circle, fill=BrickRed, inner sep=2pt}
+]
+
+% Panel (a): Convex pentagon (s_1, s_2, s_3, s_4, s_5)
+\begin{scope}[shift={(0,0)}]
+  \draw[gridstyle] (-1,0) grid (3,3);
+  \draw[steparrow, NavyBlue] (0,0) -- (2,0);
+  \draw[steparrow, NavyBlue] (2,0) -- (3,2);
+  \draw[steparrow, NavyBlue] (3,2) -- (1,3);
+  \draw[steparrow, NavyBlue] (1,3) -- (-1,2);
+  \draw[steparrow, NavyBlue] (-1,2) -- (0,0);
+  \node[vtx] at (2,0) {};
+  \node[vtx] at (3,2) {};
+  \node[vtx] at (1,3) {};
+  \node[vtx] at (-1,2) {};
+  \node[home] at (0,0) {};
+  \node[below left, font=\footnotesize] at (0,0) {$\0$};
+  \node[below, font=\scriptsize, NavyBlue] at (1,-0.06) {$s_1$};
+  \node[right, font=\scriptsize, NavyBlue] at (2.56,1.0) {$s_2$};
+  \node[above right, font=\scriptsize, NavyBlue] at (2.0,2.52) {$s_3$};
+  \node[above left, font=\scriptsize, NavyBlue] at (0.0,2.52) {$s_4$};
+  \node[left, font=\scriptsize, NavyBlue] at (-0.56,1.0) {$s_5$};
+  \node[below, font=\small, align=center] at (1,-0.62) {(a) Simple pentagon\\[-1pt]\footnotesize $(s_1,s_2,s_3,s_4,s_5)$};
+\end{scope}
+
+% Panel (b): Pentagram (s_1, s_3, s_5, s_2, s_4)
+\begin{scope}[shift={(5.4,1.0)}]
+  \draw[gridstyle] (0,-1) grid (2,1);
+  \draw[steparrow=0.40, NavyBlue] (0,0) -- (2,0);
+  \draw[steparrow=0.36, NavyBlue] (2,0) -- (0,1);
+  \draw[steparrow=0.58, NavyBlue] (0,1) -- (1,-1);
+  \draw[steparrow=0.72, NavyBlue] (1,-1) -- (2,1);
+  \draw[steparrow=0.35, NavyBlue] (2,1) -- (0,0);
+  \node[vtx] at (2,0) {};
+  \node[vtx] at (0,1) {};
+  \node[vtx] at (1,-1) {};
+  \node[vtx] at (2,1) {};
+  \node[home] at (0,0) {};
+  \node[cross] at (1.5,0) {};
+  \node[below left, font=\footnotesize] at (0,0) {$\0$};
+  \node[below right, font=\scriptsize, BrickRed] at (1.54,-0.04) {$q$};
+  \node[below, font=\scriptsize, NavyBlue] at (1.0,-0.06) {$s_1$};
+  \node[right, font=\scriptsize, NavyBlue] at (1.72,0.45) {$s_2$};
+  \node[below, font=\small, align=center] at (1,-1.62) {(b) Pentagram\\[-1pt]\footnotesize $(s_1,s_3,s_5,s_2,s_4)$};
+\end{scope}
+
+% Panel (c): Figure-8 (s_1, s_2, s_4, s_5, s_3)
+\begin{scope}[shift={(9.6,1.0)}]
+  \draw[gridstyle] (0,-1) grid (3,2);
+  \draw[steparrow=0.40, NavyBlue] (0,0) -- (2,0);
+  \draw[steparrow, NavyBlue] (2,0) -- (3,2);
+  \draw[steparrow, NavyBlue] (3,2) -- (1,1);
+  \draw[steparrow=0.72, NavyBlue] (1,1) -- (2,-1);
+  \draw[steparrow=0.56, NavyBlue] (2,-1) -- (0,0);
+  \node[vtx] at (2,0) {};
+  \node[vtx] at (3,2) {};
+  \node[vtx] at (1,1) {};
+  \node[vtx] at (2,-1) {};
+  \node[home] at (0,0) {};
+  \node[cross] at (1.5,0) {};
+  \node[below left, font=\footnotesize] at (0,0) {$\0$};
+  \node[above right, font=\scriptsize, BrickRed] at (1.54,0.04) {$q$};
+  \node[above, font=\scriptsize, NavyBlue] at (0.85,0.05) {$s_1$};
+  \node[below left, font=\scriptsize, NavyBlue] at (1.0,-0.54) {$s_3$};
+  \node[below, font=\small, align=center] at (1.5,-1.62) {(c) Figure-8\\[-1pt]\footnotesize $(s_1,s_2,s_4,s_5,s_3)$};
+\end{scope}
+
+\end{tikzpicture}
+\caption{Walks for the Tukey-depth-$2$ maximizer $s^{\mathrm{pent}} = ((2,0),\allowbreak(1,2),\allowbreak(-2,1),\allowbreak(-2,-1),\allowbreak(1,-2)) \in \calA_5$ (\cref{prop:depth2}). (a)~The convex ordering is simple (along with the $5$ adjacent transpositions, giving $6/12 = 1/2$). (b)~The pentagram ordering always fails: segments $e_1$ and $e_4$ cross at the Pl\"ucker point $q = (\frac{3}{2}, 0)$. (c)~The figure-$8$ ordering (and its $5$ cyclic relabelings) always fails by \cref{lem:twochain} relative to $e = s_3$.}
+\label{fig:depth2}
+\end{figure}
+
+\newpage
+Surprisingly, at $n = 5$ the bound $p(s) \le 1/2$ is tight even outside the entire half-plane cone:
+
+\begin{proposition}[A Tukey-depth-$2$ maximizer for $n = 5$]
+\label{prop:depth2}
+\lean{Rwd.StepList.not_hasClosedHalfPlane_of_isAlternatingFive, Rwd.depthTwoPentagon, Rwd.not_hasClosedHalfPlane_depthTwoPentagon, Rwd.treatProb_depthTwoPentagon}
+\leanok
+\uses{thm:halfplane, thm:five}
+Every $5$-step list in alternating angular order fails the closed half-plane condition (i.e., has Tukey depth~$2$). In particular, the explicit integer list
+\[
+  s^{\mathrm{pent}} := \bigl((2,0),\,(1,2),\,(-2,1),\,(-2,-1),\,(1,-2)\bigr) \in \calA_5
+\]
+has Tukey depth~$2$ and attains $p(s^{\mathrm{pent}}) = \frac{1}{2} = p^*(5)$.
+\end{proposition}
+
+\begin{proof}
+\leanok
+If $s \in \calA_5$ is in alternating angular order and $\ell(s_k) > 0$ with $\ell(s_j) \le 0$ for $j \neq k$, shifting $k$ to $1$ and applying $\ell$ to the Pl\"ucker identity $(s_5 \wedge s_1) s_2 + (s_1 \wedge s_2) s_5 + (s_2 \wedge s_5) s_1 = \0$ yields
+\[
+  D_5\,\ell(s_2) + D_1\,\ell(s_5) = E_5\,\ell(s_1),
+\]
+contradicting $D_5, D_1, E_5 > 0$, $\ell(s_1) > 0$, and $\ell(s_2), \ell(s_5) \le 0$.
+
+For $s^{\mathrm{pent}}$, direct determinant evaluation verifies alternating angular order ($D = (4,5,4,5,4)$ and $E = (2,3,3,2,4)$), so $s^{\mathrm{pent}}$ has Tukey depth~$2$. By \cref{thm:five}, $p(s^{\mathrm{pent}}) \le 1/2$. Conversely, the identity permutation and the five adjacent transpositions $(1\,2),(2\,3),(3\,4),(4\,5),(1\,5)$ represent $6$ distinct cosets in $S_5/D_5$ whose half-open segments are pairwise disjoint (checked directly in coordinates; see \cref{fig:depth2}(a)), giving $p(s^{\mathrm{pent}}) \ge 6/12 = 1/2$.
+\end{proof}
+
+\begin{remark}[Empirical evidence for $n = 6, 7$ and the remaining obstruction]
+\label{rem:higher}
+The following informal computational observations shed light on the remaining open regime ($n \ge 6$, Tukey depth at least~$2$):
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item For $n = 6$ in general position at Tukey depth~$2$, up to relabeling and linear reflection there are only two realizable tournament out-degree patterns: $(2,3,2,3,2,3)$ and $(2,2,2,3,3,3)$. In extensive sampling and coordinate hill-climbing over $\calA_6$, lists of type $(2,3,2,3,2,3)$ consistently satisfy $p(s) \le 20/60 = 1/3$, while lists of type $(2,2,2,3,3,3)$ never exceed $22/60 = 11/30 < 24/60 = 2/5$. Similarly, at $n = 7$, numerical search over Tukey-depth-$\ge 2$ configurations never exceeded $114/360 < 120/360 = 1/3$.
+  \item Thus, whereas $n = 5$ still admits Tukey-depth-$2$ maximizers (\cref{prop:depth2}), computational evidence suggests a \emph{strict gap} $p(s) < 2/(n-1)$ for all $n \ge 6$ at Tukey depth at least~$2$.
+  \item Why is the general $n \ge 6$, depth-$\ge 2$ bound subtle? Purely topological turning-number obstructions fail asymptotically: a uniformly random permutation of $n$ balanced steps has turning number $\pm 1$ with probability $\Omega(1)$ as $n \to \infty$, far above $2/(n-1) \to 0$. Conversely, fixed-vertex polygonalization upper bounds ($c^n$ simple polygons on $n$ fixed vertices) do not transfer directly because permuting step \emph{vectors} changes the vertex set itself. Proving $p(s) \le 2/(n-1)$ in the depth-$\ge 2$ regime therefore requires an argument sensitive to both vector-sum geometry and the $(n-1)$ decay rate.
+\end{itemize}
+\end{remark}
+
 \section{Lean 4 Formalization}
 \label{sec:lean}
 
-The accompanying Lean~4 formalization (toolchain \texttt{leanprover/lean4:v4.37.0-rc1}, using Mathlib) is organized under the root library \leancode{Rwd}. Every formal definition, equivalence, invariance property, and theorem proved in Sections~2--4 (along with speed invariance in \cref{rem:reparam}, the backtracking obstruction of \cref{rem:collinear}, the $n \in \{1,2\}$ cases of \cref{rem:degenerate}, and the $\GL_2(\R)$-orbit of \cref{rem:linequiv}) has been verified by the Lean kernel with no \texttt{sorry}s, no custom axioms, and zero linter warnings under Mathlib's standard linter set. \cref{conj:main} is formalized as the open proposition \leancode{Rwd.MainConjecture} (omitting \texttt{\textbackslash leanok} in accordance with Lean blueprint conventions for unproved statements).
+The accompanying Lean~4 formalization (toolchain \texttt{leanprover/lean4:v4.37.0-rc1}, using Mathlib) is organized under the root library \leancode{Rwd}. Every formal definition, equivalence, invariance property, lemma, proposition, and theorem proved in Sections~2--5 (along with speed invariance in \cref{rem:reparam}, the backtracking obstruction of \cref{rem:collinear}, the $n \in \{1,2\}$ cases of \cref{rem:degenerate}, and the $\GL_2(\R)$-orbit of \cref{rem:linequiv}) has been verified by the Lean kernel with no \texttt{sorry}s, no custom axioms, and zero linter warnings under Mathlib's standard linter set. \cref{conj:main} is formalized as the open proposition \leancode{Rwd.MainConjecture} (omitting \texttt{\textbackslash leanok} in accordance with Lean blueprint conventions for unproved statements), while \cref{rem:higher} is an informal computational remark.
 
 Following the Lean blueprint standard, each formal item in this paper is tagged with \texttt{\textbackslash lean\{...\}} naming its corresponding Lean declaration(s), \texttt{\textbackslash leanok} when all listed declarations are verified in Lean without \texttt{sorry}, and \texttt{\textbackslash uses\{...\}} recording its logical dependencies. Two implementation choices keep the Lean development concise and faithful:
 \begin{itemize}[leftmargin=*,itemsep=2pt]
-  \item \emph{Coordinates and indexing:} $\R^2$ is modeled as \leancode{Rwd.Plane} ($:= \R \times \R$), which carries the real vector space, product topology, and Hausdorff structure directly while making $\GL_2(\R) \cong (\R^2 \simeq_{\R} \R^2)$ and determinants effortless; $n$ steps are $0$-indexed by \leancode{Fin n}.
+  \item \emph{Coordinates and indexing:} $\R^2$ is modeled as \leancode{Rwd.Plane} ($:= \R \times \R$), which carries the real vector space, product topology, and Hausdorff structure directly while making $\GL_2(\R) \cong (\R^2 \simeq_{\R} \R^2)$ and determinants (\leancode{Rwd.det2}, \leancode{Rwd.det2_plucker}, \leancode{Rwd.det2_grassmann}) effortless; $n$ steps are $0$-indexed by \leancode{Fin n}.
   \item \emph{Exact visit counts and Jordan curves:} Preimage cardinalities use Mathlib's extended natural cardinality \leancode{Set.encard} (distinguishing finite from infinite preimages without side conditions), and the induced closed curve $\bar{\gamma}_\pi \colon \R/n\mathbb{Z} \to \R^2$ is constructed via \leancode{AddCircle.liftIco}, yielding \leancode{Topology.IsEmbedding} directly from compactness of \leancode{AddCircle} with period $(n : \R)$.
 \end{itemize}
 
@@ -527,7 +872,13 @@ Paper Item & Module & \footnotesize Main Declaration(s) (under \leancode{Rwd.*})
 \cref{conj:main} & \leancode{Conjecture} & \leancode{MainConjecture} & Open \\[3pt]
 \cref{prop:lower} & \leancode{Conjecture} & \leancode{conjecturedList}, \leancode{isSimpleWalk_conjecturedList_iff}, \leancode{treatProb_conjecturedList}, \leancode{two_div_sub_one_le_maxTreatProb} & Verified \\[3pt]
 \cref{rem:linequiv} & \leancode{Conjecture} & \leancode{treatProb_linear_equiv_conjecturedList} & Verified\newline{\scriptsize(linear orbit)} \\[3pt]
-\cref{prop:small} & \leancode{SmallCases} & \leancode{maxTreatProb_three}, \leancode{exists_not_isSimpleWalk_four}, \leancode{treatProb_four_le}, \leancode{maxTreatProb_four} & Verified \\
+\cref{prop:small} & \leancode{SmallCases} & \leancode{maxTreatProb_three}, \leancode{exists_not_isSimpleWalk_four}, \leancode{treatProb_four_le}, \leancode{maxTreatProb_four} & Verified \\[3pt]
+\cref{prop:collinear-opp} & \leancode{HalfPlane} & \leancode{StepList.treatProb_eq_zero_of_collinear}, \leancode{StepList.treatProb_le_one_sub_two_div_of_opposite} & Verified \\[3pt]
+\cref{thm:halfplane} & \leancode{HalfPlane} & \leancode{StepList.HasClosedHalfPlane}, \leancode{StepList.treatProb_le_of_closedHalfPlane}, \leancode{conjecturedList_hasOpenHalfPlane}, \leancode{mainConjecture_iff_not_hasClosedHalfPlane} & Verified \\[3pt]
+\cref{thm:opencone} & \leancode{HalfPlane} & \leancode{StepList.HasOpenHalfPlane}, \leancode{StepList.treatProb_eq_of_openHalfPlane_generic} & Verified \\[3pt]
+\cref{lem:twochain} & \leancode{HalfPlane} & \leancode{StepList.not_isSimpleWalk_of_twoChain_cross} & Verified \\[3pt]
+\cref{thm:five} & \leancode{SmallCases} & \leancode{StepList.IsAlternatingFive}, \leancode{pentagramPerm}, \leancode{fig8Perm}, \leancode{not_isSimpleWalk_pentagram}, \leancode{not_isSimpleWalk_fig8}, \leancode{exists_relabel_isAlternatingFive}, \leancode{treatProb_five_le}, \leancode{maxTreatProb_five}, \leancode{mainConjecture_iff_ge_six_and_not_hasClosedHalfPlane} & Verified \\[3pt]
+\cref{prop:depth2} & \leancode{SmallCases} & \leancode{StepList.not_hasClosedHalfPlane_of_isAlternatingFive}, \leancode{depthTwoPentagon}, \leancode{not_hasClosedHalfPlane_depthTwoPentagon}, \leancode{treatProb_depthTwoPentagon} & Verified \\
 \bottomrule
 \end{tabularx}
 \caption{Exact correspondence between the \texttt{\textbackslash lean}-tagged statements in this paper and declarations in the Lean~4 formalization under \leancode{Rwd/} (all in namespace \leancode{Rwd}).}

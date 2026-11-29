@@ -9,6 +9,7 @@ public import Rwd.Basic
 public import Rwd.Equivalences
 public import Rwd.Symmetries
 public import Rwd.Conjecture
+public import Rwd.HalfPlane
 public import Rwd.SmallCases
 
 /-!
@@ -20,5 +21,9 @@ Walked Dog*:
 * `Rwd.Equivalences`: equivalent characterizations of simplicity (Proposition 2.5) and backtracking.
 * `Rwd.Symmetries`: relabeling, `GL₂(ℝ)`, and dihedral `D_n` invariances (Proposition 3.1).
 * `Rwd.Conjecture`: attainment of `maxTreatProb`, Conjecture 4.1, and the `2/(n-1)` lower bound.
-* `Rwd.SmallCases`: confirmation of the conjecture for `n = 3` and `n = 4` (Proposition 4.4).
+* `Rwd.HalfPlane`: general upper bounds for collinear lists, opposite pairs, and the closed
+  half-plane (Tukey depth `1`) regime, exact equality on the generic open half-plane cone, and the
+  monotone two-chain crossing lemma.
+* `Rwd.SmallCases`: confirmation of the conjecture for `n = 3, 4, 5`, reduction of `MainConjecture`
+  to `n ≥ 6` with Tukey depth `≥ 2`, and the explicit depth-2 maximizer `depthTwoPentagon`.
 -/

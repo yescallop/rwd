@@ -33,7 +33,8 @@ The repository is structured as a Lean 4 / Lake project at the root (for first-c
 │   ├── Equivalences.lean  # Equivalent characterizations of simplicity & backtracking
 │   ├── Symmetries.lean    # Relabeling, GL₂(ℝ), and dihedral Dₙ invariances & quotients
 │   ├── Conjecture.lean    # Maximum attainment, MainConjecture, 2/(n-1) lower bound
-│   └── SmallCases.lean    # Verification of the conjecture for n = 3 and n = 4
+│   ├── HalfPlane.lean     # All-n upper bounds, half-plane cone, two-chain crossing lemma
+│   └── SmallCases.lean    # Confirmation for n = 3, 4, 5, n ≥ 6 reduction, depth-2 maximizer
 └── paper/
     ├── rwd.tex            # Formalization paper with Lean blueprint-style references
     └── rwd.pdf            # Compiled PDF
@@ -41,7 +42,7 @@ The repository is structured as a Lean 4 / Lake project at the root (for first-c
 
 ## Formalization Status
 
-Every formal definition, equivalence, invariance property, and baseline theorem proved in `paper/rwd.tex` (along with speed invariance in Remark 2.4, the backtracking obstruction of Remark 2.6, the `n ∈ {1, 2}` cases of Remark 3.2, and the `GL₂(ℝ)`-orbit of Remark 4.3) is machine-checked in Lean 4 with **zero `sorry`s**, **zero custom axioms**, and **zero warnings** under Mathlib's standard linter set (`weak.linter.mathlibStandardSet = true`). The open conjecture itself is stated as the `Prop` `Rwd.MainConjecture`.
+Every formal definition, equivalence, invariance property, lemma, proposition, and theorem proved in `paper/rwd.tex` (Sections 2–5, along with speed invariance in Remark 2.4, the backtracking obstruction of Remark 2.6, the `n ∈ {1, 2}` cases of Remark 3.2, and the `GL₂(ℝ)`-orbit of Remark 4.3) is machine-checked in Lean 4 with **zero `sorry`s**, **zero custom axioms**, and **zero warnings** under Mathlib's standard linter set (`weak.linter.mathlibStandardSet = true`). The open conjecture itself is stated as the `Prop` `Rwd.MainConjecture` (and formally reduced to `n ≥ 6` with Tukey depth `≥ 2`).
 
 | Module | Key Declarations (under `Rwd.*`) | Paper Reference | Status |
 | :--- | :--- | :--- | :--- |
@@ -50,7 +51,8 @@ Every formal definition, equivalence, invariance property, and baseline theorem 
 | `Rwd.Symmetries` | `StepList.treatProb_relabel`, `StepList.treatProb_mapLinear`, `dihedralSubgroup`, `StepList.isSimpleWalk_comp_dihedral`, `card_dihedralSubgroup`, `StepList.card_cyclicOrdering`, `StepList.treatProb_eq_cyclicOrdering_ratio`, `StepList.isEmpty_one`, `StepList.treatProb_two_eq_zero` | Proposition 3.1, Remark 3.2 (`n = 1, 2`) | Verified |
 | `Rwd.Conjecture` | `conjecturedList`, `isSimpleWalk_conjecturedList_iff`, `treatProb_conjecturedList`, `isGreatest_maxTreatProb`, `two_div_sub_one_le_maxTreatProb`, `treatProb_linear_equiv_conjecturedList` | Problem 2.7 (attainment), Proposition 4.2, Remark 4.3 (linear orbit) | Verified |
 | `Rwd.Conjecture` | `MainConjecture` | Conjecture 4.1 | Open (stated) |
-| `Rwd.SmallCases` | `maxTreatProb_three`, `exists_not_isSimpleWalk_four`, `treatProb_four_le`, `maxTreatProb_four` | Proposition 4.4 | Verified |
+| `Rwd.HalfPlane` | `StepList.treatProb_eq_zero_of_collinear`, `StepList.treatProb_le_one_sub_two_div_of_opposite`, `StepList.HasClosedHalfPlane`, `StepList.treatProb_le_of_closedHalfPlane`, `conjecturedList_hasOpenHalfPlane`, `mainConjecture_iff_not_hasClosedHalfPlane`, `StepList.HasOpenHalfPlane`, `StepList.treatProb_eq_of_openHalfPlane_generic`, `StepList.not_isSimpleWalk_of_twoChain_cross` | Proposition 5.1, Theorems 5.2–5.3, Lemma 5.4 | Verified |
+| `Rwd.SmallCases` | `maxTreatProb_three`, `exists_not_isSimpleWalk_four`, `treatProb_four_le`, `maxTreatProb_four`, `StepList.IsAlternatingFive`, `pentagramPerm`, `fig8Perm`, `not_isSimpleWalk_pentagram`, `not_isSimpleWalk_fig8`, `exists_relabel_isAlternatingFive`, `treatProb_five_le`, `maxTreatProb_five`, `mainConjecture_iff_ge_six_and_not_hasClosedHalfPlane`, `StepList.not_hasClosedHalfPlane_of_isAlternatingFive`, `depthTwoPentagon`, `not_hasClosedHalfPlane_depthTwoPentagon`, `treatProb_depthTwoPentagon` | Proposition 4.4, Theorem 5.5, Proposition 5.6 | Verified |
 
 ### Lean–LaTeX Cross-Referencing
 

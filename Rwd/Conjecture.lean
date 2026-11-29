@@ -283,39 +283,38 @@ theorem isSimpleWalk_conjecturedList_iff {n : ℕ} (hn : 3 ≤ n) (π : Equiv.Pe
         rw [h_apply, ← hneg1]; simp [Equiv.Perm.inv_def]
       exact conjecturedList_isSimple_case_k0 hn (π' * h) hπ''0 hπ''1
 
-/-- Proposition 4.2: the conjectured list `s^(n)` achieves treat probability `2 / (n - 1)` for all
-`n ≥ 3`. -/
-theorem treatProb_conjecturedList {n : ℕ} (hn : 3 ≤ n) :
-    (conjecturedList n hn).treatProb = 2 / ((n : ℝ) - 1) := by
+/-- For any `n ≥ 3` and distinct `a, b : Fin n`, the fraction of permutations `π ∈ S_n` placing
+`a` and `b` at cyclically adjacent positions is `2 / (n - 1)`. -/
+theorem card_perm_cycAdj {n : ℕ} (hn : 3 ≤ n) {a b : Fin n} (hab : a ≠ b) :
+    (Nat.card {π : Equiv.Perm (Fin n) //
+      π⁻¹ b = cyclicShift n (π⁻¹ a) ∨ π⁻¹ a = cyclicShift n (π⁻¹ b)} : ℝ) /
+      (Nat.factorial n : ℝ) = 2 / ((n : ℝ) - 1) := by
   have hn0 : 0 < n := by omega
   have : NeZero n := ⟨hn0.ne'⟩
-  let i0 : Fin n := ⟨0, hn0⟩
-  let i1 : Fin n := ⟨1, by omega⟩
-  have h01 : i0 ≠ i1 := by simp [i0, i1, Fin.ext_iff]
   let P := {p : Fin n × Fin n // p.1 ≠ p.2}
-  let p0 : P := ⟨(i0, i1), h01⟩
-  let f : Equiv.Perm (Fin n) → P := fun π => ⟨(π⁻¹ i0, π⁻¹ i1), π⁻¹.injective.ne h01⟩
+  let p0 : P := ⟨(a, b), hab⟩
+  let f : Equiv.Perm (Fin n) → P := fun π => ⟨(π⁻¹ a, π⁻¹ b), π⁻¹.injective.ne hab⟩
   let F0 := {π : Equiv.Perm (Fin n) // f π = p0}
   have hfib : ∀ p : P, {π : Equiv.Perm (Fin n) // f π = p} ≃ F0 := fun p =>
-    let τ := permSendingTwo h01 p.property
+    let τ := permSendingTwo hab p.property
     { toFun := fun ⟨π, hπ⟩ => ⟨π * τ, Subtype.ext (Prod.ext
         (by
-          have h : π⁻¹ i0 = p.val.1 := congrArg (fun q : P => q.val.1) hπ
-          change τ⁻¹ (π⁻¹ i0) = i0
-          rw [h, ← permSendingTwo_apply_fst h01 p.property]; simp [τ, Equiv.Perm.inv_def])
+          have h : π⁻¹ a = p.val.1 := congrArg (fun q : P => q.val.1) hπ
+          change τ⁻¹ (π⁻¹ a) = a
+          rw [h, ← permSendingTwo_apply_fst hab p.property]; simp [τ, Equiv.Perm.inv_def])
         (by
-          have h : π⁻¹ i1 = p.val.2 := congrArg (fun q : P => q.val.2) hπ
-          change τ⁻¹ (π⁻¹ i1) = i1
-          rw [h, ← permSendingTwo_apply_snd h01 p.property]; simp [τ, Equiv.Perm.inv_def]))⟩
+          have h : π⁻¹ b = p.val.2 := congrArg (fun q : P => q.val.2) hπ
+          change τ⁻¹ (π⁻¹ b) = b
+          rw [h, ← permSendingTwo_apply_snd hab p.property]; simp [τ, Equiv.Perm.inv_def]))⟩
       invFun := fun ⟨π, hπ⟩ => ⟨π * τ⁻¹, Subtype.ext (Prod.ext
         (by
-          have h : π⁻¹ i0 = i0 := congrArg (fun q : P => q.val.1) hπ
-          change τ (π⁻¹ i0) = p.val.1
-          rw [h]; exact permSendingTwo_apply_fst h01 p.property)
+          have h : π⁻¹ a = a := congrArg (fun q : P => q.val.1) hπ
+          change τ (π⁻¹ a) = p.val.1
+          rw [h]; exact permSendingTwo_apply_fst hab p.property)
         (by
-          have h : π⁻¹ i1 = i1 := congrArg (fun q : P => q.val.2) hπ
-          change τ (π⁻¹ i1) = p.val.2
-          rw [h]; exact permSendingTwo_apply_snd h01 p.property))⟩
+          have h : π⁻¹ b = b := congrArg (fun q : P => q.val.2) hπ
+          change τ (π⁻¹ b) = p.val.2
+          rw [h]; exact permSendingTwo_apply_snd hab p.property))⟩
       left_inv := fun ⟨π, _⟩ => Subtype.ext (by simp)
       right_inv := fun ⟨π, _⟩ => Subtype.ext (by simp) }
   let Adj : P → Prop := fun p =>
@@ -326,21 +325,17 @@ theorem treatProb_conjecturedList {n : ℕ} (hn : 3 ≤ n) :
         ((Equiv.sigmaCongrRight hfib).trans (Equiv.sigmaEquivProd P F0))
     rw [← Fintype.card_fin n, ← Fintype.card_perm,
       ← Nat.card_eq_fintype_card (α := Equiv.Perm (Fin n)), Nat.card_congr eAll, Nat.card_prod]
-  have hnum : Nat.card {π : Equiv.Perm (Fin n) // (conjecturedList n hn).IsSimpleWalk π} =
+  have hnum : Nat.card {π : Equiv.Perm (Fin n) // Adj (f π)} =
       Nat.card {p : P // Adj p} * Nat.card F0 := by
-    have e1 : {π : Equiv.Perm (Fin n) // (conjecturedList n hn).IsSimpleWalk π} ≃
-        {π : Equiv.Perm (Fin n) // Adj (f π)} :=
-      Equiv.subtypeEquivRight fun π => isSimpleWalk_conjecturedList_iff hn π
     have e2 : {π : Equiv.Perm (Fin n) // Adj (f π)} ≃
         Σ p : {p : P // Adj p}, {π : Equiv.Perm (Fin n) // f π = p.val} :=
       { toFun := fun ⟨π, hπ⟩ => ⟨⟨f π, hπ⟩, ⟨π, rfl⟩⟩
         invFun := fun ⟨⟨_, hp⟩, ⟨π, hπ⟩⟩ => ⟨π, hπ ▸ hp⟩
         left_inv := fun ⟨_, _⟩ => rfl
         right_inv := fun ⟨⟨p, hp⟩, ⟨π, hπ⟩⟩ => by dsimp only; cases hπ; rfl }
-    have e3 : {π : Equiv.Perm (Fin n) // (conjecturedList n hn).IsSimpleWalk π} ≃
-        {p : P // Adj p} × F0 :=
-      e1.trans (e2.trans ((Equiv.sigmaCongrRight fun p : {p : P // Adj p} => hfib p.val).trans
-        (Equiv.sigmaEquivProd _ _)))
+    have e3 : {π : Equiv.Perm (Fin n) // Adj (f π)} ≃ {p : P // Adj p} × F0 :=
+      e2.trans ((Equiv.sigmaCongrRight fun p : {p : P // Adj p} => hfib p.val).trans
+        (Equiv.sigmaEquivProd _ _))
     rw [Nat.card_congr e3, Nat.card_prod]
   have hcardP : Nat.card P = n * (n - 1) := by
     have eP : P ≃ (Finset.univ : Finset (Fin n)).offDiag :=
@@ -349,34 +344,34 @@ theorem treatProb_conjecturedList {n : ℕ} (hn : 3 ≤ n) :
       Fintype.card_fin, Nat.mul_sub_one]
   have h1ne0 : (1 : Fin n) ≠ 0 := fun h => by
     have := congrArg Fin.val h; simp [Nat.mod_eq_of_lt (by omega : 1 < n)] at this
-  have hne_pm : ∀ a : Fin n, a - 1 ≠ a + 1 := by
-    intro a h
+  have hne_pm : ∀ x : Fin n, x - 1 ≠ x + 1 := by
+    intro x h
     have h2 : (1 : Fin n) + 1 = 0 := by
-      have hsub : (a + 1) - (a - 1) = 0 := sub_eq_zero.mpr h.symm
-      rwa [show (a + 1) - (a - 1) = (1 : Fin n) + 1 by abel] at hsub
+      have hsub : (x + 1) - (x - 1) = 0 := sub_eq_zero.mpr h.symm
+      rwa [show (x + 1) - (x - 1) = (1 : Fin n) + 1 by abel] at hsub
     have hval := congrArg Fin.val h2
     simp only [Fin.val_add, Fin.val_one', Fin.val_zero,
       Nat.mod_eq_of_lt (by omega : 1 < n), Nat.mod_eq_of_lt (by omega : 1 + 1 < n)] at hval
     omega
   have hcardAdj : Nat.card {p : P // Adj p} = 2 * n := by
     let eAdj : Bool × Fin n ≃ {p : P // Adj p} :=
-      { toFun := fun ⟨b, a⟩ => if b then
-          ⟨⟨(a, a - 1), fun h => h1ne0 (by
-            have : (a : Fin n) - (a - 1) = 0 := sub_eq_zero.mpr h
+      { toFun := fun ⟨c, x⟩ => if c then
+          ⟨⟨(x, x - 1), fun h => h1ne0 (by
+            have : (x : Fin n) - (x - 1) = 0 := sub_eq_zero.mpr h
             simpa [sub_sub_cancel] using this)⟩, Or.inr (by simp)⟩
         else
-          ⟨⟨(a, a + 1), fun h => h1ne0 (by
-            have : (a + 1 : Fin n) - a = 0 := sub_eq_zero.mpr h.symm
+          ⟨⟨(x, x + 1), fun h => h1ne0 (by
+            have : (x + 1 : Fin n) - x = 0 := sub_eq_zero.mpr h.symm
             simpa [add_sub_cancel_left] using this)⟩, Or.inl (by simp)⟩
-        invFun := fun ⟨⟨⟨a, b⟩, _⟩, _⟩ => (decide (b ≠ a + 1), a)
-        left_inv := fun ⟨b, a⟩ => by cases b <;> simp [hne_pm a]
-        right_inv := fun ⟨⟨⟨a, b⟩, hab⟩, hadj⟩ => by
-          have hadj' : b = a + 1 ∨ a = b + 1 := by
+        invFun := fun ⟨⟨⟨x, y⟩, _⟩, _⟩ => (decide (y ≠ x + 1), x)
+        left_inv := fun ⟨c, x⟩ => by cases c <;> simp [hne_pm x]
+        right_inv := fun ⟨⟨⟨x, y⟩, hxy⟩, hadj⟩ => by
+          have hadj' : y = x + 1 ∨ x = y + 1 := by
             simpa [Adj, cyclicShift_apply] using hadj
           rcases hadj' with h | h
           · subst h; simp
-          · have hb : b = a - 1 := by rw [h]; abel
-            subst hb; simp [hne_pm a] }
+          · have hy : y = x - 1 := by rw [h]; abel
+            subst hy; simp [hne_pm x] }
     rw [← Nat.card_congr eAdj, Nat.card_prod, Nat.card_eq_fintype_card, Fintype.card_bool,
       Nat.card_fin]
   have hF0_ne : (Nat.card F0 : ℝ) ≠ 0 := by
@@ -387,11 +382,24 @@ theorem treatProb_conjecturedList {n : ℕ} (hn : 3 ≤ n) :
     have : (3 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
     linarith
   have hcast : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by rw [Nat.cast_sub (by omega)]; norm_num
-  unfold StepList.treatProb
+  change (Nat.card {π : Equiv.Perm (Fin n) // Adj (f π)} : ℝ) / (Nat.factorial n : ℝ) = _
   rw [hnum, hden, hcardP, hcardAdj]
   push_cast
   rw [hcast]
   field_simp [hF0_ne, hn_ne, hn1_ne]
+
+/-- Proposition 4.2: the conjectured list `s^(n)` achieves treat probability `2 / (n - 1)` for all
+`n ≥ 3`. -/
+theorem treatProb_conjecturedList {n : ℕ} (hn : 3 ≤ n) :
+    (conjecturedList n hn).treatProb = 2 / ((n : ℝ) - 1) := by
+  unfold StepList.treatProb
+  have hcard : Nat.card {π : Equiv.Perm (Fin n) // (conjecturedList n hn).IsSimpleWalk π} =
+      Nat.card {π : Equiv.Perm (Fin n) //
+        π⁻¹ ⟨1, by omega⟩ = cyclicShift n (π⁻¹ ⟨0, by omega⟩) ∨
+        π⁻¹ ⟨0, by omega⟩ = cyclicShift n (π⁻¹ ⟨1, by omega⟩)} :=
+    Nat.card_congr (Equiv.subtypeEquivRight fun π => isSimpleWalk_conjecturedList_iff hn π)
+  rw [hcard]
+  exact card_perm_cycAdj hn (by simp [Fin.ext_iff])
 
 /-- The set of achievable treat probabilities for fixed `n` is finite. -/
 theorem range_treatProb_finite (n : ℕ) :

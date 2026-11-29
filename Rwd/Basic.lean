@@ -44,6 +44,8 @@ def det2 (x y : Plane) : ℝ :=
 
 @[simp] lemma det2_self (x : Plane) : det2 x x = 0 := by unfold det2; ring
 
+@[simp] lemma det2_zero_right (x : Plane) : det2 x 0 = 0 := by simp [det2]
+
 lemma det2_swap (x y : Plane) : det2 y x = -det2 x y := by unfold det2; ring
 
 @[simp] lemma det2_neg_left (x y : Plane) : det2 (-x) y = -det2 x y := by
@@ -58,6 +60,9 @@ lemma det2_swap (x y : Plane) : det2 y x = -det2 x y := by unfold det2; ring
 @[simp] lemma det2_add_right (x y z : Plane) : det2 x (y + z) = det2 x y + det2 x z := by
   simp only [det2, Prod.fst_add, Prod.snd_add]; ring
 
+@[simp] lemma det2_sub_right (x y z : Plane) : det2 x (y - z) = det2 x y - det2 x z := by
+  simp only [det2, Prod.fst_sub, Prod.snd_sub]; ring
+
 @[simp] lemma det2_smul_left (c : ℝ) (x y : Plane) : det2 (c • x) y = c * det2 x y := by
   simp only [det2, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]; ring
 
@@ -69,6 +74,20 @@ lemma det2_plucker (a b d : Plane) :
     det2 b d • a + det2 d a • b + det2 a b • d = 0 := by
   ext <;> simp only [det2, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd,
     Prod.fst_zero, Prod.snd_zero, smul_eq_mul] <;> ring
+
+/-- Four-vector Grassmann–Plücker identity in `ℝ²`:
+`(a ∧ b)(c ∧ d) - (a ∧ c)(b ∧ d) + (a ∧ d)(b ∧ c) = 0`. -/
+lemma det2_grassmann (a b c d : Plane) :
+    det2 a b * det2 c d - det2 a c * det2 b d + det2 a d * det2 b c = 0 := by
+  unfold det2; ring
+
+/-- The linear functional `x ↦ w ∧ x` on `ℝ²`. -/
+def det2Linear (w : Plane) : Plane →ₗ[ℝ] ℝ where
+  toFun x := det2 w x
+  map_add' x y := det2_add_right w x y
+  map_smul' c x := det2_smul_right c w x
+
+@[simp] lemma det2Linear_apply (w x : Plane) : det2Linear w x = det2 w x := rfl
 
 /-- If `x ≠ 0` and `x ∧ y = 0`, then `y` is a scalar multiple of `x` (via orthogonal projection). -/
 lemma exists_smul_of_det2_eq_zero {x y : Plane} (hx : x ≠ 0) (h : det2 x y = 0) :
