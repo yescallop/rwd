@@ -4,9 +4,9 @@ A mathematical formalization (in LaTeX and Lean 4 + Mathlib) of the **Problem of
 
 ## Informal Problem
 
-> A person walks their dog every day. Before a walk, the dog is asked for a list of $n$ steps, each being a positive distance with a direction. They start from home and repeat the following process $n$ times: (1) pick a random step from the list; (2) walk the step in a straight line; (3) drop the step from the list. When all steps are done, they should be back home. The dog earns a treat if they visited home exactly twice and all other points on their continuous path exactly once.
->
-> For fixed $n \ge 3$, find a list of $n$ steps that maximizes the probability of earning a treat.
+A person walks their dog every day. Before a walk, the dog is asked for a list of $n$ steps, each being a positive distance with a direction. They start from home and repeat the following process $n$ times: (1) pick a random step from the list; (2) walk the step in a straight line; (3) drop the step from the list. When all steps are done, they should be back home. The dog earns a treat if they visited home exactly twice and all other points on their continuous path exactly once.
+
+For fixed $n \ge 3$, find a list of $n$ steps that maximizes the probability of earning a treat.
 
 ### Conjecture
 
@@ -35,7 +35,7 @@ The repository is structured as a Lean 4 / Lake project at the root (for first-c
 │   └── SmallCases.lean    # Verification of the conjecture for n = 3 and n = 4
 └── paper/
     ├── rwd.tex            # Formalization paper with Lean blueprint-style references
-    └── rwd.pdf            # Compiled 8-page PDF
+    └── rwd.pdf            # Compiled PDF
 ```
 
 ## Formalization Status
