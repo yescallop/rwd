@@ -94,3 +94,11 @@ Whenever definitions, theorem statements, module names, or proof statuses change
    - `\uses{label1, label2}` for logical dependencies.
 2. **Summary table**: Keep Table 1 (`\label{tab:leanmap}`) in Section 7 of `paper/rwd.tex` and the table in `README.md` synchronized with the actual modules and declarations under `Rwd/`.
 3. **PDF verification**: Always recompile `paper/rwd.tex` to `paper/rwd.pdf`, verify zero errors/warnings/overfull boxes, and visually inspect any modified pages.
+
+## 7. Git Commit Conventions
+
+- Write concise, descriptive commit messages summarizing the changes.
+- Every commit produced with AI assistance **must** credit the specific model being used via an `Assisted-by` Git trailer (and update the Credits section in `README.md` if a new model contributes):
+  ```text
+  Assisted-by: <Model Name>
+  ```

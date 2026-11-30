@@ -97,3 +97,9 @@ cd paper
 pdflatex -interaction=nonstopmode -halt-on-error rwd.tex
 pdflatex -interaction=nonstopmode -halt-on-error rwd.tex
 ```
+
+---
+
+## Credits
+
+The Lean 4 formalization, mathematical proofs, and companion LaTeX paper in this repository were developed with the assistance of **Gemini 4 Neon**.
