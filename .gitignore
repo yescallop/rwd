@@ -39,3 +39,9 @@ auto/
 *.swp
 *.swo
 .DS_Store
+
+# Local Python verification environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/

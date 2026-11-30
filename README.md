@@ -38,12 +38,15 @@ The repository is structured as a Lean 4 / Lake project at the root (for first-c
 │   ├── SmallCases.lean    # Confirmations for n = 3..6, n ≥ 7 reduction, depth-2 maximizer
 │   ├── HighDepth.lean     # General Tukey depth, 3-step crossings, d ≥ 30√(n ln n) bound
 │   └── LowDepth.lean      # Ray-crossing parity, Jarvis-march hull, O(d³ ln n / n) bound
+├── research/              # Written proofs, finite certificates, and verification runner
 └── paper/
     ├── rwd.tex            # Formalization paper with Lean blueprint-style references
     └── rwd.pdf            # Compiled PDF
 ```
 
 ## Formalization Status
+
+The research archive extends the exact maxima to seven and eight steps and proves uniform vanishing as the step count grows. The [research index](research/README.md) identifies the written proofs and Python certificates for those results.
 
 Every formal definition, equivalence, invariance property, lemma, proposition, and theorem proved in `paper/rwd.tex` (Sections 2–6, along with speed invariance in Remark 2.4, the backtracking obstruction of Remark 2.6, the `n ∈ {1, 2}` cases of Remark 3.2, and the `GL₂(ℝ)`-orbit of Remark 4.3) is machine-checked in Lean 4 with **zero `sorry`s**, **zero custom axioms**, and **zero warnings** under Mathlib's standard linter set (`weak.linter.mathlibStandardSet = true`). The open conjecture itself is stated as the `Prop` `Rwd.MainConjecture` and formally reduced to the intermediate Tukey-depth band `n ≥ 7` with `3 ≤ d ≤ ⌊30 √(n ln n)⌋`, while `Rwd.LowDepth` additionally proves `p(s) ≤ 4 d³ (1 + ln n) / (n - 1)` uniformly for all `n` and all depths `d`.
 
@@ -103,3 +106,5 @@ pdflatex -interaction=nonstopmode -halt-on-error rwd.tex
 ## Credits
 
 The Lean 4 formalization, mathematical proofs, and companion LaTeX paper in this repository were developed with the assistance of **Gemini 4 Neon**.
+
+The research milestone and its verification scripts were developed with assistance from **OpenAI GPT-6.2 Astra**.
