@@ -13,8 +13,11 @@ public import Rwd.HalfPlane
 public import Rwd.DepthTwo
 public import Rwd.SmallCases
 public import Rwd.HighDepth
-public import Rwd.LowDepth
 public import Rwd.Certificates
+public import Rwd.CyclicMaxima
+public import Rwd.PermutationMaxima
+public import Rwd.LowDepth
+public import Rwd.CountingCertificates
 
 /-!
 # The Problem of the Randomly Walked Dog
@@ -44,4 +47,7 @@ Walked Dog*:
   `p(s) ≤ d(d - 1)/(n - 1) + 2 d(d - 1)(2d - 1) H_n / (n - 1) ≤ 4 d³ (1 + log n) / (n - 1)`.
 * `Rwd.Certificates`: angular and determinant obstructions for both nine-step witnesses,
   and deterministic cycle-sum confinement.
+* `Rwd.CyclicMaxima`: strict peaks on translated integer windows and their spacing bound.
+* `Rwd.PermutationMaxima`: lifted prefix heights and the sharper cyclic-root and permutation counts.
+* `Rwd.CountingCertificates`: weighted forbidden-pattern and inverse-multiplicity certificates.
 -/

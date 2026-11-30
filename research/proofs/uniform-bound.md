@@ -1,5 +1,8 @@
 # A uniform upper bound for the probability of a simple permuted walk
 
+This is an archived research argument. Complete kernel proof obligations and the current manuscript scope are tracked in [the formalization queue](../FORMALIZATION.md).
+
+
 Let $s_1,\ldots,s_n$ be labeled nonzero planar vectors of sum zero, with $n\ge3$. In a uniform permutation let $p(s)$ be the probability that the resulting continuous polygon is injective up to its final return to its starting point. Write $p^*(n)=\max_s p(s)$. The **depth** $d$ is the least *positive* number of vectors in an open half-plane bounded by a line through the origin, minimizing over oriented lines. Let $H_j=\sum_{i=1}^j1/i$. All logarithms are natural.
 
 **Theorem.** For actual depth $d$, the following absolute constants suffice:

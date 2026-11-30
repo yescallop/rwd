@@ -1,5 +1,8 @@
 # Exact maxima at seven and eight steps
 
+This is an archived research argument. Complete kernel proof obligations and the current manuscript scope are tracked in [the formalization queue](../FORMALIZATION.md).
+
+
 **Theorem.** For a uniform permutation of labeled nonzero zero-sum steps in the plane, with success defined as simplicity of the continuous closed polygon,
 $$
 p^*(7)=1/3,\qquad p^*(8)=2/7.

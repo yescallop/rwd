@@ -38,7 +38,10 @@ The repository is structured as a Lean 4 / Lake project at the root (for first-c
 │   ├── SmallCases.lean    # Confirmations for n = 3..6, n ≥ 7 reduction, depth-2 maximizer
 │   ├── HighDepth.lean     # General Tukey depth, 3-step crossings, d ≥ 30√(n ln n) bound
 │   ├── LowDepth.lean      # Ray-crossing parity, Jarvis-march hull, O(d³ ln n / n) bound
-│   └── Certificates.lean  # Kernel-checked determinant obstructions at nine steps
+│   ├── Certificates.lean  # Kernel-checked determinant obstructions at nine steps
+│   ├── CyclicMaxima.lean  # Spacing of strict peaks on integer windows
+│   ├── PermutationMaxima.lean # Prefix lifts and sharper cyclic-shift counts
+│   └── CountingCertificates.lean # Sound weighted forbidden-pattern certificates
 ├── research/              # Written proofs, finite certificates, and verification runner
 └── paper/
     ├── rwd.tex            # Formalization paper with Lean blueprint-style references
@@ -47,9 +50,9 @@ The repository is structured as a Lean 4 / Lake project at the root (for first-c
 
 ## Formalization Status
 
-The research archive extends the exact maxima to seven and eight steps and proves uniform vanishing as the step count grows. The paper now includes these proofs in Section 7. The [research index](research/README.md) records their status. The new `Rwd.Certificates` module verifies cone propagation, the four-line product contradiction, and the signed and absolute-determinant forms of the second nine-step obstruction, both obstructions under their full angular predicate, and deterministic cycle-sum confinement.
+Every proved formal statement in [the manuscript](paper/rwd.tex) has a corresponding Lean declaration and is checked by the Lean kernel. The project uses zero proof placeholders, zero custom axioms, and zero Mathlib linter warnings. The open conjecture is represented by `Rwd.MainConjecture : Prop`.
 
-Every formal definition, equivalence, invariance property, lemma, proposition, and theorem proved in `paper/rwd.tex` (Sections 2–6, along with speed invariance in Remark 2.4, the backtracking obstruction of Remark 2.6, the `n ∈ {1, 2}` cases of Remark 3.2, and the `GL₂(ℝ)`-orbit of Remark 4.3) is machine-checked in Lean 4 with **zero `sorry`s**, **zero custom axioms**, and **zero warnings** under Mathlib's standard linter set (`weak.linter.mathlibStandardSet = true`). The open conjecture itself is stated as the `Prop` `Rwd.MainConjecture` and formally reduced to the intermediate Tukey-depth band `n ≥ 7` with `3 ≤ d ≤ ⌊30 √(n ln n)⌋`, while `Rwd.LowDepth` additionally proves `p(s) ≤ 4 d³ (1 + ln n) / (n - 1)` uniformly for all `n` and all depths `d`.
+The verified exact maxima cover steps three through six. The new modules establish strict cyclic-maximum spacing, weighted forbidden-pattern bounds, supporting chords with marked ends, and two nine-step determinant obstructions. The complete seven- and eight-step maxima and the improved uniform decay bound still require kernel proofs. Their exact missing dependencies are recorded in [the formalization queue](research/FORMALIZATION.md).
 
 | Module | Key Declarations (under `Rwd.*`) | Paper Reference | Status |
 | :--- | :--- | :--- | :--- |
@@ -63,14 +66,16 @@ Every formal definition, equivalence, invariance property, lemma, proposition, a
 | `Rwd.SmallCases` | `maxTreatProb_three`, `exists_not_isSimpleWalk_four`, `treatProb_four_le`, `maxTreatProb_four`, `StepList.IsAlternatingFive`, `pentagramPerm`, `fig8Perm`, `not_isSimpleWalk_pentagram`, `not_isSimpleWalk_fig8`, `exists_relabel_isAlternatingFive`, `treatProb_five_le`, `maxTreatProb_five`, `mainConjecture_iff_ge_six_and_not_hasClosedHalfPlane`, `StepList.not_hasClosedHalfPlane_of_isAlternatingFive`, `depthTwoPentagon`, `not_hasClosedHalfPlane_depthTwoPentagon`, `treatProb_depthTwoPentagon`, `treatProb_six_le`, `maxTreatProb_six`, `mainConjecture_iff_ge_seven_and_not_hasClosedDepthTwo` | Proposition 4.4, Theorem 5.5, Proposition 5.6, Theorem 5.9 | Verified |
 | `Rwd.HighDepth` | `StepList.HasClosedDepth`, `StepList.HasClosedDepth.mono`, `StepList.not_hasClosedDepth_zero`, `StepList.hasClosedDepth_one_iff`, `StepList.hasClosedDepth_two_iff`, `StepList.hasClosedDepth_relabel`, `StepList.hasClosedDepth_mapLinear`, `StepList.card_pos_det2_ge_of_not_hasClosedDepth`, `StepList.IsBadTriple`, `StepList.IsBadTripleOrder`, `StepList.not_isSimpleWalk_of_isBadTripleOrder`, `StepList.six_mul_card_badTriples_ge`, `StepList.treatProb_le_of_highDepth`, `StepList.treatProb_le_exp_of_linearDepth`, `StepList.treatProb_le_two_div_of_highDepth`, `mainConjecture_iff_intermediate_depth` | Definition 6.1, Lemma 6.2, Theorem 6.3 | Verified |
 | `Rwd.LowDepth` | `harmonicSum`, `harmonicSum_nonneg`, `harmonicSum_mono`, `harmonicSum_le_one_add_log`, `StepList.IsGeneralPosition`, `StepList.exists_perturb_openDepth_generalPosition`, `StepList.not_isSimpleWalk_of_top_bot_left`, `card_argmax_eq_le`, `StepList.treatProb_le_of_closedDepth`, `StepList.treatProb_le_log_div_of_closedDepth` | Lemma 6.4, Theorem 6.5 | Verified |
-| `Rwd.Certificates` | `det2_pos_of_cone_signs`, `not_det2_product_comparisons`, `not_nine_step_signed_certificate`, `not_nine_step_middle_comparisons`, `not_first_nine_witness`, `not_second_nine_witness`, `abs_le_three_mul_of_positive_parts` | Lemmas 7.4–7.5 | Verified |
-| Research advances | Exact maxima at seven and eight steps, uniform vanishing, bounded-window limitation | Section 7 | Written proofs and exact Python certificates where stated |
+| `Rwd.Certificates` | `det2_pos_of_cone_signs`, `not_det2_product_comparisons`, `not_nine_step_signed_certificate`, `not_nine_step_middle_comparisons`, `not_first_nine_witness`, `not_second_nine_witness`, `abs_le_three_mul_of_positive_parts` | Determinant and cycle-sum certificates | Verified |
+| `Rwd.CyclicMaxima` | `IsWindowPeak`, `periodicHeight`, `card_windowPeaks_mul_le` | Cyclic peak spacing | Verified |
+| `Rwd.PermutationMaxima` | `card_cyclic_prefix_max_mul_le`, `card_prefix_max_spacing_le` | Permutation maxima | Verified |
+| `Rwd.CountingCertificates` | `weighted_forbidden_survivors_le`, `forbidden_survivors_le_of_multiplicity` | Weighted counting | Verified |
 
 ### Lean–LaTeX Cross-Referencing
 
 `paper/rwd.tex` follows the Lean community blueprint convention (`\lean{...}`, `\leanok`, `\uses{...}`):
 
-- Statements with Lean declarations carry `\lean{...}` and `\uses{...}` records their dependencies. The research statements awaiting Lean formalization have their current proof status stated explicitly.
+- Formal proved statements carry `\lean{...}`, `\leanok`, and `\uses{...}`. Incomplete research arguments remain outside the manuscript’s proved statements.
 - Items whose listed Lean declarations are verified without `sorry` carry `\leanok`; the open conjecture (`Conjecture 4.1`) carries `\lean{Rwd.MainConjecture}` without `\leanok`.
 - The macros are defined via `\providecommand`, so `paper/rwd.tex` compiles cleanly with standard `pdflatex` while remaining compatible with `leanblueprint` / `plasTeX`.
 

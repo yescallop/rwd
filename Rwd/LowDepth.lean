@@ -6,6 +6,7 @@ Authors: Randomly Walked Dog contributors
 module
 
 public import Rwd.HighDepth
+public import Rwd.PermutationMaxima
 
 /-!
 # Low Tukey-Depth Upper Bounds (All Fixed Depths `d`)
@@ -2326,16 +2327,15 @@ private def IsLowerExtreme {n : ℕ} (s : StepList n) (π : Equiv.Perm (Fin n)) 
 private def UpperCase {n : ℕ} (d : ℕ) (s : StepList n) (π : Equiv.Perm (Fin n)) : Prop :=
   ∀ k : Fin n, IsDownInterior d π k → ¬ IsUpperExtreme s π k
 
-/-- **Jarvis-March Upper-Hull Edge Lemma**: in a general-position open-depth-`d` walk with
-`¬ HasAdjUp d π` and `UpperCase d s π`, there exist a Type-`B` vertex `k_B` and a Type-`A` vertex
-`k_A` with `(V k_B).1 < (V k_A).1` such that every other vertex lies strictly below the line from
-`V k_B` to `V k_A`. -/
-private lemma exists_upperHull_edge_B_A {n d : ℕ} (hn : 3 ≤ n) (s : StepList n)
+/-- A strict upper supporting edge starts at an upward outgoing step and ends at
+a vertex with upward incoming and downward outgoing steps. Adjacent upward steps
+are allowed. -/
+private lemma exists_upperHull_edge_up_A {n d : ℕ} (hn : 3 ≤ n) (s : StepList n)
     (hgp : s.IsGeneralPosition)
     (hup : ∀ i : Fin n, i.val < d → 0 < (s.steps i).1)
     (hdown : ∀ i : Fin n, d ≤ i.val → (s.steps i).1 < 0)
-    (π : Equiv.Perm (Fin n)) (hnadj : ¬ HasAdjUp d π) (huc : UpperCase d s π) :
-    ∃ kB kA : Fin n, IsTypeB d π kB ∧ IsTypeA d π kA ∧
+    (π : Equiv.Perm (Fin n)) (huc : UpperCase d s π) :
+    ∃ kB kA : Fin n, (π kB).val < d ∧ IsTypeA d π kA ∧
       (s.waypoint π kB.val).1 < (s.waypoint π kA.val).1 ∧
       ∀ j : Fin n, j ≠ kB → j ≠ kA →
         det2 (s.waypoint π kA.val - s.waypoint π kB.val)
@@ -2417,8 +2417,8 @@ private lemma exists_upperHull_edge_B_A {n d : ℕ} (hn : 3 ≤ n) (s : StepList
   let Right : Fin n → Finset (Fin n) := fun k =>
     Finset.univ.filter fun j : Fin n => (V k).1 < (V j).1
   have hstep_ind : ∀ (m : ℕ) (k : Fin n), (Right k).card ≤ m →
-      IsTypeB d π k → IsUpperExtreme s π k →
-      ∃ kB kA : Fin n, IsTypeB d π kB ∧ IsTypeA d π kA ∧
+      (π k).val < d → IsUpperExtreme s π k →
+      ∃ kB kA : Fin n, (π kB).val < d ∧ IsTypeA d π kA ∧
         (V kB).1 < (V kA).1 ∧
         ∀ j : Fin n, j ≠ kB → j ≠ kA → det2 (V kA - V kB) (V j - V kB) < 0 := by
     intro m
@@ -2426,7 +2426,7 @@ private lemma exists_upperHull_edge_B_A {n d : ℕ} (hn : 3 ≤ n) (s : StepList
     | zero =>
       intro k hcard hkB _
       have hk_ne_R : k ≠ kR := fun h => by
-        rw [h] at hkB; exact absurd hkR_A.1 (not_lt.mpr hkB.1)
+        rw [h] at hkB; exact absurd hkB (not_lt.mpr hkR_A.2)
       have hR_in : kR ∈ Right k := Finset.mem_filter.mpr
         ⟨Finset.mem_univ _, lt_of_le_of_ne (hkR_max k (Finset.mem_univ k)) (hdx k kR hk_ne_R)⟩
       have hpos : 0 < (Right k).card := Finset.card_pos.mpr ⟨kR, hR_in⟩
@@ -2434,7 +2434,7 @@ private lemma exists_upperHull_edge_B_A {n d : ℕ} (hn : 3 ≤ n) (s : StepList
     | succ m ih =>
       intro k hcard hkB ⟨ck, hck⟩
       have hk_ne_R : k ≠ kR := fun h => by
-        rw [h] at hkB; exact absurd hkR_A.1 (not_lt.mpr hkB.1)
+        rw [h] at hkB; exact absurd hkB (not_lt.mpr hkR_A.2)
       have hRne : (Right k).Nonempty := ⟨kR, Finset.mem_filter.mpr
         ⟨Finset.mem_univ _, lt_of_le_of_ne (hkR_max k (Finset.mem_univ k)) (hdx k kR hk_ne_R)⟩⟩
       let slope : Fin n → ℝ := fun j => ((V j).2 - (V k).2) / ((V j).1 - (V k).1)
@@ -2530,18 +2530,15 @@ private lemma exists_upperHull_edge_B_A {n d : ℕ} (hn : 3 ≤ n) (s : StepList
           subst hjk
           dsimp only [η] at hη_eq
           linarith
-      -- Classify `k'`: cannot be `IsDownInterior` (by `huc`) or adjacent-up (by `hnadj`).
-      have hk'_type : IsTypeB d π k' ∨ IsTypeA d π k' := by
-        by_cases hin : (π ((finRotate n)⁻¹ k')).val < d
-        · by_cases hout : (π k').val < d
-          · exfalso
-            apply hnadj
-            refine ⟨(finRotate n)⁻¹ k', hin, ?_⟩
-            rwa [Equiv.Perm.inv_def, Equiv.apply_symm_apply]
-          · exact Or.inr ⟨hin, not_lt.mp hout⟩
-        · by_cases hout : (π k').val < d
-          · exact Or.inl ⟨not_lt.mp hin, hout⟩
-          · exact absurd hk'_ext (huc k' ⟨not_lt.mp hin, not_lt.mp hout⟩)
+      -- A rightward outgoing step permits another hull step. Otherwise the
+      -- upper-case condition forces the incoming step to be rightward.
+      have hk'_type : (π k').val < d ∨ IsTypeA d π k' := by
+        by_cases hout : (π k').val < d
+        · exact Or.inl hout
+        · right
+          refine ⟨?_, not_lt.mp hout⟩
+          by_contra hin
+          exact huc k' ⟨not_lt.mp hin, not_lt.mp hout⟩ hk'_ext
       rcases hk'_type with hk'B | hk'A
       · have hsub : Right k' ⊂ Right k := by
           rw [Finset.ssubset_iff_of_subset]
@@ -2552,95 +2549,94 @@ private lemma exists_upperHull_edge_B_A {n d : ℕ} (hn : 3 ≤ n) (s : StepList
         have hlt_card : (Right k').card < (Right k).card := Finset.card_lt_card hsub
         exact ih k' (by omega) hk'B hk'_ext
       · exact ⟨k, k', hkB, hk'A, hk'_gt, hall_below⟩
-  exact hstep_ind (Right kL).card kL le_rfl hkL_B hkL_ext
+  exact hstep_ind (Right kL).card kL le_rfl hkL_B.2 hkL_ext
+
+
+/-- The original Type-B/Type-A version follows when upward steps are never adjacent. -/
+private lemma exists_upperHull_edge_B_A {n d : ℕ} (hn : 3 ≤ n) (s : StepList n)
+    (hgp : s.IsGeneralPosition)
+    (hup : ∀ i : Fin n, i.val < d → 0 < (s.steps i).1)
+    (hdown : ∀ i : Fin n, d ≤ i.val → (s.steps i).1 < 0)
+    (π : Equiv.Perm (Fin n)) (hnadj : ¬ HasAdjUp d π) (huc : UpperCase d s π) :
+    ∃ kB kA : Fin n, IsTypeB d π kB ∧ IsTypeA d π kA ∧
+      (s.waypoint π kB.val).1 < (s.waypoint π kA.val).1 ∧
+      ∀ j : Fin n, j ≠ kB → j ≠ kA →
+        det2 (s.waypoint π kA.val - s.waypoint π kB.val)
+          (s.waypoint π j.val - s.waypoint π kB.val) < 0 := by
+  obtain ⟨kB, kA, hB, hA, hlt, hsupport⟩ :=
+    exists_upperHull_edge_up_A hn s hgp hup hdown π huc
+  refine ⟨kB, kA, ⟨?_, hB⟩, hA, hlt, hsupport⟩
+  apply not_lt.mp
+  intro hprev
+  apply hnadj
+  refine ⟨(finRotate n)⁻¹ kB, hprev, ?_⟩
+  rwa [Equiv.Perm.inv_def, Equiv.apply_symm_apply]
+
+/-- Every simple general-position walk has a strictly supporting chord whose forward
+arc starts and ends in the marked (`x > 0`) steps. Adjacent marked steps are allowed. -/
+theorem exists_supporting_chord_marked_ends {n d : ℕ} (hn : 3 ≤ n) (s : StepList n)
+    (hgp : s.IsGeneralPosition)
+    (hup : ∀ i : Fin n, i.val < d → 0 < (s.steps i).1)
+    (hdown : ∀ i : Fin n, d ≤ i.val → (s.steps i).1 < 0)
+    (π : Equiv.Perm (Fin n)) (hsimp : s.IsSimpleWalk π) :
+    ∃ p q : Fin n, (π p).val < d ∧ (π ((finRotate n)⁻¹ q)).val < d ∧
+      (s.waypoint π p.val).1 < (s.waypoint π q.val).1 ∧
+      ((∀ j : Fin n, j ≠ p → j ≠ q →
+        det2 (s.waypoint π q.val - s.waypoint π p.val)
+          (s.waypoint π j.val - s.waypoint π p.val) < 0) ∨
+       (∀ j : Fin n, j ≠ p → j ≠ q →
+        0 < det2 (s.waypoint π q.val - s.waypoint π p.val)
+          (s.waypoint π j.val - s.waypoint π p.val))) := by
+  classical
+  by_cases huc : UpperCase d s π
+  · obtain ⟨p, q, hp, hq, hlt, hsupport⟩ :=
+      exists_upperHull_edge_up_A hn s hgp hup hdown π huc
+    exact ⟨p, q, hp, hq.1, hlt, Or.inl hsupport⟩
+  · let s' := s.mapLinear reflectY
+    have hgp' : s'.IsGeneralPosition := isGeneralPosition_reflectY hgp
+    have hwp : ∀ j : ℕ, s'.waypoint π j = reflectY (s.waypoint π j) := by
+      intro j
+      unfold waypoint
+      change ∑ i ∈ _, reflectY (s.steps (π i)) = reflectY (∑ i ∈ _, s.steps (π i))
+      rw [map_sum]
+    have huc' : UpperCase d s' π := by
+      intro k hk hext
+      obtain ⟨top, htop, c₁, hc₁⟩ : ∃ top, IsDownInterior d π top ∧
+          ∃ c₁ : ℝ, ∀ j : Fin n, j ≠ top →
+            (s.waypoint π j.val).2 + c₁ * (s.waypoint π j.val).1 <
+            (s.waypoint π top.val).2 + c₁ * (s.waypoint π top.val).1 := by
+        simpa only [UpperCase, IsUpperExtreme, not_forall, not_not, exists_prop] using huc
+      obtain ⟨c₂, hc₂⟩ := hext
+      apply not_isSimpleWalk_of_top_bot_left hn s hgp π top k c₁ (-c₂) hc₁
+      · intro j hj
+        have h := hc₂ j hj
+        rw [hwp, hwp] at h
+        simp only [reflectY_apply] at h
+        linarith
+      · exact hdown _ htop.1
+      · exact hdown _ htop.2
+      · exact hdown _ hk.1
+      · exact hdown _ hk.2
+      · exact hsimp
+    obtain ⟨p, q, hp, hq, hlt, hsupport⟩ :=
+      exists_upperHull_edge_up_A hn s' hgp' hup hdown π huc'
+    refine ⟨p, q, hp, hq.1, ?_, Or.inr ?_⟩
+    · simpa only [hwp, reflectY_apply] using hlt
+    · intro j hjp hjq
+      have h := hsupport j hjp hjq
+      have heq : det2 (s'.waypoint π q.val - s'.waypoint π p.val)
+          (s'.waypoint π j.val - s'.waypoint π p.val) =
+          -det2 (s.waypoint π q.val - s.waypoint π p.val)
+            (s.waypoint π j.val - s.waypoint π p.val) := by
+        rw [hwp, hwp, hwp]
+        simp only [det2, reflectY_apply, Prod.fst_sub, Prod.snd_sub]
+        ring
+      rw [heq] at h
+      linarith
 
 end StepList
 
 /-! ### Universal cyclic-shift argmax bound and zero-sum cycle lemma -/
-
-/-- Partial sum `∑_{i < j} z (τ i)` for a permutation `τ : Equiv.Perm (Fin m)`. -/
-private def prefixSum {m : ℕ} (z : Fin m → ℝ) (τ : Equiv.Perm (Fin m)) (j : ℕ) : ℝ :=
-  ∑ i : Fin m with i.val < j, z (τ i)
-
-private lemma prefixSum_zero {m : ℕ} (z : Fin m → ℝ) (τ : Equiv.Perm (Fin m)) :
-    prefixSum z τ 0 = 0 := by
-  simp [prefixSum]
-
-private lemma prefixSum_self {m : ℕ} (z : Fin m → ℝ) (τ : Equiv.Perm (Fin m)) :
-    prefixSum z τ m = ∑ i : Fin m, z (τ i) := by
-  unfold prefixSum
-  congr 1
-  ext i
-  simp
-
-private lemma prefixSum_succ {m : ℕ} (z : Fin m → ℝ) (τ : Equiv.Perm (Fin m))
-    {j : ℕ} (hj : j < m) :
-    prefixSum z τ (j + 1) = prefixSum z τ j + z (τ ⟨j, hj⟩) := by
-  unfold prefixSum
-  have hset : (Finset.univ.filter fun i : Fin m => i.val < j + 1) =
-      insert ⟨j, hj⟩ (Finset.univ.filter fun i : Fin m => i.val < j) := by
-    ext i
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert, Fin.ext_iff]
-    omega
-  have hnotmem : (⟨j, hj⟩ : Fin m) ∉ Finset.univ.filter (fun i : Fin m => i.val < j) := by
-    simp
-  rw [hset, Finset.sum_insert hnotmem, add_comm]
-
-/-- Cyclic-shift formula for `prefixSum`: shifting `τ` by `Equiv.addRight r` shifts prefix sums
-modulo `m` (picking up the total sum `∑ i, z (τ i)` when wrapping past `m`). -/
-private lemma prefixSum_shift {m : ℕ} [NeZero m] (z : Fin m → ℝ) (τ : Equiv.Perm (Fin m))
-    (r : Fin m) :
-    ∀ j : ℕ, j ≤ m →
-      prefixSum z (τ * Equiv.addRight r) j =
-        if r.val + j ≤ m then
-          prefixSum z τ (r.val + j) - prefixSum z τ r.val
-        else
-          (∑ i : Fin m, z (τ i)) + prefixSum z τ (r.val + j - m) - prefixSum z τ r.val := by
-  intro j
-  induction j with
-  | zero =>
-    intro _
-    simp [prefixSum_zero, r.isLt.le]
-  | succ j ih =>
-    intro hj
-    have hjlt : j < m := by omega
-    rw [prefixSum_succ z (τ * Equiv.addRight r) hjlt, ih (by omega)]
-    change (if r.val + j ≤ m then prefixSum z τ (r.val + j) - prefixSum z τ r.val
-      else (∑ i : Fin m, z (τ i)) + prefixSum z τ (r.val + j - m) - prefixSum z τ r.val) +
-      z (τ (⟨j, hjlt⟩ + r)) = _
-    by_cases h1 : r.val + (j + 1) ≤ m
-    · have h0 : r.val + j ≤ m := by omega
-      have hadd : (⟨j, hjlt⟩ : Fin m) + r = ⟨r.val + j, by omega⟩ := by
-        apply Fin.ext
-        rw [Fin.val_add]
-        dsimp only
-        rw [Nat.mod_eq_of_lt (by omega)]
-        omega
-      simp only [h0, h1, ↓reduceIte, hadd]
-      have hps := prefixSum_succ z τ (show r.val + j < m by omega)
-      rw [show r.val + (j + 1) = r.val + j + 1 by omega, hps]
-      ring
-    · by_cases h0 : r.val + j ≤ m
-      · have heq : r.val + j = m := by omega
-        have hsub : r.val + (j + 1) - m = 1 := by omega
-        have hadd : (⟨j, hjlt⟩ : Fin m) + r = ⟨0, by omega⟩ := by
-          apply Fin.ext
-          rw [Fin.val_add]
-          dsimp only
-          rw [show j + r.val = m by omega, Nat.mod_self]
-        simp only [h1, ↓reduceIte, heq, hsub, hadd, prefixSum_self,
-          prefixSum_succ z τ (show 0 < m by omega), prefixSum_zero, le_rfl]
-        ring
-      · have hsub : r.val + (j + 1) - m = (r.val + j - m) + 1 := by omega
-        have hlt : r.val + j - m < m := by omega
-        have hadd : (⟨j, hjlt⟩ : Fin m) + r = ⟨r.val + j - m, hlt⟩ := by
-          apply Fin.ext
-          rw [Fin.val_add]
-          dsimp only
-          rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
-          omega
-        simp only [h0, h1, ↓reduceIte, hsub, hadd, prefixSum_succ z τ hlt]
-        ring
 
 /-- **Universal Cyclic-Shift Argmax Bound**: for any `m` real numbers `z : Fin m → ℝ` and any
 `1 ≤ k < m`, the number of permutations `τ ∈ S_m` whose partial sums `∑_{i < j} z (τ i)` attain
@@ -2856,71 +2852,9 @@ private lemma card_cycle_neg_le {m : ℕ} (hm : 1 ≤ m) (z : Fin m → ℝ)
   have hshift_card : ∀ τ : Equiv.Perm (Fin m),
       (Finset.univ.filter fun r : Fin m => P (τ * Equiv.addRight r)).card ≤ 1 := by
     intro τ
-    have hT : ∑ i : Fin m, z (τ i) = 0 := (Equiv.sum_comp τ z).trans hsum
-    have huniq : ∀ r₁ r₂ : Fin m, P (τ * Equiv.addRight r₁) → P (τ * Equiv.addRight r₂) →
-        r₁ = r₂ := by
-      intro r₁ r₂ h1 h2
-      by_contra hne
-      have hgt : ∀ r a : Fin m, P (τ * Equiv.addRight r) → a ≠ r →
-          prefixSum z τ a.val < prefixSum z τ r.val := by
-        intro r a hPr har
-        let j : ℕ := if r.val < a.val then a.val - r.val else a.val + m - r.val
-        have hj0 : 0 < j := by dsimp only [j]; split_ifs <;> omega
-        have hjm : j < m := by
-          dsimp only [j]; split_ifs with hlt
-          · omega
-          · have hval_ne : a.val ≠ r.val := Fin.val_ne_of_ne har
-            omega
-        have hlt := hPr j hj0 hjm
-        have hsh := prefixSum_shift z τ r j hjm.le
-        rw [hT, zero_add] at hsh
-        have heq : prefixSum z (τ * Equiv.addRight r) j =
-            prefixSum z τ a.val - prefixSum z τ r.val := by
-          rw [hsh]
-          dsimp only [j]
-          split_ifs with hlt1 hlt2
-          · rw [show r.val + (a.val - r.val) = a.val by omega]
-          · omega
-          · have hval_ne : a.val ≠ r.val := Fin.val_ne_of_ne har
-            have ha0 : a.val = 0 := by omega
-            have heq_m : r.val + (a.val + m - r.val) = m := by omega
-            rw [heq_m, ha0, prefixSum_self, hT, prefixSum_zero]
-          · rw [show r.val + (a.val + m - r.val) - m = a.val by omega]
-        rw [heq] at hlt
-        linarith
-      have ha := hgt r₁ r₂ h1 (Ne.symm hne)
-      have hb := hgt r₂ r₁ h2 hne
-      linarith
-    rw [Finset.card_le_one]
-    intro r₁ hr₁ r₂ hr₂
-    exact huniq r₁ r₂ (Finset.mem_filter.mp hr₁).2 (Finset.mem_filter.mp hr₂).2
-  have hdouble :
-      m * Nat.card {τ : Equiv.Perm (Fin m) // P τ} =
-        ∑ τ : Equiv.Perm (Fin m),
-          (Finset.univ.filter fun r : Fin m => P (τ * Equiv.addRight r)).card := by
-    have hsum' :
-        (∑ τ : Equiv.Perm (Fin m),
-          (Finset.univ.filter fun r : Fin m => P (τ * Equiv.addRight r)).card) =
-        ∑ r : Fin m, ∑ τ : Equiv.Perm (Fin m), if P (τ * Equiv.addRight r) then 1 else 0 := by
-      simp_rw [Finset.card_filter]
-      rw [Finset.sum_comm]
-    rw [hsum']
-    have hinner : ∀ r : Fin m,
-        (∑ τ : Equiv.Perm (Fin m), if P (τ * Equiv.addRight r) then 1 else 0) =
-          Nat.card {τ : Equiv.Perm (Fin m) // P τ} := fun r => by
-      have hcomp := Equiv.sum_comp (Equiv.mulRight (Equiv.addRight r))
-        (fun τ : Equiv.Perm (Fin m) => if P τ then 1 else 0)
-      change (∑ τ : Equiv.Perm (Fin m),
-        if P ((Equiv.mulRight (Equiv.addRight r)) τ) then 1 else 0) = _
-      rw [hcomp, ← Finset.card_filter, ← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
-    simp_rw [hinner, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
+    convert card_negative_cyclic_roots_le_one z hsum τ using 1
   have hnat : m * Nat.card {τ : Equiv.Perm (Fin m) // P τ} ≤ Nat.factorial m := by
-    rw [hdouble]
-    calc ∑ τ : Equiv.Perm (Fin m),
-            (Finset.univ.filter fun r : Fin m => P (τ * Equiv.addRight r)).card
-        ≤ ∑ _τ : Equiv.Perm (Fin m), 1 := Finset.sum_le_sum fun τ _ => hshift_card τ
-      _ = Fintype.card (Equiv.Perm (Fin m)) := by simp
-      _ = Nat.factorial m := by rw [Fintype.card_perm, Fintype.card_fin]
+    simpa only [one_mul] using card_permutations_le_of_cyclic_bound P hshift_card
   have hm_r : (0 : ℝ) < (m : ℝ) := by exact_mod_cast hm_pos
   have hreal : (m : ℝ) * (Nat.card {τ : Equiv.Perm (Fin m) // P τ} : ℝ) ≤
       (m : ℝ) * ((1 / (m : ℝ)) * (Nat.factorial m : ℝ)) := by

@@ -1,5 +1,8 @@
 # Two nine-step certificates and a limit on local crossing tests
 
+This is an archived research argument. Complete kernel proof obligations and the current manuscript scope are tracked in [the formalization queue](../FORMALIZATION.md).
+
+
 ## Two infeasible assignments of forbidden middles
 
 Use the [angular counting convention](finite-cases.md). The ray slots are

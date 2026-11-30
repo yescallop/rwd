@@ -1,5 +1,8 @@
 # Intermediate estimates and finite diagnostics
 
+This is an archived research argument. Complete kernel proof obligations and the current manuscript scope are tracked in [the formalization queue](../FORMALIZATION.md).
+
+
 This note verifies the earlier bounds in the [chronological log](../PROGRESS.md). Use the hypotheses, notation, supporting chord and independent roots from [the uniform-bound proof](uniform-bound.md). These estimates are valid separately; only the stronger cycle argument is needed for the final rate.
 
 ### Spacing of cyclic maxima
