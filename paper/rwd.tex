@@ -6,7 +6,7 @@
 \usepackage[vmargin=0.92in,hmargin=1.0in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
-\usepackage{tabularx}
+\usepackage{xltabular}
 \usepackage{enumitem}
 \usepackage[dvipsnames]{xcolor}
 \usepackage{tikz}
@@ -99,7 +99,7 @@
 \maketitle
 
 \begin{abstract}
-We present a clean mathematical formalization and partial resolution of the \emph{Problem of the Randomly Walked Dog}: given $n \ge 3$ nonzero displacement vectors in the plane summing to zero, a walk traverses them in a uniformly random order and succeeds if the resulting continuous closed polygonal path has no self-intersections. We record equivalent topological and segment-based formulations of this simplicity condition, establish its symmetries (including $\GL_2(\R)$-invariance and reduction to unoriented cyclic orderings), and verify the conjectured lower bound $p^*(n) \ge 2/(n-1)$ for all $n \ge 3$. For general $n \ge 3$, we establish collinear degeneration ($p(s) = 0$), an opposite-pair bound ($p(s) \le 1 - 2/(n-1)$), a \emph{Closed Half-Plane Upper Bound} proving $p(s) \le 2/(n-1)$ at Tukey depth~$1$, an exact $p(s) = 2/(n-1)$ formula on a full-dimensional open cone of maximizers (showing that $s^{(n)}$ is a local maximizer for every $n \ge 3$), a \emph{Monotone Two-Chain Crossing Lemma}, openness of walk simplicity (hence lower semicontinuity of $p$), and a \emph{Closed Tukey-Depth-$2$ Upper Bound} proving $p(s) \le 2/(n-1)$ for all $n \ge 3$ whenever some closed half-plane through the origin contains at least $n-2$ steps while strictly excluding at least one step. As applications, we confirm the conjecture for $n = 5$ ($p^*(5) = 1/2$, together with an explicit Tukey-depth-$2$ maximizer outside the half-plane cone) and for $n = 6$ ($p^*(6) = 2/5$), and reduce the open conjecture to $n \ge 7$ with Tukey depth at least~$3$. Every formal definition, lemma, proposition, and theorem proved here (together with speed invariance, the backtracking obstruction, the degenerate $n \in \{1,2\}$ cases, and the $\GL_2(\R)$-orbit of $s^{(n)}$) is formalized and machine-checked without \texttt{sorry} in Lean~4 using Mathlib; each formal statement is cross-referenced using standard Lean blueprint conventions (\texttt{\textbackslash lean}, \texttt{\textbackslash leanok}, \texttt{\textbackslash uses}).
+We present a mathematical formalization and partial resolution of the \emph{Problem of the Randomly Walked Dog}: given $n \ge 3$ nonzero displacement vectors in the plane summing to zero, a walk traverses them in a uniformly random order and succeeds if the resulting continuous closed polygonal path has no self-intersections. We record equivalent topological and segment-based formulations of this simplicity condition, establish its symmetries (including $\GL_2(\R)$-invariance and reduction to unoriented cyclic orderings), and verify the conjectured lower bound $p^*(n) \ge 2/(n-1)$ for all $n \ge 3$. For general $n \ge 3$, we establish collinear degeneration ($p(s) = 0$), an opposite-pair bound ($p(s) \le 1 - 2/(n-1)$), a \emph{Closed Half-Plane Upper Bound} proving $p(s) \le 2/(n-1)$ at Tukey depth~$1$, an exact $p(s) = 2/(n-1)$ formula on a full-dimensional open cone of maximizers (showing that $s^{(n)}$ is a local maximizer for every $n \ge 3$), a \emph{Monotone Two-Chain Crossing Lemma}, openness of walk simplicity (hence lower semicontinuity of $p$), and a \emph{Closed Tukey-Depth-$2$ Upper Bound} proving $p(s) \le 2/(n-1)$ for all $n \ge 3$ whenever some closed half-plane through the origin contains at least $n-2$ steps while strictly excluding at least one step. As applications, we confirm the conjecture for $n = 5$ ($p^*(5) = 1/2$, together with an explicit Tukey-depth-$2$ maximizer outside the half-plane cone) and for $n = 6$ ($p^*(6) = 2/5$). Pushing beyond finite-case and depth-by-depth analysis to scalable all-$n$ arguments across arbitrary Tukey depth~$d$, we prove two complementary asymptotic theorems: (i)~in the \emph{high-depth regime}, a universal $3$-step self-intersection lemma, a sharp origin-enclosing triple lower bound, and a stopping-time $3$-block factorization yield exponential decay $p(s) \le 4n e^{-(\ln 2/6)\alpha n} + e^{-(\alpha^2/1188)n}$ for linear depth $d \ge \alpha n$, fully confirm the conjectured bound $p(s) \le 2/(n-1)$ whenever $d \ge 30\sqrt{n \ln n}$, and reduce the open conjecture to the intermediate band $3 \le d \le \lfloor 30\sqrt{n\ln n}\rfloor$; and (ii)~in the \emph{low-depth regime}, combining general-position perturbation, a horizontal ray-crossing extremum-orientation obstruction, a Jarvis-march upper-hull edge lemma, and a universal cyclic-shift argmax bound proves $p(s) \le \frac{d(d-1)}{n-1} + \frac{2d(d-1)(2d-1)H_n}{n-1} \le \frac{4d^3(1+\ln n)}{n-1}$ uniformly for all $n$ and all depths~$d$, yielding $p(s) = O(d^3 \ln n / n) \to 0$ whenever $d = o((n/\ln n)^{1/3})$. Every formal definition, lemma, proposition, and theorem proved here (together with speed invariance, the backtracking obstruction, the degenerate $n \in \{1,2\}$ cases, and the $\GL_2(\R)$-orbit of $s^{(n)}$) is formalized and machine-checked without \texttt{sorry} in Lean~4 using Mathlib; each formal statement is cross-referenced using standard Lean blueprint conventions (\texttt{\textbackslash lean}, \texttt{\textbackslash leanok}, \texttt{\textbackslash uses}).
 \end{abstract}
 
 \section{Informal Problem and Conjecture}
@@ -976,10 +976,261 @@ The following informal computational observations illuminate the remaining open 
 \end{itemize}
 \end{remark}
 
+\section{Scalable All-\texorpdfstring{$n$}{n} Bounds Across the Tukey-Depth Spectrum}
+\label{sec:scalable}
+
+The depth-$2$ phase transition noted in \cref{rem:higher} shows that case-by-case extensions in $n$ or fiberwise charging in fixed depth~$d$ rapidly hit a combinatorial barrier. In this section we develop two genuinely scalable, all-$n$ frameworks parameterized by the general closed Tukey depth~$d$ of the step list $s \in \calA_n$: a \emph{high-depth} local-crossing theory (\leancode{Rwd.HighDepth}) that confirms \cref{conj:main} for all $d \ge 30\sqrt{n\ln n}$, and a \emph{low-depth} hull-and-shift theory (\leancode{Rwd.LowDepth}) that yields $p(s) \le 4d^3(1+\ln n)/(n-1)$ uniformly for all $n$ and all~$d$.
+
+\begin{definition}[General closed Tukey depth and directional depth]
+\label{def:tukeydepth}
+\lean{Rwd.StepList.HasClosedDepth, Rwd.StepList.HasClosedDepth.mono, Rwd.StepList.not_hasClosedDepth_zero, Rwd.StepList.hasClosedDepth_one_iff, Rwd.StepList.hasClosedDepth_two_iff, Rwd.StepList.hasClosedDepth_relabel, Rwd.StepList.hasClosedDepth_mapLinear, Rwd.StepList.card_pos_det2_ge_of_not_hasClosedDepth}
+\leanok
+\uses{def:steplist, prop:sym, thm:halfplane, thm:depth2}
+For $k \in \mathbb{N}$, an admissible list $s \in \calA_n$ has \emph{closed Tukey depth at most~$k$} (\leancode{Rwd.StepList.HasClosedDepth}) if there exist a subset $U \subseteq [n]$ of cardinality $|U| \le k$ and a linear functional $\ell \colon \R^2 \to \R$ such that
+\[
+  \ell(s_a) > 0 \quad \text{for some } a \in U,
+  \qquad\text{and}\qquad
+  \ell(s_j) \le 0 \quad \text{for all } j \in [n] \setminus U.
+\]
+This predicate is monotone in $k$, never holds at $k = 0$, coincides with the closed half-plane condition at $k = 1$ and closed Tukey depth at most~$2$ at $k = 2$, and is invariant under relabeling and $\GL_2(\R)$. Moreover, if $s$ is non-collinear and fails closed Tukey depth at most~$k$ (we say $s$ has \emph{Tukey depth at least $k + 1$}), then for every $i \in [n]$ the strict left half-plane of $s_i$ contains at least $k + 1$ steps:
+\[
+  \bigl|\{j \in [n] : s_i \wedge s_j > 0\}\bigr| \ge k + 1.
+\]
+\end{definition}
+
+\begin{proof}[Verification of the directional-depth bound]
+\leanok
+Fix $i \in [n]$ and set $\ell(x) := s_i \wedge x$, so $\sum_{j=1}^n \ell(s_j) = \ell(\0) = 0$. Since $s$ is non-collinear, some $m \in [n]$ satisfies $\ell(s_m) \neq 0$, which together with $\sum_j \ell(s_j) = 0$ guarantees that $U := \{j \in [n] : \ell(s_j) > 0\}$ is nonempty. If $|U| \le k$, then $(U, \ell)$ would certify closed Tukey depth at most~$k$, a contradiction.
+\end{proof}
+
+\subsection{High Tukey Depth: Local 3-Step Crossings and Exponential Decay}
+
+At large Tukey depth, many triples of steps positively span $\R^2$ (their unit directions enclose the origin). Crucially, every such triple carries a \emph{scale-invariant} local crossing obstruction that depends solely on $2$-dimensional determinants and requires no assumption on step lengths.
+
+\begin{lemma}[Universal $3$-Step Self-Intersection Lemma and Sharp Origin-Enclosing Triple Count]
+\label{lem:badtriple}
+\lean{Rwd.StepList.IsBadTriple, Rwd.StepList.IsBadTripleOrder, Rwd.StepList.not_isSimpleWalk_of_isBadTripleOrder, Rwd.StepList.six_mul_card_badTriples_ge}
+\leanok
+\uses{prop:equiv, rem:collinear, def:tukeydepth}
+Let $s \in \calA_n$. Call a $3$-element subset $t \in \binom{[n]}{3}$ a \emph{bad triple} (\leancode{Rwd.StepList.IsBadTriple}) if either (a)~$t$ contains two distinct steps pointing in opposite directions ($s_b = -r s_a$ with $r > 0$), or (b)~$t = \{u, v, w\}$ positively spans $\R^2$, meaning $s_u \wedge s_v > 0$, $s_v \wedge s_w > 0$, and $s_w \wedge s_u > 0$. Call an ordered triple $(a, b, c) \in [n]^3$ a \emph{bad triple ordering} (\leancode{Rwd.StepList.IsBadTripleOrder}) if either $s_b = -r s_a$ ($r > 0$), or $s_c = -r s_b$ ($r > 0$), or one of the two cyclic sign-and-dominance conditions holds:
+\begin{align*}
+  &s_a \wedge s_c > 0,\; s_c \wedge s_b > 0,\; s_b \wedge s_a > 0,\;
+  s_c \wedge s_b \le s_a \wedge s_c,\; s_b \wedge s_a \le s_a \wedge s_c; \\
+  \text{or}\quad
+  &s_c \wedge s_a > 0,\; s_a \wedge s_b > 0,\; s_b \wedge s_c > 0,\;
+  s_a \wedge s_b \le s_c \wedge s_a,\; s_b \wedge s_c \le s_c \wedge s_a.
+\end{align*}
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*,itemsep=2pt]
+  \item \textup{(Universal $3$-Step Self-Intersection)} If $n \ge 4$ and three consecutive steps $(\pi(r), \pi(r+1), \pi(r+2))$ ($1 \le r \le n - 2$) of a walk $\gamma_{s,\pi}$ form a bad triple ordering, then $\gamma_{s,\pi}$ is not simple. In particular, at least $2$ of the $6$ linear orderings of every bad triple force a self-intersection.
+  \item \textup{(Sharp Origin-Enclosing Triple Lower Bound)} For any subset $S \subseteq [n]$ and $d' \in \mathbb{N}$ such that every $i \in S$ satisfies $\bigl|\{j \in S : s_i \wedge s_j > 0\}\bigr| \ge d'$, the number of bad triples contained in $S$ obeys
+  \[
+    6 \cdot \bigl|\{t \in \tbinom{S}{3} : t \text{ is bad}\}\bigr|
+    \;\ge\; |S|\, d'(d' + 1).
+  \]
+  \textup{(This bound is sharp on the regular $(2d' + 1)$-gon, where $|S| = 2d' + 1$ and there are $\frac{1}{6}(2d'+1)d'(d'+1)$ origin-enclosing triangles.)}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\leanok
+(1)~If $s_{\pi(r+1)}$ is a negative scalar multiple of $s_{\pi(r)}$ or $s_{\pi(r+2)}$ is a negative scalar multiple of $s_{\pi(r+1)}$, then $\gamma_{s,\pi}$ backtracks and fails simplicity by \cref{rem:collinear}. Otherwise, write $(x, y, z) := (s_{\pi(r)}, s_{\pi(r+1)}, s_{\pi(r+2)})$. In the first dominance case, $D := x \wedge z > 0$, $A := z \wedge y \in (0, D]$, and $B := y \wedge x \in (0, D]$. By the Pl\"ucker identity (\leancode{Rwd.det2_plucker}),
+\[
+  A x + D y + B z = (z \wedge y) x + (x \wedge z) y + (y \wedge x) z = \0.
+\]
+Dividing by $D > 0$ gives $(1 - \lambda) x + y + \mu z = \0$ with $\lambda := 1 - A/D \in [0, 1]$ and $\mu := B/D \in [0, 1]$. Thus $v_{r-1} + \lambda x = v_{r+1} + \mu z \in e_r \cap e_{r+2}$. Since $n \ge 4$, the segments $e_r$ and $e_{r+2}$ are cyclically non-adjacent, contradicting \cref{prop:equiv}(iv). The second dominance case is identical upon negating all three determinants ($D := z \wedge x > 0$, $A := y \wedge z \in (0, D]$, $B := x \wedge y \in (0, D]$). Notice finally that for any positively spanning triple $\{u, v, w\}$, choosing the pair maximizing $s_x \wedge s_z$ (among the three positive pairwise determinants) exhibits two opposite orderings $(x, y, z)$ and $(z, y, x)$ that satisfy the two dominance conditions; for an opposite pair inside a triple, at least $4$ of the $6$ orderings place the opposite pair adjacently.
+
+(2)~Fix $i \in S$ and let $L := \{j \in S : s_i \wedge s_j > 0\}$, so $|L| \ge d'$. Inside the open half-plane $L$, no two vectors are opposite, and the relation $x \prec y \iff s_x \wedge s_y > 0$ is a strict weak order ordering $L$ counterclockwise. Choosing a $d'$-element subset $P \subseteq L$ greedily from the counterclockwise extreme of $L$ (at each step selecting an element of the remaining subset with no other remaining element strictly to its left), the $r$-th chosen element ($0 \le r < d'$) has at most $r$ elements of $L$ strictly to its left, so
+\[
+  \sum_{j \in P} \bigl|\{x \in L : s_j \wedge s_x > 0\}\bigr|
+  \;\le\; \sum_{r=0}^{d'-1} r
+  = \binom{d'}{2}.
+\]
+By the directional-depth hypothesis, every $j \in P$ has at least $d'$ elements $x \in S$ with $s_j \wedge s_x > 0$, whence
+\[
+  \sum_{j \in P} \bigl|\{x \in S \setminus L : s_j \wedge s_x > 0\}\bigr|
+  \;\ge\; (d')^2 - \binom{d'}{2}
+  = \frac{d'(d' + 1)}{2}.
+\]
+For every pair $(j, x)$ with $j \in P$, $x \in S \setminus L$, and $s_j \wedge s_x > 0$, we have $s_i \wedge s_x \le 0$: if $s_i \wedge s_x < 0$ then $s_x \wedge s_i > 0$ so $\{i, j, x\}$ positively spans $\R^2$; if $s_i \wedge s_x = 0$ then $s_x = r s_i$ with $r < 0$ (since $0 < s_j \wedge s_x = -r(s_i \wedge s_j)$ and $s_i \wedge s_j > 0$), so $s_i$ and $s_x$ are opposite and $\{i, j, x\}$ is again bad. Moreover, $i \notin L$, $j \in L$, and $x \in S \setminus (L \cup \{i\})$ (as $s_j \wedge s_i < 0 < s_j \wedge s_x$), so the map $(j, x) \mapsto \{i, j, x\}$ is injective. Thus every $i \in S$ belongs to at least $\frac{1}{2} d'(d' + 1)$ bad triples in~$S$. Summing over all $i \in S$ counts each bad triple $3$ times, giving $6 \cdot |\{t \in \binom{S}{3} : t \text{ is bad}\}| \ge |S|\, d'(d' + 1)$.
+\end{proof}
+
+Combining \cref{lem:badtriple} with a stopping-time $3$-block factorization over the first $K := \lfloor n/6 \rfloor$ disjoint consecutive $3$-step blocks yields explicit, non-asymptotic bounds across the entire high-depth regime.
+
+\begin{theorem}[High Tukey-Depth Upper Bound, Linear-Depth Exponential Decay, and Band Reduction]
+\label{thm:highdepth}
+\lean{Rwd.StepList.treatProb_le_of_highDepth, Rwd.StepList.treatProb_le_exp_of_linearDepth, Rwd.StepList.treatProb_le_two_div_of_highDepth, Rwd.mainConjecture_iff_intermediate_depth}
+\leanok
+\uses{prop:collinear-opp, thm:depth2, thm:six, def:tukeydepth, lem:badtriple}
+Let $n \ge 6$, $d \ge 1$, and $s \in \calA_n$. Suppose $s$ has Tukey depth at least~$d$ (i.e., $s$ fails closed Tukey depth at most $d - 1$).
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*,itemsep=2pt]
+  \item \textup{(General High-Depth Bound)} We have
+  \[
+    p(s) \;\le\; \frac{2n}{2^{\lfloor d/6 \rfloor}}
+    + \exp\!\left(-\frac{(\lfloor d/6 \rfloor + 1)(\lfloor d/6 \rfloor + 2)\lfloor n/6 \rfloor}{3 n^2}\right).
+  \]
+  \item \textup{(Linear-Depth Exponential Decay)} If $d \ge \alpha n$ for some $\alpha > 0$, then
+  \[
+    p(s) \;\le\; 4n\,\exp\!\left(-\frac{\ln 2}{6}\,\alpha n\right)
+    + \exp\!\left(-\frac{\alpha^2}{1188}\, n\right).
+  \]
+  \item \textup{(Confirmation of \cref{conj:main} for $d \ge 30\sqrt{n \ln n}$)} If $d \ge 30\sqrt{n \ln n}$, then
+  \[
+    p(s) \;\le\; \frac{2}{n - 1}.
+  \]
+  \item \textup{(Intermediate-Depth Band Reduction)} \cref{conj:main} is equivalent to proving $p(s) \le \frac{2}{n - 1}$ for every integer $n \ge 7$ and every $s \in \calA_n$ whose Tukey depth lies in the intermediate band $3 \le d \le \lfloor 30\sqrt{n \ln n}\rfloor$ (i.e., failing closed Tukey depth at most~$2$ while having closed Tukey depth at most $\lfloor 30\sqrt{n\ln n}\rfloor$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\leanok
+(1)~If $s$ is collinear, then $p(s) = 0$ by \cref{prop:collinear-opp}(1). Otherwise, by \cref{def:tukeydepth}, every step $i \in [n]$ has left half-plane $H_i := \{j \in [n] : s_i \wedge s_j > 0\}$ of cardinality $|H_i| \ge d$. Set $K := \lfloor n/6 \rfloor \ge 1$ and $d' := \lfloor d/6 \rfloor + 1$, and consider the first $K$ disjoint consecutive $3$-step blocks $B_t(\pi) := (\pi(3t+1), \pi(3t+2), \pi(3t+3))$ ($0 \le t < K$). Note that after drawing all $K$ blocks, at least $n - 3K \ge n/2$ steps remain in the suffix $S_K(\pi) := \{\pi(3K+1), \dots, \pi(n)\}$.
+
+Define the ``well-balanced suffix'' event $G := \{\pi \in S_n : \forall i \in [n],\; |S_K(\pi) \cap H_i| \ge d'\}$. Fix $i \in [n]$, choose a $d$-element subset $H'_i \subseteq H_i$, and write $m := n - 3K \ge n/2$ and $a_j := \binom{d}{j}\binom{n - d}{m - j}$. For every $k$ with $k + 1 \le \lfloor d/3 \rfloor$, we have $2(k + 1) \le d - k$ and $(n - d) - (m - k - 1) \le m - k$, which gives $2 a_k \le a_{k+1}$ directly in~$\mathbb{N}$. Summing geometrically yields $\sum_{j=0}^{\lfloor d/6 \rfloor} a_j \le 2 a_{\lfloor d/6 \rfloor}$, while iterating $2 a_k \le a_{k+1}$ across $\lfloor d/6 \rfloor$ steps and applying Vandermonde's identity gives $2^{\lfloor d/6 \rfloor} a_{\lfloor d/6 \rfloor} \le a_{\lfloor d/3 \rfloor} \le \binom{n}{m}$. Since $S_K(\pi)$ is a uniformly random $m$-subset of $[n]$, it follows that
+\[
+  \Pr_{\pi}\bigl(|S_K(\pi) \cap H_i| < d'\bigr)
+  \;\le\; \Pr_{\pi}\bigl(|S_K(\pi) \cap H'_i| \le \lfloor d/6 \rfloor\bigr)
+  = \frac{1}{\binom{n}{m}}\sum_{j=0}^{\lfloor d/6 \rfloor} a_j
+  \;\le\; \frac{2}{2^{\lfloor d/6 \rfloor}}.
+\]
+Union-bounding over all $i \in [n]$ gives $\Pr(\pi \notin G) \le 2n / 2^{\lfloor d/6 \rfloor}$.
+
+Now bound the remaining event: $\pi \in G$ and $\gamma_{s,\pi}$ is simple. By \cref{lem:badtriple}(1), every simple walk avoids bad triple orderings on all $K$ blocks $B_0, \dots, B_{K-1}$. Because $S_K(\pi) \subseteq S_t(\pi) := \{\pi(3t+1), \dots, \pi(n)\}$ for every $t < K$, any permutation $\pi \in G$ has $|S_t(\pi) \cap H_i| \ge d'$ for every $i \in S_t(\pi)$ at every step $t = 0, 1, \dots, K - 1$. Conditioning inductively on the prefix $(\pi(1), \dots, \pi(3t))$, the next $3$-step block $B_t$ is a uniformly random ordered triple drawn from the remaining $m_t := n - 3t \le n$ steps $S_t$. By \cref{lem:badtriple}(2), $S_t$ contains at least $\frac{1}{6} m_t d'(d' + 1)$ bad triples, and by \cref{lem:badtriple}(1) each bad triple contributes at least $2$ bad ordered triples out of $m_t(m_t - 1)(m_t - 2) \le m_t n^2$. Hence the conditional probability that block $B_t$ avoids a bad triple ordering is at most
+\[
+  1 - \frac{2 \cdot \frac{1}{6} m_t d'(d' + 1)}{m_t(m_t - 1)(m_t - 2)}
+  \;\le\; 1 - \frac{d'(d' + 1)}{3 n^2}
+  \;\le\; \exp\!\left(-\frac{d'(d' + 1)}{3 n^2}\right).
+\]
+Multiplying across all $K$ blocks by induction yields
+\[
+  \Pr\bigl(\pi \in G \text{ and } \gamma_{s,\pi} \text{ is simple}\bigr)
+  \;\le\; \exp\!\left(-\frac{d'(d' + 1) K}{3 n^2}\right),
+\]
+and adding $\Pr(\pi \notin G) \le 2n / 2^{\lfloor d/6 \rfloor}$ establishes~(1).
+
+(2)~Substitute $\lfloor d/6 \rfloor \ge d/6 - 1 \ge \alpha n / 6 - 1$, $\lfloor d/6 \rfloor + 1 \ge \alpha n / 6$, and $\lfloor n/6 \rfloor \ge n/11$ (valid for all $n \ge 6$) into~(1), noting $3 \cdot 6^2 \cdot 11 = 1188$.
+
+(3)~If $s$ is collinear, $p(s) = 0 \le 2/(n-1)$. Otherwise $d \le n$ (by \cref{def:tukeydepth}) and $n \ge 6$ implies $\ln n > 1$, so $30\sqrt{n} \le 30\sqrt{n\ln n} \le d \le n$ forces $n \ge 900$. For $n \ge 900$ we have $3\ln n \le \sqrt{n\ln n}$, $\ln 2 \ge 1/2$, $\lfloor d/6 \rfloor \ge 14\ln n$, and $\lfloor n/6 \rfloor \ge n/7$, whence $2^{\lfloor d/6 \rfloor} \ge n^3 \ge 2n^2$ and
+\[
+  \frac{(\lfloor d/6 \rfloor + 1)(\lfloor d/6 \rfloor + 2)\lfloor n/6 \rfloor}{3 n^2}
+  \ge \frac{(d/6)^2 (n/7)}{3 n^2}
+  = \frac{d^2}{756 n}
+  \ge \frac{900 n \ln n}{756 n}
+  > \ln n.
+\]
+Thus both terms in~(1) are at most $1/n$, yielding $p(s) \le 2/n \le 2/(n-1)$.
+
+(4)~Immediate from \cref{thm:six} and~(3) applied to $k := \lfloor 30\sqrt{n\ln n} \rfloor$: if $s$ fails closed Tukey depth at most~$k$, then $d := k + 1 \ge 30\sqrt{n\ln n}$ and~(3) yields $p(s) \le 2/(n-1)$.
+\end{proof}
+
+\subsection{Low Tukey Depth: Ray-Crossing Parity, Hull Edges, and All-\texorpdfstring{$d$}{d} Bounds}
+
+In the complementary low-depth regime, we establish an upper bound valid simultaneously for \emph{all} $n$ and \emph{all} closed Tukey depths~$d$ with no depth-by-depth casework. The proof decouples geometry from probability through four reusable ingredients collected in the next lemma.
+
+\begin{lemma}[Harmonic Bound, General-Position Perturbation, Extremum-Orientation Obstruction, and Cyclic-Shift Argmax Bound]
+\label{lem:lowdepth-tools}
+\lean{Rwd.harmonicSum, Rwd.harmonicSum_nonneg, Rwd.harmonicSum_mono, Rwd.harmonicSum_le_one_add_log, Rwd.StepList.IsGeneralPosition, Rwd.StepList.exists_perturb_openDepth_generalPosition, Rwd.StepList.not_isSimpleWalk_of_top_bot_left, Rwd.card_argmax_eq_le}
+\leanok
+\uses{prop:equiv, prop:sym}
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*,itemsep=2pt]
+  \item \textup{(Harmonic Sum)} Define $H_m := \sum_{k=1}^m \frac{1}{k}$ (\leancode{Rwd.harmonicSum}). Then $H_m \ge 0$ is monotone in $m$ and satisfies $H_m \le 1 + \ln m$ for every $m \ge 1$.
+  \item \textup{(General-Position Perturbation)} Call $s \in \calA_n$ in \emph{general position} (\leancode{Rwd.StepList.IsGeneralPosition}) if every nonempty proper subset sum has nonzero $x$- and $y$-coordinates and any two disjoint nonempty subsets whose union is proper have linearly independent sums. For any $n \ge 3$, $1 \le d < n$, $\delta > 0$, and $s \in \calA_n$ with $(s_i)_1 > 0$ for $1 \le i \le d$ and $(s_i)_1 \le 0$ for $d < i \le n$, there exists a general-position list $s' \in \calA_n$ within $\delta$ of $s$ in every coordinate such that $(s'_i)_1 > 0$ for $1 \le i \le d$ and $(s'_i)_1 < 0$ for $d < i \le n$.
+  \item \textup{(Universal Extremum-Orientation Obstruction)} Let $n \ge 3$ and let $s \in \calA_n$ be in general position. For any permutation $\pi \in S_n$, suppose there exist indices $k_{\mathrm{top}}, k_{\mathrm{bot}} \in \{0, 1, \dots, n - 1\}$ and slopes $c_1, c_2 \in \R$ such that $v_{k_{\mathrm{top}}}$ is the unique strict maximizer of $y + c_1 x$ among all waypoints $v_0, \dots, v_{n-1}$ of $\gamma_{s,\pi}$, $v_{k_{\mathrm{bot}}}$ is the unique strict minimizer of $y + c_2 x$ among all waypoints, and all four incident steps at $v_{k_{\mathrm{top}}}$ and $v_{k_{\mathrm{bot}}}$ point strictly leftward ($(s)_1 < 0$). Then $\gamma_{s,\pi}$ is not simple.
+  \item \textup{(Universal Cyclic-Shift Argmax Bound)} For any integers $1 \le k < m$ and any reals $z_1, \dots, z_m \in \R$, the number of permutations $\tau \in S_m$ whose partial sums $S_j(\tau) := \sum_{i=1}^j z_{\tau(i)}$ attain their unique strict global maximum over $0 \le j \le m$ at $j = k$ satisfies
+  \[
+    \bigl|\{\tau \in S_m : \forall j \in \{0,\dots,m\} \setminus \{k\},\; S_j(\tau) < S_k(\tau)\}\bigr|
+    \;\le\; \left(\frac{1}{k} + \frac{1}{m - k}\right) m!.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\leanok
+(1)~Follows by induction on $m \ge 1$ using $\frac{1}{k+1} \le \ln(k+1) - \ln k$ (which rearranges to $1 - \frac{1}{k+1} = \frac{k}{k+1} \le \exp(-\frac{1}{k+1})$ via $1 + u \le e^u$).
+
+(2)~First shift the $x$-coordinates of steps $1, \dots, d$ by $+\frac{n-d}{d}\varepsilon$ and steps $d+1, \dots, n$ by $-\varepsilon$ (for small $\varepsilon > 0$) to preserve zero sum while making $(s_i)_1 < 0$ strictly for $i > d$. Next add $t \cdot w$ for $t > 0$ along the zero-sum geometric-moment perturbation $w_i := (3^{i-1}, 3^{n(i-1)})$ ($1 \le i < n$), $w_n := -\sum_{i=1}^{n-1} w_i$. Because $3^k > \sum_{j < k} 3^j$, every proper subset sum of $w$ has nonzero coordinates and every disjoint pair of nonempty subsets with proper union has linearly independent sums in $w$ (by comparing dominant $3^{n j}$ powers in $\det_2$). Hence each forbidden linear or quadratic condition in $t$ has at most $2$ roots; picking $t > 0$ outside the resulting finite union of roots and small enough to preserve the $\delta$-ball and strict $x$-signs produces $s'$.
+
+(3)~By cyclic-shift invariance (\cref{prop:sym}(3)), shift $k_{\mathrm{top}}$ to $0$ (so $v_0 = \0$). Since the two leftward incident steps at $v_0$ give $(v_1)_1 < (v_0)_1 < (v_{n-1})_1$ while simultaneous strict maximality of $y + c_1 x$ and strict minimality of $y + c_2 x$ at $v_0$ would force $(c_2 - c_1)((v_j)_1 - (v_0)_1) > 0$ for all $j \neq 0$, we must have $k_{\mathrm{bot}} \neq 0$; write $b := k_{\mathrm{bot}} \in \{1, \dots, n - 1\}$. Assume for contradiction that $\gamma_{s,\pi}$ is simple, and form the piecewise-linear barrier $\Lambda$ consisting of the downward vertical ray $R_{\mathrm{bot}} := \{(v_b)_1\} \times (-\infty, (v_b)_2]$, the walk arc $B$ from $v_b$ to $v_n = v_0$, and the upward vertical ray $R_{\mathrm{top}} := \{(v_0)_1\} \times [(v_0)_2, +\infty)$.
+
+For any $q \in \R^2 \setminus \Lambda$, let $\chi(q) \in \mathbb{F}_2$ be the parity of the number of half-open crossings of $\Lambda$ by the horizontal ray $(q_1, +\infty) \times \{q_2\}$ (counting a segment $[u, w]$ iff $q_2$ lies strictly between $u_2, w_2$ or equals $\max(u_2, w_2)$ with the intersection strictly to the right of $q_1$). Because all waypoints of $B$ have distinct $y$-coordinates (by general position), $\chi(q)$ is locally constant on $\R^2 \setminus \Lambda$—even as $q_2$ crosses a vertex height $(v_k)_2$, where the parity jump of $[v_{k-1}, v_k]$ cancels that of $[v_k, v_{k+1}]$—and therefore constant along any closed segment disjoint from $\Lambda$.
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item Choose $q_1 := v_0 + \varepsilon_1 (v_1 - v_0)$ just after $v_0$ along the first edge. Since $(v_1 - v_0)_1 < 0$, we have $(q_1)_1 < (v_0)_1$, and for $\varepsilon_1 > 0$ small enough the upward vertical segment from $q_1$ to $( (q_1)_1, M )$ (above all vertices) stays in the strict half-space $y + c_1 x > \max_{j \neq 0}( (v_j)_2 + c_1 (v_j)_1 )$ and avoids the final edge $[v_{n-1}, v_0]$ (which lies in $x \ge (v_0)_1 > (q_1)_1$ because $(v_0 - v_{n-1})_1 < 0$). Hence $\chi(q_1) = \chi((q_1)_1, M) = 1$ (crossing only $R_{\mathrm{top}}$).
+  \item Symmetrically, choose $q_2 := v_b - \varepsilon_2 (v_b - v_{b-1})$ just before $v_b$. Since $(v_b - v_{b-1})_1 < 0$, we have $(q_2)_1 > (v_b)_1$, and the downward vertical segment from $q_2$ to $((q_2)_1, -M)$ avoids $B$ (including its first edge $[v_b, v_{b+1}]$, which lies in $x \le (v_b)_1 < (q_2)_1$) and both rays, giving $\chi(q_2) = \chi((q_2)_1, -M) = 0$.
+  \item On the other hand, by simplicity of $\gamma_{s,\pi}$ and strict extremality of $v_0$ and $v_b$, the walk arc $A$ from $q_1$ to $q_2$ along edges $1, \dots, b$ is completely disjoint from $\Lambda$, forcing $\chi(q_1) = \chi(q_2)$---a contradiction.
+\end{itemize}
+
+(4)~Double-count over all pairs $(\tau, r) \in S_m \times \mathbb{Z}/m\mathbb{Z}$, letting $\tau_r(i) := \tau(i + r \bmod m)$ and $F(t) := S_t(\tau)$ ($0 \le t \le m$). Fix $\tau \in S_m$ and split the set $W$ of ``working'' shifts $r \in \{0, \dots, m - 1\}$ (those for which $\tau_r$ has unique strict prefix-sum maximum at $k$) into $W_1 := \{r \in W : r + k \le m\}$ and $W_2 := \{r \in W : r + k > m\}$.
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item For $r \in W_1$, every $t \in [r, m]$ satisfies $S_{t-r}(\tau_r) = F(t) - F(r)$, so $F(r + k)$ is the strict maximum of $F$ on $[r, m]$. Consequently, any $r_1 < r_2$ in $W_1$ must satisfy $r_2 > r_1 + k$ (otherwise $r_2 + k \in [r_1, m]$ and $r_1 + k \in [r_2, m]$ give $F(r_2 + k) < F(r_1 + k) < F(r_2 + k)$). The intervals $[r, r + k) \subseteq \{0, \dots, m - 1\}$ for $r \in W_1$ are therefore pairwise disjoint of size $k$, giving $|W_1| \le m/k$.
+  \item For $r \in W_2$, every $t \in [0, r]$ satisfies $S_{t + m - r}(\tau_r) = F(m) + F(t) - F(r)$, so $F(r + k - m)$ is the strict maximum of $F$ on $[0, r]$. Hence any $r_1 < r_2$ in $W_2$ must satisfy $r_2 - r_1 > m - k$ (otherwise $r_1 + k - m < r_2$ and $r_2 + k - m \le r_1$ yield a reciprocal strict inequality). The intervals $[r - (m - k), r) \subseteq \{0, \dots, m - 1\}$ for $r \in W_2$ are pairwise disjoint of size $m - k$, giving $|W_2| \le m/(m - k)$.
+\end{itemize}
+Thus $|W| \le m/k + m/(m - k)$ for every $\tau \in S_m$. Summing over $\tau$ and dividing by $m$ gives~(4).
+\end{proof}
+
+We now assemble these ingredients into the all-$d$ low-Tukey-depth upper bound.
+
+\begin{theorem}[All-$d$ Low-Tukey-Depth Upper Bound]
+\label{thm:lowdepth}
+\lean{Rwd.StepList.treatProb_le_of_closedDepth, Rwd.StepList.treatProb_le_log_div_of_closedDepth}
+\leanok
+\uses{prop:sym, thm:halfplane, prop:openness, thm:depth2, def:tukeydepth, lem:lowdepth-tools}
+Let $s \in \calA_n$ have closed Tukey depth at most~$d$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*,itemsep=2pt]
+  \item For every $n \ge 4$ and every $2 \le d < n$,
+  \[
+    p(s) \;\le\; \frac{d(d - 1)}{n - 1} + \frac{2\, d(d - 1)(2d - 1)\, H_n}{n - 1}.
+  \]
+  \item For every $n \ge 3$ and every $d \ge 1$,
+  \[
+    p(s) \;\le\; \frac{4\, d^3 (1 + \ln n)}{n - 1}.
+  \]
+  In particular, for every fixed depth $d$ (and whenever $d = o\bigl((n / \ln n)^{1/3}\bigr)$), $p(s) = O(d^3 \ln n / n) \to 0$ uniformly over all step lengths and directions.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\leanok
+(1)~Let $d' \le d$ be the \emph{minimal} natural number such that $s$ has closed Tukey depth at most~$d'$ (by \cref{def:tukeydepth}, $d' \ge 1$). If $d' \le 2$, then \cref{thm:depth2}(1) gives $p(s) \le 2/(n-1)$, which is at most the right-hand side for all $d \ge 2$ since $d(d - 1) \ge 2$ and $H_n \ge 0$. Assume therefore that $3 \le d' \le d < n$. By minimality of $d'$, any witness $(U, \ell)$ satisfies $|U| = d'$ and $\ell(s_u) > 0$ strictly for every $u \in U$. Relabeling $U$ to $\{1, \dots, d'\}$ (\cref{prop:sym}(1)), mapping $\ell$ to the $x$-coordinate $(x, y) \mapsto x$ via $\GL_2(\R)$ (\cref{prop:sym}(2)), and applying lower semicontinuity (\cref{prop:openness}(2)) together with \cref{lem:lowdepth-tools}(2) reduces us (since the right-hand side is increasing in $d$) to proving~(1) when $s$ is in general position with $(s_i)_1 > 0$ for $i \in U := \{1, \dots, d\}$ and $(s_i)_1 < 0$ for $i \in D := \{d + 1, \dots, n\}$.
+
+By cyclic-shift invariance (\cref{prop:sym}(3)), $p(s)$ equals the fraction of permutations $\pi \in S_n$ with $\pi(1) = 1$ (fixing the first step to be $s_1 \in U$) that are simple. Partition the simple walks with $\pi(1) = 1$ into three events:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \emph{Adjacent upward steps ($\mathrm{HasAdjUp}$):} Some two steps in $U$ appear at cyclically adjacent positions in $\pi$. Summing \leancode{Rwd.card_perm_cycAdj} (fraction $2/(n-1)$ for each of the $\binom{d}{2}$ unordered pairs in $U$) and factoring out the $n$ cyclic shifts bounds the fraction of $\pi$ with $\pi(1) = 1$ in $\mathrm{HasAdjUp}$ by $\binom{d}{2} \cdot \frac{2}{n-1} = \frac{d(d-1)}{n-1}$.
+  \item \emph{Upper-hull or lower-hull exclusion ($\mathrm{UpperCase}$ / $\mathrm{LowerCase}$):} If $\gamma_{s,\pi}$ is simple, then by \cref{lem:lowdepth-tools}(3) it cannot simultaneously have an interior downward vertex (both incident steps in $D$) as a strict upper-hull extreme point and another interior downward vertex as a strict lower-hull extreme point. Thus either no interior downward vertex is a strict upper-hull extreme point ($\mathrm{UpperCase}$), or no interior downward vertex is a strict lower-hull extreme point ($\mathrm{LowerCase}$). Reflecting $s$ across the $x$-axis via $(x, y) \mapsto (x, -y) \in \GL_2(\R)$ preserves general position, $U$, and $D$, while swapping $\mathrm{UpperCase}$ and $\mathrm{LowerCase}$; hence it suffices to prove that the fraction of $\pi$ with $\pi(1) = 1$ satisfying $\neg\mathrm{HasAdjUp} \land \mathrm{UpperCase}$ is at most $\frac{d(d-1)(2d-1) H_n}{n - 1}$.
+\end{itemize}
+
+For any $\pi$ with $\pi(1) = 1$ and $\neg\mathrm{HasAdjUp}$, the $d$ starting-vertex indices of the $U$-steps form a subset $S = \{p_0 < p_1 < \dots < p_{d-1}\} \subseteq \{0, \dots, n - 1\}$ with $p_0 = 0$ (meaning $s_{\pi(p_r + 1)} \in U$) and pairwise non-adjacent gaps of lengths $L_r := p_{r+1} - p_r - 1 \ge 1$ ($0 \le r < d$, taking $p_d := n$). Every vertex of the walk belongs to one of three types: a \emph{Type-$B$} vertex $B_r := v_{p_r}$ (incoming $D$, outgoing $U$, ending downward run $G_{r-1}$), a \emph{Type-$A$} vertex $A_r := v_{p_r + 1}$ (incoming $U$, outgoing $D$, starting downward run $G_r$), or an interior downward vertex. In $\mathrm{UpperCase}$, Jarvis march along the upper convex hull starting from the unique leftmost vertex (necessarily Type-$B$) and advancing rightward to the unique rightmost vertex (necessarily Type-$A$) must encounter a supporting upper-hull edge $[B_r, A_{r'}]$ joining a Type-$B$ vertex to a Type-$A$ vertex with $(B_r)_1 < (A_{r'})_1$ and every other vertex $v_j$ strictly below the oriented line from $B_r$ to $A_{r'}$, i.e., $(A_{r'} - B_r) \wedge (v_j - B_r) < 0$.
+
+Fix a valid position set $S$ and let $\Omega(S)$ be the $(d - 1)!(n - d)!$ permutations fixing $\pi(1) = 1$ with $U$-positions $S$. Fix $(r, r') \in (\mathbb{Z}/d\mathbb{Z})^2$ and write $r_{\mathrm{prev}} := r - 1 \pmod d$:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \emph{Same run ($r' = r_{\mathrm{prev}}$):} Permuting the $m := L_{r'}$ downward steps inside run $G_{r'}$ preserves $\Omega(S)$ and leaves $w := A_{r'} - B_r = -\sum_{i \in G_{r'}} s_{\pi(i)}$ invariant. Setting $z_i := w \wedge s_{\pi(i)}$ gives $\sum_{i \in G_{r'}} z_i = 0$, while the supporting-edge inequality forces every proper partial sum of $z$ along $G_{r'}$ to be strictly negative. By the zero-sum cycle lemma (at most $1$ of the $m$ cyclic shifts of $G_{r'}$ has a unique strict maximum at $0$), at most a $\frac{1}{L_{r'}}$-fraction of $\Omega(S)$ satisfies the supporting-edge condition for $(r, r_{\mathrm{prev}})$.
+  \item \emph{Distinct runs ($r' \neq r_{\mathrm{prev}}$):} The runs $G_{r_{\mathrm{prev}}}$ (length $k_1 := L_{r_{\mathrm{prev}}}$) and $G_{r'}$ (length $k_2 := L_{r'}$) are disjoint and completely disjoint from the forward cyclic arc from $B_r$ to $A_{r'}$. Permuting all $m := k_1 + k_2$ steps in $G_{r_{\mathrm{prev}}} \cup G_{r'}$ preserves $\Omega(S)$ and leaves $w := A_{r'} - B_r$ invariant. Setting $z_i := w \wedge s_{\pi(i)}$ on the concatenation $G_{r_{\mathrm{prev}}} \cdot G_{r'}$, the supporting-edge inequality forces the partial sums $S_j$ ($0 \le j \le k_1 + k_2$) to attain their unique strict global maximum at $j = k_1$ (crucially, the final endpoint $j = k_1 + k_2$ lands at $B_{r'+1} \neq B_r$ because $r' \neq r_{\mathrm{prev}}$). By \cref{lem:lowdepth-tools}(4), at most a $\bigl(\frac{1}{L_{r_{\mathrm{prev}}}} + \frac{1}{L_{r'}}\bigr)$-fraction of $\Omega(S)$ satisfies the supporting-edge condition for $(r, r')$.
+\end{itemize}
+Summing over all $d^2$ pairs $(r, r')$ gives total weight $1 + (d - 1) + (d - 1) = 2d - 1$ on each $1/L_a$, so at most $(2d - 1)|\Omega(S)|\sum_{a=0}^{d-1} \frac{1}{L_a}$ permutations in $\Omega(S)$ belong to $\mathrm{UpperCase}$.
+
+Finally, sum over all $(d - 1)$-subsets $T := S \setminus \{0\} \subseteq \{1, \dots, n - 1\}$. For each fixed $a \in \{0, \dots, d - 1\}$ and each $1 \le k \le n - d$, contracting the $k$-element gap after $p_a$ (and deleting $p_{a+1}$, or $p_{d-1}$ if $a = d - 1$) injects $\{T : L_a(T) = k\}$ into the $(d - 2)$-subsets of $\{1, \dots, n - 2 - k\}$, so at most $\binom{n - 2 - k}{d - 2} \le \binom{n - 2}{d - 2}$ subsets $T$ have $L_a(T) = k$. Multiplying by $|\Omega(S)| = (d - 1)!(n - d)!$ and using $(n - 1)\binom{n - 2}{d - 2}(d - 1)!(n - d)! = (d - 1)(n - 1)!$, we obtain
+\[
+  \sum_{T} \frac{|\Omega(S)|}{L_a(T)}
+  \;\le\; \binom{n - 2}{d - 2}(d - 1)!(n - d)!\, H_{n - d}
+  \;\le\; \frac{d - 1}{n - 1}\, H_n\, (n - 1)!.
+\]
+Summing over all $d$ choices of $a$, multiplying by $2d - 1$, doubling for $\mathrm{LowerCase}$, and adding the $\mathrm{HasAdjUp}$ bound yields~(1).
+
+(2)~For $n = 3$, $d = 1$ (via \cref{thm:halfplane}(1)), or $d \ge n$, the inequality follows directly from $p(s) \le 1$ (or $2/(n-1)$) and $\ln n \ge 0$. For $n \ge 4$ and $2 \le d < n$, substitute $H_n \le 1 + \ln n$ (\cref{lem:lowdepth-tools}(1)) into~(1) and observe that $d(d - 1) + 2d(d - 1)(2d - 1) = 4d^3 - 5d^2 + d \le 4d^3$ for all $d \ge 2$.
+\end{proof}
+
+\begin{remark}[Status of the remaining frontier and the $\sqrt{n}$ local-crossing barrier]
+\label{rem:frontier}
+Together, \cref{thm:highdepth} and \cref{thm:lowdepth} leave two cleanly separated open fronts:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \emph{Exact conjecture (\cref{conj:main}):} Confirmed for $d \in \{1, 2\}$ (all $n \ge 3$), for $n \in \{3, 4, 5, 6\}$ (all $d$), and for $d \ge 30\sqrt{n\ln n}$; open in the intermediate band $3 \le d \le \lfloor 30\sqrt{n\ln n}\rfloor$ ($n \ge 7$).
+  \item \emph{Asymptotic vanishing $p^*(n) \to 0$:} Established unconditionally whenever $d = o\bigl((n/\ln n)^{1/3}\bigr)$ (by \cref{thm:lowdepth}(2)) or $d = \omega(\sqrt{n})$ (by \cref{thm:highdepth}(1)), leaving the narrow polynomial window $n^{1/3} \lesssim d \lesssim n^{1/2}$.
+  \item \emph{Why $\Theta(\sqrt{n})$ is a genuine barrier for scale-invariant local crossing arguments:} Consider the multiscale list consisting of $1$ giant vector $(-M, -M)$ ($M \gg n$), $d - 1$ tiny vectors $(-1, -1)$, $d$ giant vectors $(M/d, -M/d)$, and $n - 2d$ medium vectors $(0, (2M + d - 1)/(n - 2d))$. This list has Tukey depth $d$, yet removing the single giant step $(-M, -M)$ leaves an $(n - 1)$-step open polygonal chain that is self-avoiding with probability $1 - O(d^2/n)$! Thus for $d \ll \sqrt{n}$, almost every ordering is locally simple on all $(n - 1)$-step subchains, showing that closing the $[n^{1/3}, n^{1/2}]$ gap must exploit the global closure condition (as in \cref{thm:lowdepth}) rather than local open-subchain crossings alone.
+\end{itemize}
+\end{remark}
+
 \section{Lean 4 Formalization}
 \label{sec:lean}
 
-The accompanying Lean~4 formalization (toolchain \texttt{leanprover/lean4:v4.37.0-rc1}, using Mathlib) is organized under the root library \leancode{Rwd}. Every formal definition, equivalence, invariance property, lemma, proposition, and theorem proved in Sections~2--5 (along with speed invariance in \cref{rem:reparam}, the backtracking obstruction of \cref{rem:collinear}, the $n \in \{1,2\}$ cases of \cref{rem:degenerate}, and the $\GL_2(\R)$-orbit of \cref{rem:linequiv}) has been verified by the Lean kernel with no \texttt{sorry}s, no custom axioms, and zero linter warnings under Mathlib's standard linter set. \cref{conj:main} is formalized as the open proposition \leancode{Rwd.MainConjecture} (omitting \texttt{\textbackslash leanok} in accordance with Lean blueprint conventions for unproved statements), while \cref{rem:higher} is an informal computational remark.
+The accompanying Lean~4 formalization (toolchain \texttt{leanprover/lean4:v4.37.0-rc1}, using Mathlib) is organized under the root library \leancode{Rwd}. Every formal definition, equivalence, invariance property, lemma, proposition, and theorem proved in Sections~2--6 (along with speed invariance in \cref{rem:reparam}, the backtracking obstruction of \cref{rem:collinear}, the $n \in \{1,2\}$ cases of \cref{rem:degenerate}, and the $\GL_2(\R)$-orbit of \cref{rem:linequiv}) has been verified by the Lean kernel with no \texttt{sorry}s, no custom axioms, and zero linter warnings under Mathlib's standard linter set. \cref{conj:main} is formalized as the open proposition \leancode{Rwd.MainConjecture} (omitting \texttt{\textbackslash leanok} in accordance with Lean blueprint conventions for unproved statements), while \cref{rem:higher,rem:frontier} are informal remarks.
 
 Following the Lean blueprint standard, each formal item in this paper is tagged with \texttt{\textbackslash lean\{...\}} naming its corresponding Lean declaration(s), \texttt{\textbackslash leanok} when all listed declarations are verified in Lean without \texttt{sorry}, and \texttt{\textbackslash uses\{...\}} recording its logical dependencies. Two implementation choices keep the Lean development concise and faithful:
 \begin{itemize}[leftmargin=*,itemsep=2pt]
@@ -989,41 +1240,53 @@ Following the Lean blueprint standard, each formal item in this paper is tagged 
 
 \cref{tab:leanmap} summarizes the exact correspondence between the tagged statements in this document and the Lean modules.
 
-\begin{table}[htbp]
-\centering
-\footnotesize
-\renewcommand{\arraystretch}{1.12}
-\setlength{\tabcolsep}{5pt}
-\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{2.05cm} >{\scriptsize\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.25cm}@{}}
+{\renewcommand{\arraystretch}{1.06}%
+\setlength{\tabcolsep}{5pt}%
+\setlength{\LTcapwidth}{\textwidth}%
+\begin{xltabular}{\textwidth}{@{}>{\footnotesize}l >{\footnotesize\raggedright\arraybackslash}p{2.05cm} >{\scriptsize\raggedright\arraybackslash}X >{\footnotesize\raggedright\arraybackslash}p{2.25cm}@{}}
+\caption{Exact correspondence between the \texttt{\textbackslash lean}-tagged statements in this paper and declarations in the Lean~4 formalization under \leancode{Rwd/} (all in namespace \leancode{Rwd}).}
+\label{tab:leanmap}\\
 \toprule
 Paper Item & Module & \footnotesize Main Declaration(s) (under \leancode{Rwd.*}) & Status \\
 \midrule
-\cref{def:steplist} & \leancode{Basic} & \leancode{Plane}, \leancode{StepList} & Verified \\[3pt]
-\cref{def:walk} & \leancode{Basic} & \leancode{StepList.waypoint}, \leancode{StepList.walk}, \leancode{StepList.continuous_walk} & Verified \\[3pt]
-\cref{def:simple} & \leancode{Basic} & \leancode{StepList.preimageInWalk}, \leancode{StepList.IsSimpleWalk}, \leancode{StepList.treatProb} & Verified \\[3pt]
-\cref{rem:reparam} & \leancode{Basic} & \leancode{StepList.isSimpleWalk_iff_reparam} & Verified \\[3pt]
-\cref{prop:equiv} & \leancode{Equivalences} & \leancode{StepList.isSimpleWalk_iff_injOn_Ico}, \leancode{StepList.isSimpleWalk_iff_isEmbedding_circleWalk}, \leancode{StepList.isSimpleWalk_iff_pairwise_disjoint_halfOpen}, \leancode{StepList.isSimpleWalk_iff_closedStepSeg_inter} & Verified \\[3pt]
-\cref{rem:collinear} & \leancode{Equivalences} & \leancode{StepList.not_isSimpleWalk_of_opposite_adj} & Verified\newline{\scriptsize(backtracking)} \\[3pt]
-\cref{prob:rwd} & \leancode{Basic}, \leancode{Conjecture} & \leancode{maxTreatProb}, \leancode{isGreatest_maxTreatProb} & Verified\newline{\scriptsize(defined, attained)} \\[3pt]
-\cref{prop:sym} & \leancode{Symmetries} & \leancode{StepList.treatProb_relabel}, \leancode{StepList.treatProb_mapLinear}, \leancode{dihedralSubgroup}, \leancode{StepList.isSimpleWalk_comp_dihedral}, \leancode{card_dihedralSubgroup}, \leancode{StepList.card_cyclicOrdering}, \leancode{StepList.treatProb_eq_cyclicOrdering_ratio} & Verified \\[3pt]
-\cref{rem:degenerate} & \leancode{Symmetries} & \leancode{StepList.isEmpty_one}, \leancode{StepList.treatProb_two_eq_zero} & Verified\newline{\scriptsize($n=1,2$)} \\[3pt]
-\cref{conj:main} & \leancode{Conjecture} & \leancode{MainConjecture} & Open \\[3pt]
-\cref{prop:lower} & \leancode{Conjecture} & \leancode{conjecturedList}, \leancode{isSimpleWalk_conjecturedList_iff}, \leancode{treatProb_conjecturedList}, \leancode{two_div_sub_one_le_maxTreatProb} & Verified \\[3pt]
-\cref{rem:linequiv} & \leancode{Conjecture} & \leancode{treatProb_linear_equiv_conjecturedList} & Verified\newline{\scriptsize(linear orbit)} \\[3pt]
-\cref{prop:small} & \leancode{SmallCases} & \leancode{maxTreatProb_three}, \leancode{exists_not_isSimpleWalk_four}, \leancode{treatProb_four_le}, \leancode{maxTreatProb_four} & Verified \\[3pt]
-\cref{prop:collinear-opp} & \leancode{HalfPlane} & \leancode{StepList.treatProb_eq_zero_of_collinear}, \leancode{StepList.treatProb_le_one_sub_two_div_of_opposite} & Verified \\[3pt]
-\cref{thm:halfplane} & \leancode{HalfPlane} & \leancode{StepList.HasClosedHalfPlane}, \leancode{StepList.treatProb_le_of_closedHalfPlane}, \leancode{conjecturedList_hasOpenHalfPlane}, \leancode{mainConjecture_iff_not_hasClosedHalfPlane} & Verified \\[3pt]
-\cref{thm:opencone} & \leancode{HalfPlane} & \leancode{StepList.HasOpenHalfPlane}, \leancode{StepList.treatProb_eq_of_openHalfPlane_generic} & Verified \\[3pt]
-\cref{lem:twochain} & \leancode{HalfPlane} & \leancode{StepList.not_isSimpleWalk_of_twoChain_cross} & Verified \\[3pt]
-\cref{thm:five} & \leancode{SmallCases} & \leancode{StepList.IsAlternatingFive}, \leancode{pentagramPerm}, \leancode{fig8Perm}, \leancode{not_isSimpleWalk_pentagram}, \leancode{not_isSimpleWalk_fig8}, \leancode{exists_relabel_isAlternatingFive}, \leancode{treatProb_five_le}, \leancode{maxTreatProb_five}, \leancode{mainConjecture_iff_ge_six_and_not_hasClosedHalfPlane} & Verified \\[3pt]
-\cref{prop:depth2} & \leancode{SmallCases} & \leancode{StepList.not_hasClosedHalfPlane_of_isAlternatingFive}, \leancode{depthTwoPentagon}, \leancode{not_hasClosedHalfPlane_depthTwoPentagon}, \leancode{treatProb_depthTwoPentagon} & Verified \\[3pt]
-\cref{prop:openness} & \leancode{DepthTwo} & \leancode{StepList.exists_pos_isSimpleWalk_of_close}, \leancode{StepList.exists_pos_treatProb_le_of_close} & Verified \\[3pt]
-\cref{thm:depth2} & \leancode{DepthTwo} & \leancode{StepList.HasClosedDepthTwo}, \leancode{StepList.HasClosedHalfPlane.hasClosedDepthTwo}, \leancode{StepList.hasClosedDepthTwo_relabel}, \leancode{StepList.hasClosedDepthTwo_mapLinear}, \leancode{StepList.treatProb_le_of_closedDepthTwo}, \leancode{mainConjecture_iff_not_hasClosedDepthTwo} & Verified \\[3pt]
-\cref{thm:six} & \leancode{SmallCases} & \leancode{treatProb_six_le}, \leancode{maxTreatProb_six}, \leancode{mainConjecture_iff_ge_seven_and_not_hasClosedDepthTwo} & Verified \\
+\endfirsthead
+\multicolumn{4}{@{}l}{\footnotesize\emph{Table~\thetable{} (continued)}}\\[2pt]
+\toprule
+Paper Item & Module & \footnotesize Main Declaration(s) (under \leancode{Rwd.*}) & Status \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{@{}r}{\footnotesize\emph{Continued on next page}}\\
+\endfoot
 \bottomrule
-\end{tabularx}
-\caption{Exact correspondence between the \texttt{\textbackslash lean}-tagged statements in this paper and declarations in the Lean~4 formalization under \leancode{Rwd/} (all in namespace \leancode{Rwd}).}
-\label{tab:leanmap}
-\end{table}
+\endlastfoot
+\cref{def:steplist} & \leancode{Basic} & \leancode{Plane}, \leancode{StepList} & Verified \\[2pt]
+\cref{def:walk} & \leancode{Basic} & \leancode{StepList.waypoint}, \leancode{StepList.walk}, \leancode{StepList.continuous_walk} & Verified \\[2pt]
+\cref{def:simple} & \leancode{Basic} & \leancode{StepList.preimageInWalk}, \leancode{StepList.IsSimpleWalk}, \leancode{StepList.treatProb} & Verified \\[2pt]
+\cref{rem:reparam} & \leancode{Basic} & \leancode{StepList.isSimpleWalk_iff_reparam} & Verified \\[2pt]
+\cref{prop:equiv} & \leancode{Equivalences} & \leancode{StepList.isSimpleWalk_iff_injOn_Ico}, \leancode{StepList.isSimpleWalk_iff_isEmbedding_circleWalk}, \leancode{StepList.isSimpleWalk_iff_pairwise_disjoint_halfOpen}, \leancode{StepList.isSimpleWalk_iff_closedStepSeg_inter} & Verified \\[2pt]
+\cref{rem:collinear} & \leancode{Equivalences} & \leancode{StepList.not_isSimpleWalk_of_opposite_adj} & Verified\newline{\scriptsize(backtracking)} \\[2pt]
+\cref{prob:rwd} & \leancode{Basic}, \leancode{Conjecture} & \leancode{maxTreatProb}, \leancode{isGreatest_maxTreatProb} & Verified\newline{\scriptsize(defined, attained)} \\[2pt]
+\cref{prop:sym} & \leancode{Symmetries} & \leancode{StepList.treatProb_relabel}, \leancode{StepList.treatProb_mapLinear}, \leancode{dihedralSubgroup}, \leancode{StepList.isSimpleWalk_comp_dihedral}, \leancode{card_dihedralSubgroup}, \leancode{StepList.card_cyclicOrdering}, \leancode{StepList.treatProb_eq_cyclicOrdering_ratio} & Verified \\[2pt]
+\cref{rem:degenerate} & \leancode{Symmetries} & \leancode{StepList.isEmpty_one}, \leancode{StepList.treatProb_two_eq_zero} & Verified\newline{\scriptsize($n=1,2$)} \\[2pt]
+\cref{conj:main} & \leancode{Conjecture} & \leancode{MainConjecture} & Open \\[2pt]
+\cref{prop:lower} & \leancode{Conjecture} & \leancode{conjecturedList}, \leancode{isSimpleWalk_conjecturedList_iff}, \leancode{treatProb_conjecturedList}, \leancode{two_div_sub_one_le_maxTreatProb} & Verified \\[2pt]
+\cref{rem:linequiv} & \leancode{Conjecture} & \leancode{treatProb_linear_equiv_conjecturedList} & Verified\newline{\scriptsize(linear orbit)} \\[2pt]
+\cref{prop:small} & \leancode{SmallCases} & \leancode{maxTreatProb_three}, \leancode{exists_not_isSimpleWalk_four}, \leancode{treatProb_four_le}, \leancode{maxTreatProb_four} & Verified \\[2pt]
+\cref{prop:collinear-opp} & \leancode{HalfPlane} & \leancode{StepList.treatProb_eq_zero_of_collinear}, \leancode{StepList.treatProb_le_one_sub_two_div_of_opposite} & Verified \\[2pt]
+\cref{thm:halfplane} & \leancode{HalfPlane} & \leancode{StepList.HasClosedHalfPlane}, \leancode{StepList.treatProb_le_of_closedHalfPlane}, \leancode{conjecturedList_hasOpenHalfPlane}, \leancode{mainConjecture_iff_not_hasClosedHalfPlane} & Verified \\[2pt]
+\cref{thm:opencone} & \leancode{HalfPlane} & \leancode{StepList.HasOpenHalfPlane}, \leancode{StepList.treatProb_eq_of_openHalfPlane_generic} & Verified \\[2pt]
+\cref{lem:twochain} & \leancode{HalfPlane} & \leancode{StepList.not_isSimpleWalk_of_twoChain_cross} & Verified \\[2pt]
+\cref{thm:five} & \leancode{SmallCases} & \leancode{StepList.IsAlternatingFive}, \leancode{pentagramPerm}, \leancode{fig8Perm}, \leancode{not_isSimpleWalk_pentagram}, \leancode{not_isSimpleWalk_fig8}, \leancode{exists_relabel_isAlternatingFive}, \leancode{treatProb_five_le}, \leancode{maxTreatProb_five}, \leancode{mainConjecture_iff_ge_six_and_not_hasClosedHalfPlane} & Verified \\[2pt]
+\cref{prop:depth2} & \leancode{SmallCases} & \leancode{StepList.not_hasClosedHalfPlane_of_isAlternatingFive}, \leancode{depthTwoPentagon}, \leancode{not_hasClosedHalfPlane_depthTwoPentagon}, \leancode{treatProb_depthTwoPentagon} & Verified \\[2pt]
+\cref{prop:openness} & \leancode{DepthTwo} & \leancode{StepList.exists_pos_isSimpleWalk_of_close}, \leancode{StepList.exists_pos_treatProb_le_of_close} & Verified \\[2pt]
+\cref{thm:depth2} & \leancode{DepthTwo} & \leancode{StepList.HasClosedDepthTwo}, \leancode{StepList.HasClosedHalfPlane.hasClosedDepthTwo}, \leancode{StepList.hasClosedDepthTwo_relabel}, \leancode{StepList.hasClosedDepthTwo_mapLinear}, \leancode{StepList.treatProb_le_of_closedDepthTwo}, \leancode{mainConjecture_iff_not_hasClosedDepthTwo} & Verified \\[2pt]
+\cref{thm:six} & \leancode{SmallCases} & \leancode{treatProb_six_le}, \leancode{maxTreatProb_six}, \leancode{mainConjecture_iff_ge_seven_and_not_hasClosedDepthTwo} & Verified \\[2pt]
+\cref{def:tukeydepth} & \leancode{HighDepth} & \leancode{StepList.HasClosedDepth}, \leancode{StepList.HasClosedDepth.mono}, \leancode{StepList.not_hasClosedDepth_zero}, \leancode{StepList.hasClosedDepth_one_iff}, \leancode{StepList.hasClosedDepth_two_iff}, \leancode{StepList.hasClosedDepth_relabel}, \leancode{StepList.hasClosedDepth_mapLinear}, \leancode{StepList.card_pos_det2_ge_of_not_hasClosedDepth} & Verified \\[2pt]
+\cref{lem:badtriple} & \leancode{HighDepth} & \leancode{StepList.IsBadTriple}, \leancode{StepList.IsBadTripleOrder}, \leancode{StepList.not_isSimpleWalk_of_isBadTripleOrder}, \leancode{StepList.six_mul_card_badTriples_ge} & Verified \\[2pt]
+\cref{thm:highdepth} & \leancode{HighDepth} & \leancode{StepList.treatProb_le_of_highDepth}, \leancode{StepList.treatProb_le_exp_of_linearDepth}, \leancode{StepList.treatProb_le_two_div_of_highDepth}, \leancode{mainConjecture_iff_intermediate_depth} & Verified \\[2pt]
+\cref{lem:lowdepth-tools} & \leancode{LowDepth} & \leancode{harmonicSum}, \leancode{harmonicSum_nonneg}, \leancode{harmonicSum_mono}, \leancode{harmonicSum_le_one_add_log}, \leancode{StepList.IsGeneralPosition}, \leancode{StepList.exists_perturb_openDepth_generalPosition}, \leancode{StepList.not_isSimpleWalk_of_top_bot_left}, \leancode{card_argmax_eq_le} & Verified \\[2pt]
+\cref{thm:lowdepth} & \leancode{LowDepth} & \leancode{StepList.treatProb_le_of_closedDepth}, \leancode{StepList.treatProb_le_log_div_of_closedDepth} & Verified \\
+\end{xltabular}}
 
 \end{document}

@@ -35,7 +35,9 @@ The repository is structured as a Lean 4 / Lake project at the root (for first-c
 │   ├── Conjecture.lean    # Maximum attainment, MainConjecture, 2/(n-1) lower bound
 │   ├── HalfPlane.lean     # All-n upper bounds, half-plane cone, two-chain crossing lemma
 │   ├── DepthTwo.lean      # Openness, lower semicontinuity, and closed Tukey-depth-2 bound
-│   └── SmallCases.lean    # Confirmations for n = 3..6, n ≥ 7 reduction, depth-2 maximizer
+│   ├── SmallCases.lean    # Confirmations for n = 3..6, n ≥ 7 reduction, depth-2 maximizer
+│   ├── HighDepth.lean     # General Tukey depth, 3-step crossings, d ≥ 30√(n ln n) bound
+│   └── LowDepth.lean      # Ray-crossing parity, Jarvis-march hull, O(d³ ln n / n) bound
 └── paper/
     ├── rwd.tex            # Formalization paper with Lean blueprint-style references
     └── rwd.pdf            # Compiled PDF
@@ -43,7 +45,7 @@ The repository is structured as a Lean 4 / Lake project at the root (for first-c
 
 ## Formalization Status
 
-Every formal definition, equivalence, invariance property, lemma, proposition, and theorem proved in `paper/rwd.tex` (Sections 2–5, along with speed invariance in Remark 2.4, the backtracking obstruction of Remark 2.6, the `n ∈ {1, 2}` cases of Remark 3.2, and the `GL₂(ℝ)`-orbit of Remark 4.3) is machine-checked in Lean 4 with **zero `sorry`s**, **zero custom axioms**, and **zero warnings** under Mathlib's standard linter set (`weak.linter.mathlibStandardSet = true`). The open conjecture itself is stated as the `Prop` `Rwd.MainConjecture` (and formally reduced to `n ≥ 7` with Tukey depth `≥ 3`).
+Every formal definition, equivalence, invariance property, lemma, proposition, and theorem proved in `paper/rwd.tex` (Sections 2–6, along with speed invariance in Remark 2.4, the backtracking obstruction of Remark 2.6, the `n ∈ {1, 2}` cases of Remark 3.2, and the `GL₂(ℝ)`-orbit of Remark 4.3) is machine-checked in Lean 4 with **zero `sorry`s**, **zero custom axioms**, and **zero warnings** under Mathlib's standard linter set (`weak.linter.mathlibStandardSet = true`). The open conjecture itself is stated as the `Prop` `Rwd.MainConjecture` and formally reduced to the intermediate Tukey-depth band `n ≥ 7` with `3 ≤ d ≤ ⌊30 √(n ln n)⌋`, while `Rwd.LowDepth` additionally proves `p(s) ≤ 4 d³ (1 + ln n) / (n - 1)` uniformly for all `n` and all depths `d`.
 
 | Module | Key Declarations (under `Rwd.*`) | Paper Reference | Status |
 | :--- | :--- | :--- | :--- |
@@ -55,6 +57,8 @@ Every formal definition, equivalence, invariance property, lemma, proposition, a
 | `Rwd.HalfPlane` | `StepList.treatProb_eq_zero_of_collinear`, `StepList.treatProb_le_one_sub_two_div_of_opposite`, `StepList.HasClosedHalfPlane`, `StepList.treatProb_le_of_closedHalfPlane`, `conjecturedList_hasOpenHalfPlane`, `mainConjecture_iff_not_hasClosedHalfPlane`, `StepList.HasOpenHalfPlane`, `StepList.treatProb_eq_of_openHalfPlane_generic`, `StepList.not_isSimpleWalk_of_twoChain_cross` | Proposition 5.1, Theorems 5.2–5.3, Lemma 5.4 | Verified |
 | `Rwd.DepthTwo` | `StepList.exists_pos_isSimpleWalk_of_close`, `StepList.exists_pos_treatProb_le_of_close`, `StepList.HasClosedDepthTwo`, `StepList.HasClosedHalfPlane.hasClosedDepthTwo`, `StepList.hasClosedDepthTwo_relabel`, `StepList.hasClosedDepthTwo_mapLinear`, `StepList.treatProb_le_of_closedDepthTwo`, `mainConjecture_iff_not_hasClosedDepthTwo` | Proposition 5.7, Theorem 5.8 | Verified |
 | `Rwd.SmallCases` | `maxTreatProb_three`, `exists_not_isSimpleWalk_four`, `treatProb_four_le`, `maxTreatProb_four`, `StepList.IsAlternatingFive`, `pentagramPerm`, `fig8Perm`, `not_isSimpleWalk_pentagram`, `not_isSimpleWalk_fig8`, `exists_relabel_isAlternatingFive`, `treatProb_five_le`, `maxTreatProb_five`, `mainConjecture_iff_ge_six_and_not_hasClosedHalfPlane`, `StepList.not_hasClosedHalfPlane_of_isAlternatingFive`, `depthTwoPentagon`, `not_hasClosedHalfPlane_depthTwoPentagon`, `treatProb_depthTwoPentagon`, `treatProb_six_le`, `maxTreatProb_six`, `mainConjecture_iff_ge_seven_and_not_hasClosedDepthTwo` | Proposition 4.4, Theorem 5.5, Proposition 5.6, Theorem 5.9 | Verified |
+| `Rwd.HighDepth` | `StepList.HasClosedDepth`, `StepList.HasClosedDepth.mono`, `StepList.not_hasClosedDepth_zero`, `StepList.hasClosedDepth_one_iff`, `StepList.hasClosedDepth_two_iff`, `StepList.hasClosedDepth_relabel`, `StepList.hasClosedDepth_mapLinear`, `StepList.card_pos_det2_ge_of_not_hasClosedDepth`, `StepList.IsBadTriple`, `StepList.IsBadTripleOrder`, `StepList.not_isSimpleWalk_of_isBadTripleOrder`, `StepList.six_mul_card_badTriples_ge`, `StepList.treatProb_le_of_highDepth`, `StepList.treatProb_le_exp_of_linearDepth`, `StepList.treatProb_le_two_div_of_highDepth`, `mainConjecture_iff_intermediate_depth` | Definition 6.1, Lemma 6.2, Theorem 6.3 | Verified |
+| `Rwd.LowDepth` | `harmonicSum`, `harmonicSum_nonneg`, `harmonicSum_mono`, `harmonicSum_le_one_add_log`, `StepList.IsGeneralPosition`, `StepList.exists_perturb_openDepth_generalPosition`, `StepList.not_isSimpleWalk_of_top_bot_left`, `card_argmax_eq_le`, `StepList.treatProb_le_of_closedDepth`, `StepList.treatProb_le_log_div_of_closedDepth` | Lemma 6.4, Theorem 6.5 | Verified |
 
 ### Lean–LaTeX Cross-Referencing
 
@@ -86,7 +90,7 @@ Every formal definition, equivalence, invariance property, lemma, proposition, a
 
 ### LaTeX Paper
 
-Requires a standard TeX Live installation (`pdflatex` with `amsmath`, `amssymb`, `amsthm`, `mathtools`, `geometry`, `enumitem`, `xcolor`, `booktabs`, `tabularx`, `tikz`, `hyperref`, `cleveref`, `lmodern`, `microtype`):
+Requires a standard TeX Live installation (`pdflatex` with `amsmath`, `amssymb`, `amsthm`, `mathtools`, `geometry`, `enumitem`, `xcolor`, `booktabs`, `xltabular`, `tikz`, `hyperref`, `cleveref`, `lmodern`, `microtype`):
 
 ```bash
 cd paper

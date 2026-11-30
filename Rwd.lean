@@ -12,6 +12,8 @@ public import Rwd.Conjecture
 public import Rwd.HalfPlane
 public import Rwd.DepthTwo
 public import Rwd.SmallCases
+public import Rwd.HighDepth
+public import Rwd.LowDepth
 
 /-!
 # The Problem of the Randomly Walked Dog
@@ -31,4 +33,12 @@ Walked Dog*:
 * `Rwd.SmallCases`: confirmation of the conjecture for `n = 3, 4, 5, 6`, reductions of
   `MainConjecture` to `n ≥ 6` (depth `≥ 2`) and `n ≥ 7` (depth `≥ 3`), and the explicit depth-2
   maximizer `depthTwoPentagon`.
+* `Rwd.HighDepth`: general closed Tukey depth `HasClosedDepth`, universal 3-step self-intersection
+  lemma, sharp origin-enclosing triple lower bound, stopping-time 3-block factorization, linear-
+  depth exponential decay, full confirmation of `MainConjecture` for `d ≥ 30 √(n log n)`, and
+  intermediate-depth band reduction `3 ≤ d ≤ ⌊30 √(n log n)⌋`.
+* `Rwd.LowDepth`: harmonic sum bound, general-position perturbation, universal extremum-orientation
+  obstruction, Jarvis-march upper-hull edge lemma, universal cyclic-shift argmax bound, and all-`d`
+  low-Tukey-depth upper bounds
+  `p(s) ≤ d(d - 1)/(n - 1) + 2 d(d - 1)(2d - 1) H_n / (n - 1) ≤ 4 d³ (1 + log n) / (n - 1)`.
 -/
