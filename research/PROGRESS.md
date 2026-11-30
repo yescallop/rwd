@@ -254,3 +254,16 @@ Exploratory propagation using one determinant comparison at a time, four-line pr
 ```sh
 uv run --isolated --no-project --python 3.12 --with-requirements research/requirements-verification.txt -- bash research/verify.sh
 ```
+
+
+## 9. Integration into the paper and Lean determinant certificates
+
+The LaTeX paper now contains all four audited proof notes, including the finite-case certificates, full uniform-bound argument, two witness refutations and bounded-window construction. Its abstract, frontier discussion and correspondence table distinguish written proofs from kernel verification.
+
+The new module `Rwd.Certificates` proves cone sign propagation, the four-line product contradiction, and the signed and absolute-determinant versions of the second nine-step obstruction. The root library imports the module. The probability bounds and angular enumeration retain their written and Python-assisted proof status. Completing their Lean formalization remains a separate substantial task.
+
+The final angular corollaries derive every sign inside Lean from the eighteen-slot encoding. The probability-barrier implication that a small positive-part sum and total bounded below force every summand into [-3A,3A] is also formalized. The LaTeX proof now uses the same Grassmann identity as the Lean code, followed by these angular corollaries. The remaining large formalization tasks are the angular counting reduction and checked enumeration for n=7,8, the finite permutation-cycle distribution identity and probabilistic barrier estimates, and the supporting-chord count linking them to the walk probability.
+
+The integrated paper also replaces the earlier unarchived n=7 numerical anecdote of 114/360 at depth three. That figure conflicts with the exact 106/360 certificate. The rigorous generic certificate now supplies the bound in that discussion.
+
+Validation for this integration passed: all project modules were rebuilt after `lake clean rwd`, followed by a successful `lake build` and all five Python checks from `research/verify.sh`. The root module required a rerun because its module comment was edited while the first build was in progress; the final source was rebuilt successfully. The build and source checks report zero warnings and no proof placeholders or custom axioms. `#print axioms` for all seven new lemmas reports only propext, Classical.choice and Quot.sound. Repeated pdflatex compilation resolves every reference with zero warnings or overfull boxes, and the changed PDF pages were visually inspected.

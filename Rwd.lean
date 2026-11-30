@@ -14,6 +14,7 @@ public import Rwd.DepthTwo
 public import Rwd.SmallCases
 public import Rwd.HighDepth
 public import Rwd.LowDepth
+public import Rwd.Certificates
 
 /-!
 # The Problem of the Randomly Walked Dog
@@ -41,4 +42,6 @@ Walked Dog*:
   obstruction, Jarvis-march upper-hull edge lemma, universal cyclic-shift argmax bound, and all-`d`
   low-Tukey-depth upper bounds
   `p(s) ≤ d(d - 1)/(n - 1) + 2 d(d - 1)(2d - 1) H_n / (n - 1) ≤ 4 d³ (1 + log n) / (n - 1)`.
+* `Rwd.Certificates`: angular and determinant obstructions for both nine-step witnesses,
+  and deterministic cycle-sum confinement.
 -/

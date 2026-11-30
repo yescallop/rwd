@@ -29,6 +29,7 @@ The core mathematical goal is the open conjecture `Rwd.MainConjecture` (`Conject
 - `Rwd/SmallCases.lean`: Confirmations for `n = 3` (`maxTreatProb_three`), `n = 4` (`exists_not_isSimpleWalk_four`, `treatProb_four_le`, `maxTreatProb_four`), `n = 5` (`StepList.IsAlternatingFive`, `pentagramPerm`, `fig8Perm`, `not_isSimpleWalk_pentagram`, `not_isSimpleWalk_fig8`, `exists_relabel_isAlternatingFive`, `treatProb_five_le`, `maxTreatProb_five`), and `n = 6` (`treatProb_six_le`, `maxTreatProb_six`), reductions `mainConjecture_iff_ge_six_and_not_hasClosedHalfPlane` and `mainConjecture_iff_ge_seven_and_not_hasClosedDepthTwo`, and explicit depth-2 maximizer `depthTwoPentagon`.
 - `Rwd/HighDepth.lean`: General closed Tukey depth (`HasClosedDepth`, `HasClosedDepth.mono`, `not_hasClosedDepth_zero`, `hasClosedDepth_one_iff`, `hasClosedDepth_two_iff`, `hasClosedDepth_relabel`, `hasClosedDepth_mapLinear`, `card_pos_det2_ge_of_not_hasClosedDepth`), universal 3-step self-intersection lemma (`IsBadTriple`, `IsBadTripleOrder`, `not_isSimpleWalk_of_isBadTripleOrder`), sharp origin-enclosing triple lower bound (`six_mul_card_badTriples_ge`), stopping-time 3-block high-depth bound (`treatProb_le_of_highDepth`), linear-depth exponential decay (`treatProb_le_exp_of_linearDepth`), full confirmation for `d ≥ 30 √(n ln n)` (`treatProb_le_two_div_of_highDepth`), and intermediate-depth band reduction (`mainConjecture_iff_intermediate_depth`).
 - `Rwd/LowDepth.lean`: Harmonic sum bounds (`harmonicSum`, `harmonicSum_nonneg`, `harmonicSum_mono`, `harmonicSum_le_one_add_log`), general-position perturbation (`IsGeneralPosition`, `exists_perturb_openDepth_generalPosition`), universal extremum-orientation ray-crossing obstruction (`not_isSimpleWalk_of_top_bot_left`), universal cyclic-shift argmax bound (`card_argmax_eq_le`), and all-$d$ low-Tukey-depth upper bounds (`treatProb_le_of_closedDepth`, `treatProb_le_log_div_of_closedDepth`).
+- `Rwd/Certificates.lean`: Verified cone sign propagation, four-line product contradiction, both nine-step witnesses under explicit angular signs, and deterministic cycle-sum confinement. The probability bounds in paper Section 7 retain their written and Python-assisted proof status.
 - `paper/rwd.tex` & `paper/rwd.pdf`: Formalization paper and compiled PDF.
 
 ## 3. Environment & Build Commands
@@ -85,6 +86,8 @@ Because `lakefile.toml` enables `weak.linter.mathlibStandardSet = true` and Math
 
 ## 6. Keeping LaTeX and Lean Synchronized
 
+For research integration, implement and validate Lean proofs first, then synchronize the corresponding LaTeX argument with the checked proof. Research results awaiting full formalization must retain an explicit written-proof or Python-certificate status.
+
 Whenever definitions, theorem statements, module names, or proof statuses change:
 
 1. **Blueprint macros**: Tag every formal statement in `paper/rwd.tex` with:
@@ -92,7 +95,7 @@ Whenever definitions, theorem statements, module names, or proof statuses change
    - `\lean{Full.Lean.Name, ...}` (exact fully-qualified declaration names; literal underscores are handled automatically by the preamble's `expl3` macro—do not escape them as `\_`).
    - `\leanok` **only** when every declaration listed in `\lean{...}` is proved in Lean without `sorry` (omit `\leanok` on open conjectures, and qualify partial-coverage remarks and problem definitions in Table 1).
    - `\uses{label1, label2}` for logical dependencies.
-2. **Summary table**: Keep Table 1 (`\label{tab:leanmap}`) in Section 7 of `paper/rwd.tex` and the table in `README.md` synchronized with the actual modules and declarations under `Rwd/`.
+2. **Summary table**: Keep the correspondence table (`\label{tab:leanmap}`) in Section 8 of `paper/rwd.tex` and the table in `README.md` synchronized with the actual modules and declarations under `Rwd/`.
 3. **PDF verification**: Always recompile `paper/rwd.tex` to `paper/rwd.pdf`, verify zero errors/warnings/overfull boxes, and visually inspect any modified pages.
 
 ## 7. Git Commit Conventions

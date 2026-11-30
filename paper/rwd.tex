@@ -99,7 +99,11 @@
 \maketitle
 
 \begin{abstract}
-We present a mathematical formalization and partial resolution of the \emph{Problem of the Randomly Walked Dog}: given $n \ge 3$ nonzero displacement vectors in the plane summing to zero, a walk traverses them in a uniformly random order and succeeds if the resulting continuous closed polygonal path has no self-intersections. We record equivalent topological and segment-based formulations of this simplicity condition, establish its symmetries (including $\GL_2(\R)$-invariance and reduction to unoriented cyclic orderings), and verify the conjectured lower bound $p^*(n) \ge 2/(n-1)$ for all $n \ge 3$. For general $n \ge 3$, we establish collinear degeneration ($p(s) = 0$), an opposite-pair bound ($p(s) \le 1 - 2/(n-1)$), a \emph{Closed Half-Plane Upper Bound} proving $p(s) \le 2/(n-1)$ at Tukey depth~$1$, an exact $p(s) = 2/(n-1)$ formula on a full-dimensional open cone of maximizers (showing that $s^{(n)}$ is a local maximizer for every $n \ge 3$), a \emph{Monotone Two-Chain Crossing Lemma}, openness of walk simplicity (hence lower semicontinuity of $p$), and a \emph{Closed Tukey-Depth-$2$ Upper Bound} proving $p(s) \le 2/(n-1)$ for all $n \ge 3$ whenever some closed half-plane through the origin contains at least $n-2$ steps while strictly excluding at least one step. As applications, we confirm the conjecture for $n = 5$ ($p^*(5) = 1/2$, together with an explicit Tukey-depth-$2$ maximizer outside the half-plane cone) and for $n = 6$ ($p^*(6) = 2/5$). Pushing beyond finite-case and depth-by-depth analysis to scalable all-$n$ arguments across arbitrary Tukey depth~$d$, we prove two complementary asymptotic theorems: (i)~in the \emph{high-depth regime}, a universal $3$-step self-intersection lemma, a sharp origin-enclosing triple lower bound, and a stopping-time $3$-block factorization yield exponential decay $p(s) \le 4n e^{-(\ln 2/6)\alpha n} + e^{-(\alpha^2/1188)n}$ for linear depth $d \ge \alpha n$, fully confirm the conjectured bound $p(s) \le 2/(n-1)$ whenever $d \ge 30\sqrt{n \ln n}$, and reduce the open conjecture to the intermediate band $3 \le d \le \lfloor 30\sqrt{n\ln n}\rfloor$; and (ii)~in the \emph{low-depth regime}, combining general-position perturbation, a horizontal ray-crossing extremum-orientation obstruction, a Jarvis-march upper-hull edge lemma, and a universal cyclic-shift argmax bound proves $p(s) \le \frac{d(d-1)}{n-1} + \frac{2d(d-1)(2d-1)H_n}{n-1} \le \frac{4d^3(1+\ln n)}{n-1}$ uniformly for all $n$ and all depths~$d$, yielding $p(s) = O(d^3 \ln n / n) \to 0$ whenever $d = o((n/\ln n)^{1/3})$. Every formal definition, lemma, proposition, and theorem proved here (together with speed invariance, the backtracking obstruction, the degenerate $n \in \{1,2\}$ cases, and the $\GL_2(\R)$-orbit of $s^{(n)}$) is formalized and machine-checked without \texttt{sorry} in Lean~4 using Mathlib; each formal statement is cross-referenced using standard Lean blueprint conventions (\texttt{\textbackslash lean}, \texttt{\textbackslash leanok}, \texttt{\textbackslash uses}).
+We present a mathematical formalization and partial resolution of the \emph{Problem of the Randomly Walked Dog}: given $n \ge 3$ nonzero displacement vectors in the plane summing to zero, a walk traverses them in a uniformly random order and succeeds if the resulting continuous closed polygonal path has no self-intersections. We record equivalent topological and segment-based formulations of this simplicity condition, establish its symmetries (including $\GL_2(\R)$-invariance and reduction to unoriented cyclic orderings), and verify the conjectured lower bound $p^*(n) \ge 2/(n-1)$ for all $n \ge 3$. For general $n \ge 3$, we establish collinear degeneration ($p(s) = 0$), an opposite-pair bound ($p(s) \le 1 - 2/(n-1)$), a \emph{Closed Half-Plane Upper Bound} proving $p(s) \le 2/(n-1)$ at Tukey depth~$1$, an exact $p(s) = 2/(n-1)$ formula on a full-dimensional open cone of maximizers (showing that $s^{(n)}$ is a local maximizer for every $n \ge 3$), a \emph{Monotone Two-Chain Crossing Lemma}, openness of walk simplicity (hence lower semicontinuity of $p$), and a \emph{Closed Tukey-Depth-$2$ Upper Bound} proving $p(s) \le 2/(n-1)$ for all $n \ge 3$ whenever some closed half-plane through the origin contains at least $n-2$ steps while strictly excluding at least one step. As applications, we confirm the conjecture for $n = 5$ ($p^*(5) = 1/2$, together with an explicit Tukey-depth-$2$ maximizer outside the half-plane cone) and for $n = 6$ ($p^*(6) = 2/5$). Pushing beyond finite-case and depth-by-depth analysis to scalable all-$n$ arguments across arbitrary Tukey depth~$d$, we prove two complementary asymptotic theorems: (i)~in the \emph{high-depth regime}, a universal $3$-step self-intersection lemma, a sharp origin-enclosing triple lower bound, and a stopping-time $3$-block factorization yield exponential decay $p(s) \le 4n e^{-(\ln 2/6)\alpha n} + e^{-(\alpha^2/1188)n}$ for linear depth $d \ge \alpha n$, fully confirm the conjectured bound $p(s) \le 2/(n-1)$ whenever $d \ge 30\sqrt{n \ln n}$, and reduce the open conjecture to the intermediate band $3 \le d \le \lfloor 30\sqrt{n\ln n}\rfloor$; and (ii)~in the \emph{low-depth regime}, combining general-position perturbation, a horizontal ray-crossing extremum-orientation obstruction, a Jarvis-march upper-hull edge lemma, and a universal cyclic-shift argmax bound proves $p(s) \le \frac{d(d-1)}{n-1} + \frac{2d(d-1)(2d-1)H_n}{n-1} \le \frac{4d^3(1+\ln n)}{n-1}$ uniformly for all $n$ and all depths~$d$, yielding $p(s) = O(d^3 \ln n / n) \to 0$ whenever $d = o((n/\ln n)^{1/3})$. Every formal definition, lemma, proposition, and theorem in Sections~2--6 (together with speed invariance, the backtracking obstruction, the degenerate $n \in \{1,2\}$ cases, and the $\GL_2(\R)$-orbit of $s^{(n)}$) is formalized and machine-checked without \texttt{sorry} in Lean~4 using Mathlib; each formal statement is cross-referenced using standard Lean blueprint conventions (\texttt{\textbackslash lean}, \texttt{\textbackslash leanok}, \texttt{\textbackslash uses}).
+We additionally prove $p^*(7)=1/3$ and $p^*(8)=2/7$ by exact finite certificates,
+and $p^*(n)=O((1+\log n)^{5/2}/\sqrt n)$ by a permutation-cycle barrier argument.
+These advances have written proofs with Python verification of the finite certificates;
+the determinant obstructions are also checked in Lean.
 \end{abstract}
 
 \section{Informal Problem and Conjecture}
@@ -970,7 +974,7 @@ By \cref{prop:lower}, $p^*(6) \ge 2/(6-1) = 2/5$; we show $p(s) \le 2/5$ for eve
 \label{rem:higher}
 The following informal computational observations illuminate the remaining open regime ($n \ge 7$, Tukey depth at least~$3$):
 \begin{itemize}[leftmargin=*,itemsep=2pt]
-  \item \emph{Strict gap beyond $n = 5$:} Although $n = 5$ still admits Tukey-depth-$2$ maximizers (\cref{prop:depth2}), extensive numerical sampling and coordinate hill-climbing over general-position lists at $n = 6$ (Tukey depth~$2$, where the two realizable tournament out-degree patterns are $(2,3,2,3,2,3)$ and $(2,2,2,3,3,3)$) never exceeded $22/60 = 11/30 < 24/60 = 2/5$, and search over Tukey-depth-$3$ configurations at $n = 7$ never exceeded $114/360 < 120/360 = 1/3$. This suggests a \emph{strict gap} $p(s) < 2/(n-1)$ for all $n \ge 6$ at Tukey depth at least~$2$.
+  \item \emph{Strict gap beyond $n = 5$:} Although $n = 5$ still admits Tukey-depth-$2$ maximizers (\cref{prop:depth2}), extensive numerical sampling and coordinate hill-climbing over general-position lists at $n = 6$ (Tukey depth~$2$, where the two realizable tournament out-degree patterns are $(2,3,2,3,2,3)$ and $(2,2,2,3,3,3)$) never exceeded $22/60 = 11/30 < 24/60 = 2/5$, while the exact angular certificate in \cref{thm:seven-eight} bounds generic depth-$3$ inputs at $n=7$ by $106/360<1/3$. This suggests a \emph{strict gap} $p(s) < 2/(n-1)$ for all $n \ge 6$ at Tukey depth at least~$2$.
   \item \emph{Sharpness of the downward-orbit method at depth~$2$:} Both the Closed Half-Plane Upper Bound (\cref{thm:halfplane}) and the Closed Tukey-Depth-$2$ Upper Bound (\cref{thm:depth2}) establish $p(s) \le 2/(n-1)$ \emph{fiberwise}, i.e., separately on the orbit of every single cyclic ordering $\tau$ of the downward steps. At depth~$3$ ($n = 7$, with $3$ upward steps and $4$ downward steps), direct computation reveals individual downward-chain orbits whose simple-walk count exceeds the fiberwise threshold ($42$ simple walks out of $120$, exceeding the $2/(7-1)$ average of $40$), even though the global average across all downward orderings remains strictly below $1/3$. Depth~$2$ is therefore the exact threshold of pure fiberwise downward-orbit charging; resolving Tukey depth $\ge 3$ will require coupling distinct downward orderings or a genuinely global geometric invariant.
   \item \emph{Obstructions to purely topological or vertex-based bounds:} Purely topological turning-number arguments fail asymptotically (a uniformly random permutation of $n$ balanced steps has turning number $\pm 1$ with probability $\Omega(1)$ as $n \to \infty$, far above $2/(n-1) \to 0$), and fixed-vertex polygonalization upper bounds ($c^n$ simple polygons on $n$ fixed vertices) do not transfer directly because permuting step \emph{vectors} changes the vertex set itself.
 \end{itemize}
@@ -1219,18 +1223,679 @@ Summing over all $d$ choices of $a$, multiplying by $2d - 1$, doubling for $\mat
 
 \begin{remark}[Status of the remaining frontier and the $\sqrt{n}$ local-crossing barrier]
 \label{rem:frontier}
-Together, \cref{thm:highdepth} and \cref{thm:lowdepth} leave two cleanly separated open fronts:
+The earlier bounds have the following scope. The advances in \cref{sec:research} resolve uniform vanishing and extend the exact finite cases:
 \begin{itemize}[leftmargin=*,itemsep=2pt]
-  \item \emph{Exact conjecture (\cref{conj:main}):} Confirmed for $d \in \{1, 2\}$ (all $n \ge 3$), for $n \in \{3, 4, 5, 6\}$ (all $d$), and for $d \ge 30\sqrt{n\ln n}$; open in the intermediate band $3 \le d \le \lfloor 30\sqrt{n\ln n}\rfloor$ ($n \ge 7$).
-  \item \emph{Asymptotic vanishing $p^*(n) \to 0$:} Established unconditionally whenever $d = o\bigl((n/\ln n)^{1/3}\bigr)$ (by \cref{thm:lowdepth}(2)) or $d = \omega(\sqrt{n})$ (by \cref{thm:highdepth}(1)), leaving the narrow polynomial window $n^{1/3} \lesssim d \lesssim n^{1/2}$.
+  \item \emph{Exact conjecture (\cref{conj:main}):} Confirmed for $d \in \{1, 2\}$ (all $n \ge 3$), for $n \in \{3, 4, 5, 6\}$ (all $d$), and for $d \ge 30\sqrt{n\ln n}$; the new finite certificates cover $n=7,8$, leaving the intermediate band at $n\ge9$ open.
+  \item \emph{Asymptotic vanishing $p^*(n) \to 0$:} Established unconditionally whenever $d = o\bigl((n/\ln n)^{1/3}\bigr)$ (by \cref{thm:lowdepth}(2)) or $d = \omega(\sqrt{n})$ (by \cref{thm:highdepth}(1)), The uniform bound in \cref{sec:research} covers all depths.
   \item \emph{Why $\Theta(\sqrt{n})$ is a genuine barrier for scale-invariant local crossing arguments:} For $1 \le d \le n/3$ and $M \gg d n$, consider the multiscale list consisting of $1$ giant vector $(-M, -M)$, $d - 1$ tiny vectors $(-1, -1)$, $d$ giant vectors $((M + d - 1)/d, -M/d)$, and $n - 2d$ medium vectors $(0, (2M + d - 1)/(n - 2d))$. This zero-sum list has Tukey depth $d$, yet removing the single giant step $(-M, -M)$ leaves an $(n - 1)$-step open polygonal chain that is self-avoiding with probability $1 - O(d^2/n)$! Thus for $d \ll \sqrt{n}$, almost every ordering is locally simple on all $(n - 1)$-step subchains, showing that closing the $[n^{1/3}, n^{1/2}]$ gap must exploit the global closure condition (as in \cref{thm:lowdepth}) rather than local open-subchain crossings alone.
 \end{itemize}
 \end{remark}
 
+\section{Audited Research Advances}
+\label{sec:research}
+This section incorporates the proofs archived in \texttt{research/proofs/}.
+The seven- and eight-step upper bounds use exact Python certificates.
+The uniform asymptotic bound and the bounded-window construction have written proofs.
+The determinant implications used to refute the nine-step witnesses are
+kernel-checked in \leancode{Rwd.Certificates}; the angular assignment counts
+remain Python certificates. These proof statuses are recorded separately in
+\cref{tab:leanmap}.
+
+\subsection{Exact maxima at seven and eight
+steps}
+
+\begin{theorem}[Exact finite maxima; Python certificate]
+\label{thm:seven-eight}
+\uses{thm:depth2,prop:lower} For a uniform permutation of labeled nonzero zero-sum
+steps in the plane, with success defined as simplicity of the continuous
+closed polygon, \[
+p^*(7)=1/3,\qquad p^*(8)=2/7.
+\] \end{theorem}
+
+We use two established results from the base paper: its closed
+depth-two theorem (5.8) gives \(p(s)\le2/(n-1)\) when some line has one
+or two steps strictly on one side. Its construction (4.2) attains
+\(2/(n-1)\) for every \(n\ge3\). The remaining upper bound has a finite
+certificate.
+
+\paragraph{Directions and label
+symmetries}
+
+First assume no two steps are parallel or antiparallel. Choose
+representatives of their supporting lines in a half-turn, list the
+angles in increasing order, and map them to slots \(0,\ldots,n-1\) of a
+circle of \(2n\) slots, extending to antipodes by adding \(n\). An
+increasing piecewise-linear interpolation in angle has a lift satisfying
+\(f(t+\pi)=f(t)+n\) in slot units. Hence shorter turns remain shorter
+with the same sign, and the winding of a closed sequence of such turns
+is unchanged. Every input now gives exactly one ray from each antipodal
+pair. Length-dependent determinant magnitudes are left free.
+
+Outside the depth-two case, each open side of any line through a step
+contains at least three other steps. In fact noncollinearity and zero
+sum force both sides to be nonempty. Keep all binary choices of ray
+slots satisfying this necessary condition. Rotating the slots,
+reflecting them, and relabeling preserve the counting problem;
+reflection swaps left and right and negates winding. The cyclic list of
+successive integer gaps determines the rays up to rotation. Its reversed
+list accounts for reflection. The slot representatives below result from testing all \(2^n\) sign choices. As a separate check the
+verifier enumerates all \(n\)-subsets of the \(2n\) slots, rejects
+antipodal pairs, tests both sides, and checks that the retained subsets
+are exactly the disjoint dihedral orbits of the listed representatives.
+
+For a fixed system of directions, rotating the \emph{walk order}
+translates its curve, and reversing the order traverses a centrally
+inverted curve in reverse. Each unoriented order has \(2n\) labeled
+representatives, regardless of repeated vector values. Fix label zero
+first and keep the orientation whose second label is smaller than its
+last. This leaves \((n-1)!/2\) orders. Slot symmetry and walk-order
+symmetry act on different objects.
+
+\paragraph{Necessary conditions for
+simplicity}
+
+By the exterior angle theorem a simple polygon has total signed exterior
+turn equal to one positive or negative revolution. Retain an order only
+if the sum of the short differences of successive ray slots, including
+the final-to-first difference, is \(\pm2n\). Differences of \(\pm n\)
+cannot occur under the nonparallel assumption.
+
+For each three-element set of rays enclosing zero strictly (equivalently
+all three successive angular gaps are less than a half-turn), there are
+positive coefficients \(A,B,C\) with \(Aa+Bb+Cc=0\). Choose a largest
+coefficient, say \(B\). In the consecutive ordering \(a,b,c\) the first
+and third segments meet, since \[
+(1-A/B)a=a+b+(C/B)c
+\] with both segment parameters in \([0,1]\). They are nonadjacent for
+\(n\ge4\), and reversal gives the other forbidden order with \(b\) in
+the middle. The same choice applies every time this triple occurs,
+including across the seam of a cycle. When coefficients tie, deleting
+just one maximizing choice still gives a valid upper bound. Independent
+choices across triples include every realizable assignment.
+
+\paragraph{Finite certificate}
+
+Let \(P\) be the turn-compatible unoriented orders. For triple \(t\) and
+middle \(b\in t\), form \(F_{t,b}\subset P\) by inspection of the cyclic
+neighbors of \(b\). For an assignment \(b_t\) we must bound
+\(|P\setminus\bigcup_t F_{t,b_t}|\).
+
+\begin{center}\small
+\begin{tabular}{@{}clrrrrr@{}}\toprule
+$n$ & ray slots & orders & turns & triples & bound & needed\\\midrule
+7 & 0,2,4,6,8,10,12 & 360 & 183 & 14 & 106 & 120\\
+8 & 0,1,3,5,7,10,12,14 & 2520 & 1272 & 20 & 700 & 720\\
+8 & 0,1,3,6,7,10,12,13 & 2520 & 1272 & 20 & 700 & 720\\\bottomrule
+\end{tabular}\end{center}
+The raw enumeration retains two subsets at seven steps and 32 at eight.
+
+
+The 32 raw subsets are shared by the two eight-step rows. The
+certificate recomputes its masks a second way using integer ray
+representatives and signed crossings of an angular cut. For seven steps
+it also intersects masks exhaustively over \(3^{14}\) assignments. The
+value 106 is the maximum for that relaxation. At eight steps 700 is an
+upper bound, sufficient for the theorem.
+
+For completeness, here is the pruning certificate used by the program.
+With surviving set \(Q\) and some unassigned triples, put
+\(h(q)=\#\{t\text{ remaining}: q\in\bigcup_{b\in t} F_{t,b}\}\). Charge
+\(1/h(q)\) to \(q\) for each selected middle that eliminates it in the
+remaining triples. An eliminated order pays at most one, and an order
+with \(h(q)=0\) never pays. Hence a lower bound on the number of
+additional losses is \[
+L=\sum_{t\text{ remaining}}\min_{b\in t}\sum_{q\in Q\cap F_{t,b}}1/h(q).
+\] If \(\lceil L\rceil\ge |Q|-\text{target}\) the branch is certified.
+Otherwise branch on all three middles, stopping at an assignment or when
+\(|Q|\le\text{target}\). The computation scales by a common integer
+denominator and compares to \((|Q|-\text{target}-1)\) with a strict
+inequality. A second search for eight steps uses only the losses from
+\(h(q)=1\): these sets for different triples are disjoint, so the lower
+bound needs no fractional charges. Both searches must succeed.
+
+\paragraph{Removing genericity}
+
+In the zero-sum parameter space the pairwise determinant polynomials are
+nonzero polynomials: one can prescribe two independent vectors and
+balance them using the remaining labels. Avoid their finitely many zero
+sets in any open neighborhood of a nonzero-step list. All simple orders
+persist in a common such neighborhood. Indeed distances between
+nonadjacent compact edges stay positive and adjacent nonzero edges
+remain free of reverse overlap. Thus the universal bound on generic
+lists extends to all lists. A perturbation may change the depth and may
+require the known depth-two theorem; this step transfers the
+\textbf{universal} ceiling, not the smaller table entry for a particular
+angular system. Combining with the matching construction finishes the
+proof.
+
+
+\subsection{A uniform upper bound for the probability of a simple permuted
+walk}
+
+Let \(s_1,\ldots,s_n\) be labeled nonzero planar vectors of sum zero,
+with \(n\ge3\). In a uniform permutation let \(p(s)\) be the probability
+that the resulting continuous polygon is injective up to its final
+return to its starting point. Write \(p^*(n)=\max_s p(s)\). The
+\textbf{depth} \(d\) is the least \emph{positive} number of vectors in
+an open half-plane bounded by a line through the origin, minimizing over
+oriented lines. Let \(H_j=\sum_{i=1}^j1/i\). All logarithms are natural.
+
+\begin{theorem}[Uniform vanishing; written proof]
+\label{thm:uniform-vanishing}
+\uses{thm:highdepth,prop:openness,lem:lowdepth-tools} For actual depth \(d\), the following absolute
+constants suffice: \[
+p(s)\le\frac{2d+3.2\times10^8\,d(1+\log d)H_{n-2}}{n-1},
+\qquad
+p^*(n)\le 2\times10^{10}\,\frac{(1+\log n)^{5/2}}{\sqrt n}.
+\] In particular \(p^*(n)\to0\). The constants are chosen for
+transparency. This rate does not settle the proposed upper bound
+\(2/(n-1)\).
+
+\end{theorem}
+
+\paragraph{1. A supporting chord with marked
+ends}
+
+Choose the horizontal coordinate to be a functional attaining the depth,
+augmenting it to invertible linear coordinates. Mark the \(d\) positive
+steps. For now suppose every other step is strictly leftward, the \(n\)
+cyclic vertices of each walk have distinct abscissas, and no three of
+those vertices are collinear.
+
+On the upper and lower chains of the convex hull of a simple polygon, at
+least one chain has no vertex whose incoming and outgoing polygon steps
+are both leftward. Here is a direct proof. An interior upper-chain
+vertex strictly maximizes some \(y+cx\). If both incident steps are
+leftward, in coordinates \((x,y+cx)\) their signs are \((-,+)\) followed
+by \((-,-)\), a strictly positive turn. At a lower-chain minimum the
+signs reverse vertically and the turn is strictly negative. Both
+vertices are strictly convex vertices of the polygon: its bounded
+interior is contained in its convex hull, so at a strictly exposed
+vertex the interior occupies the smaller angle. In a Jordan polygon all
+strictly convex turns have the same sign, according to which side of the
+oriented boundary contains its interior. The two configurations cannot
+coexist. The leftmost and rightmost vertices have opposite horizontal
+signs on their two incident steps. This proves the assertion (also \cref{lem:lowdepth-tools}(3)).
+
+Traverse a chain with that property from left to right in \emph{hull}
+order. The leftmost vertex has a marked outgoing polygon step; the
+rightmost has an unmarked one. Let \(Q\) be the first vertex whose
+outgoing step is unmarked and \(P\) its hull predecessor. The incoming
+step at \(Q\) and the outgoing step at \(P\) are marked. Every other
+vertex lies strictly on one side of \(PQ\). Thus the \emph{forward
+polygon arc} from \(P\) to \(Q\) starts and ends with a marked step. Its
+length \(k\) may be one, in which case these are the same step.
+
+Fix a start slot and \(1\le k<n\) before drawing the permutation.
+Conditional on the first arc's label set \(S\) and on both oriented
+cyclic orders, the two roots are independent uniforms on \(k\) and
+\(n-k\) slots. Indeed, ordered permutations on the two fixed disjoint
+label sets are independent uniforms, and each labeled cycle has as many
+linearizations as labels. The chord displacement \(w=\sum_{i\in S}s_i\)
+is fixed. Project each step \(v\) to \(\det(w,v)\). Both arcs have
+projected sum zero. A supporting chord on a specified side requires all
+intermediate heights on \emph{each} arc to be strictly on that side of
+its endpoints. A qualifying root must be the unique extremum of its
+cyclic vertex heights. Count the initial height once, omitting the
+duplicate final height. For length one the single root always satisfies
+the empty set of inequalities. Tied extrema on a longer arc allow no
+root on that side. Hence the two required roots cost at most
+\(1/[k(n-k)]\) \textbf{after} imposing any cyclic condition on the first
+arc. A maximum and a minimum give the two choices of side.
+
+\paragraph{2. The maximum of a permuted
+list}
+
+For a uniform linear ordering of fixed labeled real increments let \(M\)
+be the maximum among all prefix sums, including times zero and the full
+length. For a uniform permutation of the same labels in
+\textbf{disjoint-cycle notation}, let \(T_C\) be the sum in cycle \(C\).
+Then \(M\) and \(\sum_C (T_C)_+\) have the same law (the finite
+Bohnenblust--Spitzer identity).
+
+To prove it, first require distinct means for distinct nonempty subsets.
+For each cycle subtract its mean, then rotate to the unique maximum of
+its detrended cyclic heights. An equality of two heights would give a
+proper nonempty subarc with the cycle mean. In original coordinates the
+rotated graph lies strictly below its endpoint chord in the interior.
+Concatenate the rotated cycles in decreasing order of mean. Their chords
+form the least concave majorant: the broken line is concave, and any
+concave majorant lies above it by interpolation between the join
+vertices. Its faces recover the cycles, and conversely splitting any
+linear word at its majorant faces gives the inverse. The maximum is
+reached at the join after the positive-slope faces, with time zero
+allowed. To remove genericity, avoid the finitely many proper
+mean-equality hyperplanes by an arbitrarily small perturbation in the
+space of lists. Both statistics are continuous on each of finitely many
+permutations. Equality of expectations of every bounded continuous test
+function passes to the limit, including for atoms or ties. The empty
+list has both statistics zero.
+
+\paragraph{3. A barrier bound with
+constants}
+
+Fix \(A>0\). For every list with \(h\) designated same-sign entries of
+magnitude at least \(A\), let \(G\) be the event that \emph{all} cycle
+sums of a uniform permutation belong to \([-3A,3A]\). We show \[
+\Pr(G)\le 2\times10^7/(1+h)
+\] uniformly in the length, other entries, and total. The intermediate
+recursion is uniform in these quantities, which matters when applied to
+the random remaining list.
+
+For \(h\ge2\), fix one designated pivot in a list of size \(m\). Each
+particular set of \(l\) companions occurs in its cycle with probability
+\(l!(m-1-l)!/m!\), by counting cycles and complement permutations.
+Conditional on the set, the remaining permutation is uniform.
+Equivalently draw \(t\) uniformly on \((0,1)\) and include each other
+label independently with probability \(t\); the beta integral gives that
+same set probability. In this equivalent experiment draw the remaining
+permutation independently given the set.
+
+Put \(L=h-1\), \(x=L(1-t)\). Conditional on \(t\), the number \(H\) of
+designated labels left outside has binomial mean \(x\), and
+\(\Pr(H<x/2)\le e^{-x/8}\) since
+\(\mathbb E[2^{-H}]=(1-(1-t)/2)^L\le e^{-x/2}\) and Markov's inequality
+gives \(e^{-(1-\log2)x/2}\le e^{-x/8}\). Independently order the \(L\)
+nonpivot designated labels and include their first \(B\), where
+\(B\sim\mathrm{Bin}(L,t)\). Conditional also on that order and the other
+inclusions, the cycle sum moves monotonically by at least \(A\) per
+increase in \(B\). At most seven possible values fit in the closed
+interval of length \(6A\). Each binomial atom is bounded by
+\(1/\sqrt{Lt(1-t)}\): Fourier inversion bounds it by the average on
+\([-\pi,\pi]\) of \(|1-t+t e^{i\theta}|^L\). Using \(1-y\le e^{-y}\) on
+the squared modulus and \(\sin(|\theta|/2)\ge |\theta|/\pi\), the
+Gaussian integral gives \(\sqrt{\pi/8}/\sqrt{Lt(1-t)}\). The conditional
+probability that the pivot sum qualifies is therefore at most
+\(\min(1,7/\sqrt{tx})\).
+
+Suppose \(K(1+h)^{-a}\) is an available uniform bound for \(G\); start
+with \((a,K)=(0,1)\). On \(H\ge x/2\) the conditional remaining
+probability is at most \(2^a K(1+x)^{-a}\). Allow the complementary
+bad-count event in full. Integrating the two bounds gives \[
+\Pr(G)\le \frac8L+
+ 14\,4^a K L^{-a-1/2}
+ +\frac{14\,2^a K}{L}\int_0^L(1+x)^{-a-1/2}\,dx. \tag{1}
+\] Indeed \(\int e^{-x/8}dt\le8/L\). For \(t\le1/2\) use \(x\ge L/2\)
+and integrate \(t^{-1/2}\). For \(t\ge1/2\) the pivot-sum bound is at
+most \(14/\sqrt{1+x}\), then substitute \(dt=-dx/L\). The two events
+involving \(H\) and the pivot sum need not be independent. The argument
+conditions on the entire exposed set before bounding the remaining
+probability.
+
+Here are explicit applications of (1), using \(h+1\le3L\) for \(h\ge2\).
+
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Input \((a,K)\) & Upper bound from (1) & Valid next \((a,K)\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\((0,1)\) & \(50/\sqrt L\) & \((1/2,100)\) \\
+\((1/2,100)\) & \((2808+2000\log(1+L))/L\) & \((3/4,40000)\) \\
+\((3/4,40000)\) & \(5.5\times10^6/L\) & \((1,2\times10^7)\) \\
+\end{longtable}
+
+The middle conversion uses \(\log(1+L)\le5L^{1/4}\) for \(L\ge1\). In
+the final row the integral is at most four. Each new constant covers
+\(h=0,1\) by the probability bound one, so each iteration applies to
+lists of \emph{all} sizes.
+
+Now suppose the total \(T\) satisfies \(|T|\le2A\), and \(r\) entries
+have magnitude at least \(A\). In the cycle representation the event
+\(M\le A\) corresponds in probability to total positive parts at most
+\(A\). The total absolute negative parts then equal the total positive
+parts minus \(T\), at most \(3A\). Thus every cycle sum is in
+\([-3A,3A]\). At least \(\lceil r/2\rceil\) large entries share a sign.
+We obtain the barrier estimate \[
+\Pr(M\le A)\le \frac{4\times10^7}{1+r}. \tag{2}
+\] It also covers \(r=0\) and the empty remaining list.
+
+\paragraph{4. Endpoint pairs and the depth
+split}
+
+Fix the first arc's label set, of size \(k\ge2\), with \(u\) marks. Rank
+its marks by decreasing absolute projected increment, breaking ties by
+label. In its uniform cycle a specified ordered pair \((i,j)\) of marks
+is adjacent in that order with probability \(1/(k-1)\). Conditional on
+adjacency, rotate to put \(i,j\) first. The remaining \(k-2\) labels
+form an \textbf{unconditioned uniform linear order}. For the seam
+between \(i\) and \(j\) to be a strict maximum, their signs must be
+positive then negative. The remaining prefixes must be strictly below
+\(-z_j\), where \(z\) denotes projected increment. Put
+\(A=\max(|z_i|,|z_j|)\). If either endpoint increment is zero the strict
+event is impossible. Otherwise \(M\le A\) is necessary and the remaining
+total has magnitude at most \(2A\). At least \(b-1\) remaining entries
+have magnitude at least \(A\), where \(b\) is the better rank. This is
+still true at tied magnitudes. Negating all increments treats a minimum.
+
+For every \(b\) there are \(2(u-b)\) ordered pairs with better rank
+\(b\). By (2) and a union bound, the chance that the cycle has a
+qualifying marked seam for the specified side is at most \[
+\frac{8\times10^7}{k-1}\sum_{b=1}^{u-1}\frac{u-b}{b}
+\le \frac{8\times10^7}{k-1}u(1+\log d).
+\] The sum is empty for \(u<2\), and \(k=2\) has an empty remaining
+order. This condition concerns the \emph{unrooted} cycle. Only now
+impose the independent root factors from the supporting-chord argument above.
+
+At length one the sole step must be marked, of probability \(d/n\).
+Summing over \(n\) start slots and two sides gives \(2d/(n-1)\). For
+each \(2\le k<n\), the random subset has mean mark count \(kd/n\).
+Multiplying by \(2n/[k(n-k)]\) gives a contribution at most
+\(1.6\times10^8 d(1+\log d)/[(k-1)(n-k)]\). The sum of the reciprocal
+factors is \(2H_{n-2}/(n-1)\). This proves the depth bound under the
+generic assumptions.
+
+For an arbitrary admissible list, simple labeled orders persist under a
+sufficiently small zero-sum perturbation. Nonadjacent compact edges have
+positive separation, and adjacent nonzero edges continue to avoid
+backtracking unless they become collinear and opposite, a closed
+condition locally. Intersect these neighborhoods over the finitely many
+successful orders. In the chosen coordinates first move each zero
+horizontal component a small amount to the left and balance their total
+change in one positive component. Now all signs are strict. Within this
+open neighborhood in the zero-sum space avoid the finitely many
+hyperplanes of zero proper-subset abscissa and the determinant zeros of
+sums of two nonempty disjoint subsets with nonempty complement. Each
+latter polynomial is nonzero: assign the first two block sums to
+independent vectors and balance in the third. This gives distinct
+abscissas and forbids three collinear cyclic vertices, by taking the
+arcs between them. The perturbed list retains all original successes and
+the same \(d\) marked labels; its \emph{minimum} depth need not be
+\(d\). The counting proof used only those labels. A collinear closed
+walk in any case backtracks and has success probability zero.
+
+Finally use \cref{thm:highdepth}(3): for \(n\ge6\) any list of
+depth at least \(30\sqrt{n\log n}\) satisfies \(p(s)\le2/(n-1)\). Apply
+this criterion to the \textbf{actual minimum depth of the original
+list}. Otherwise use the depth bound with \(d\le30\sqrt{n\log n}\),
+\(d\le n\) and \(H_{n-2}\le1+\log n\). Since \(n/(n-1)\le3/2\), the
+stated uniform constant suffices. The cases \(3\le n<6\) obey it
+directly from \(p(s)\le1\). This completes the proof.
+
+
+\subsection{Two nine-step certificates and a limit on local crossing
+tests}
+
+\subsubsection{Two infeasible assignments of forbidden
+middles}
+
+Use the angular counting convention. The ray slots are
+\((0,1,2,4,6,8,12,14,16)\) on an eighteen-slot circle. Label them in
+this order from zero. Enumerate the origin-enclosing triples in
+lexicographic order and encode each middle by its zero-based index
+within the sorted triple. Each of the following words leaves 5,130
+unoriented orders after the turning and triple filters. The proposed
+nine-step ceiling is 5,040 out of 20,160. The counts concern a
+relaxation. Neither word describes a zero-sum configuration.
+
+Write \(D_{ij}=|\det(s_i,s_j)|\). In an enclosing triple the positive
+dependence has coefficients proportional to the absolute determinants of
+the opposite pairs, by the planar three-vector identity. Thus the chosen
+middle forces its opposite determinant to be maximal, allowing equality.
+
+\textbf{First word,} \texttt{20101120201120101122200220}. The choices in
+\((1,4,7)\) and \((2,4,7)\) force \(D_{14}\ge D_{17}\) and
+\(D_{27}\ge D_{24}\). The supporting lines occur in the projective order
+\(1,2,7,4\). Take same-half-turn representatives in this order so all
+forward determinants are positive. The four-vector determinant identity
+gives \[
+D_{17}D_{24}=D_{12}D_{74}+D_{14}D_{27}>D_{14}D_{27},
+\] contradicting the two comparisons. Replacing a representative by its
+opposite did not affect absolute determinants.
+
+\textbf{Second word,} \texttt{20101120101120201122200220}. Let
+\([i,v]=\det(s_i,v)\). Four choices suffice.
+
+\begin{longtable}[]{@{}lrl@{}}
+\toprule\noalign{}
+Triple & Middle & Required comparison \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\((0,3,6)\) & 6 & \(D_{03}\ge D_{06}\) \\
+\((2,3,6)\) & 6 & \(D_{32}\ge D_{36}\) \\
+\((0,5,7)\) & 5 & \(D_{70}\ge D_{75}\) \\
+\((4,7,8)\) & 4 & \(D_{78}\ge D_{74}\) \\
+\end{longtable}
+
+Set \(V=s_2+s_3+s_6\). The slot differences determine all signs:
+\([i,s_j]>0\) precisely for positive counterclockwise differences less
+than nine. The first comparison gives \([0,s_3+s_6]\ge0\), hence
+\([0,V]>0\) because \([0,s_2]>0\). The second gives
+\([3,V]=[3,s_2+s_6]\le0\). Also \(s_7=\alpha s_0-\beta s_3\), where \[
+\alpha=[7,s_3]/[0,s_3]>0,\qquad \beta=-[0,s_7]/[0,s_3]>0.
+\] Therefore \([7,V]>0\). But the other two comparisons give
+\([7,s_0+s_5]\ge0\) and \([7,s_8+s_4]\ge0\). Adding \([7,s_1]>0\) and
+\([7,s_7]=0\) makes the determinant against the complement of \(V\)
+strictly positive too. The zero-sum equation makes this impossible. This
+argument includes ties, without any margin assumption from optimization.
+
+Closure matters: write \(j_i\) for slot \(i\), put \(x_i=\ell_i\) if
+\(j_i<9\) and \(x_i=-\ell_i\) otherwise, and take
+\(s_i=(x_i,x_i(j_i\bmod9))\), where \[
+\ell=(468,585,780,1260,1260,720,1100,1620,900).
+\] All 52 comparisons in the second word are strict and all required
+angular signs hold, but the sum is \((1453,2805)\). The integer checker
+verifies each input to these statements. A fixed-slope linear program
+helped find the comparisons and is unnecessary for the contradictions.
+No full nine-step bound follows.
+
+\subsubsection{Bounded windows and total
+turning}
+
+\begin{proposition}[Bounded-window limitation; written proof]
+\label{prop:bounded-windows}
+\uses{prop:openness} For any fixed integer \(b\ge3\), there is a
+sequence of admissible lists for which the fraction of orders with
+turning number \(\pm1\) and every cyclic window of at most \(b\) steps
+simple as an open chain has positive \textbf{liminf}.
+
+\end{proposition}
+
+Take \(m\) copies of \(D=(1,0)\) and \(q\) copies each of
+\(A=(-m/(2q),1)\) and \(B=(-m/(2q),-1)\). These sum to zero. Set
+\(K=2q\) and let \(K/\sqrt m\to c>0\). The horizontal line isolates
+\(q\) steps and any nonempty strict side contains a whole directional
+group, so the depth is \(q\) once \(m\ge q\).
+
+Root an order at a distinguished rare label. The cyclic order of the
+\(K\) rare labels and the weak composition of \(m\) into the \(K\)
+ensuing gaps are independent and uniform: each combination has \(m!\)
+fillings of the labeled \(D\) slots. Select the subevent of exactly one
+empty gap, with opposite rare types at its ends, and every other gap at
+least \(b\). An isolated rare step makes zero net turn from \(D\) back
+to \(D\). The pair makes one signed full turn since \(D,A,B\) strictly
+enclose the origin. A window contains at most one rare step, or the
+adjacent opposite-type pair and no other rare step. With one rare step
+the horizontal parts are at different heights. With the pair their
+supporting intervals lie before \((0,0)\) and after \((-m/q,0)\),
+respectively, after translating the start of the pair to zero. Their
+total length is at most \(b<m/q\) eventually. They are disjoint; the two
+sloping edges meet the horizontal axis only at the designated endpoints.
+All-horizontal windows are straight. These open-window conditions
+persist under sufficiently small perturbations for each fixed list, by
+separation of nonadjacent segments and absence of adjacent backtracking.
+Turning also persists, since no consecutive directions on these orders
+are opposite. Finitely many orders and windows permit a single zero-sum
+general-position perturbation.
+
+The probability of a specified empty gap is \((K-1)/(m+K-1)\) by stars
+and bars. Conditional on this, the remaining composition is uniform.
+Subtract \(b\) from each of its \(K-1\) parts to count the allowed
+fillings. The empty gap is unique, and a uniform edge of the rare-label
+cycle joins opposite types with probability \(q/(K-1)\). The resulting
+subevent has probability \[
+\frac{Kq}{m+K-1}
+\frac{\binom{m+K-2-b(K-1)}{K-2}}{\binom{m+K-2}{K-2}}
+\longrightarrow \frac{c^2}{2}e^{-bc^2}.
+\] In the product for the ratio, the \(K-2\) factors have the form
+\(1-b(K-1)/(m+K-2-j)\), \(0\le j\le K-3\). The subtracted terms tend
+uniformly to zero, their sum to \(bc^2\) and their squared sum to zero.
+The limit follows by taking logarithms. It is the limit of this specific
+subevent. Consequently the two necessary tests alone cannot imply even
+uniform vanishing, whereas the global bound proves vanishing for the
+true success probability.
+
+
+\subsection{Intermediate estimates and finite
+diagnostics}
+
+This note verifies the earlier bounds in the chronological log. Use the
+hypotheses, notation, supporting chord and independent roots from the
+uniform-bound proof. These estimates are valid separately; only the
+stronger cycle argument is needed for the final rate.
+
+\paragraph{Spacing of cyclic maxima}
+
+For \(m\ge2\) real increments fix \(0<k<m\). A start is successful if
+time \(k\) is the unique maximum among the \(m+1\) prefix heights,
+\textbf{including both endpoints}. Extend the uncentered heights to all
+integer indices by \(F(j+m)=F(j)+T\), where \(T\) is the total. Each
+successful peak \(q\) strictly dominates the other heights in
+\([q-k,q+m-k]\). If the forward gap to the next peak were at most
+\(l=\min(k,m-k)\), both peaks would lie in each other's windows, giving
+contradictory strict inequalities. Take cyclic gaps using the periodic
+extension, which adds the same \(T\) to all heights in a window. Every
+gap is at least \(l+1\), giving at most \(\lfloor m/(l+1)\rfloor\)
+successful starts, also when there are zero or one. No zero-sum or
+distinct-increments assumption is needed.
+
+The geometry and spacing check verifies all 63,972 pairs of ternary
+words and interior indices for lengths two through eight. Its maxima and
+chosen first witnesses are fixture data, not an assertion that the bound
+is always attained.
+
+\paragraph{The unweighted chord
+count}
+
+Conditional on a uniformly chosen \(k\)-subset, its cyclic order, and
+the cyclic order of the complement, a qualifying chord on a given side
+costs at most \(1/[k(n-k)]\) in root choices. For \(k\ge2\) the first
+cycle must contain an ordered adjacent marked pair. Averaging
+\textbf{before} choosing the required roots, its expected number of such
+pairs is \(k d(d-1)/[n(n-1)]\): each of its \(k\) directed edges
+contains a uniform ordered pair of distinct labels. This counts both
+directed edges at \(k=2\). Sum the product over \(n\) start slots, two
+sides and \(2\le k<n\); then add the length-one contribution. The result
+is \[
+ p(s)\le[2d+2d(d-1)H_{n-2}]/(n-1).
+\] It gives uniform vanishing when \(d=o(\sqrt{n/\log n})\).
+
+\paragraph{An independent, weaker barrier
+argument}
+
+For a uniform cyclic subarc of a permuted \(m\)-list, take its length
+uniformly in \(0,\ldots,m-1\), independently of its start. If \(r\ge1\)
+entries have magnitude at least \(A>0\), the probability of hitting any
+prescribed interval of length \(10A\) is at most \(22\pi\sqrt{2/r}\).
+Indeed, first use a length uniform in \(0,\ldots,m\). The resulting
+uniform-subset mixture is independent Bernoulli sampling conditional on
+a uniform \(t\in(0,1)\), as follows by the beta integral. Take
+\(h\ge r/2\) of the same sign; condition on the other inclusions and
+independently order these \(h\) labels. At most eleven values of the
+binomial count fit in the interval. Use the binomial atom bound from the barrier argument above and integrate \([t(1-t)]^{-1/2}\) to get \(\pi\).
+Excluding the full length costs at most a factor of two.
+
+If the total satisfies \(|T|\le2A\), call a root good when its prefix
+maximum is at most \(A\). Conditional on a cyclic word with good
+fraction \(f\), two independent uniform roots are both good with
+probability \(f^2\). For distinct good roots, the forward sum \(S\) and
+opposite sum \(T-S\) are both at most \(A\), so \(|S|\le3A\); for
+coincident roots \(S=0\). Their cyclic difference has uniform length as
+above. Thus \((\mathbb E f)^2\le \mathbb E f^2=O(r^{-1/2})\). The
+trivial probability bound covers \(r=0\) and the empty list, giving
+\(O((1+r)^{-1/4})\) in all cases.
+
+In a \(k\)-cycle with \(u\) marks, condition on adjacency of a specified
+pair and delete it. The endpoint-rank argument in the uniform-bound proof
+gives a per-pair barrier factor \(O(i^{-1/4})\) at better rank \(i\).
+Summing \(2(u-i)\) choices per rank gives a marked-seam bound
+\(C[u(u-1)]^{7/8}/(k-1)\), interpreted as zero for \(u<2\). In detail
+the sum is \(O(u^{7/4})\) and \(u(u-1)\ge u^2/2\) for \(u\ge2\). For the
+uniform \(k\)-subset let \(U\) be its mark count. By concavity, \[
+\mathbb E[ (U(U-1))^{7/8}]\le
+ \left(k(k-1)d(d-1)/[n(n-1)]\right)^{7/8}.
+\] After the two roots and the \(2n\) choices of side and start, the
+term at \(k\ge2\) is at most \[
+ Cn[d(d-1)/(n(n-1))]^{7/8}\,[k(k-1)]^{-1/8}/(n-k).
+\] The sum of the last two length factors is \(O(n^{-1/4}(1+\log n))\).
+Up to \(n/2\) use \(1/(n-k)\le2/n\) and sum \(O(k^{-1/4})\). Above
+\(n/2\) use \([k(k-1)]^{-1/8}=O(n^{-1/4})\) and sum the harmonic terms.
+Adding the length-one term gives \(2d/(n-1)+O(d^{7/4}(1+\log n)/n)\). At
+\emph{actual} depth below \(30\sqrt{n\log n}\) this yields
+\(O(n^{-1/8}(1+\log n)^{15/8})\), while the base high-depth theorem
+handles the other inputs for \(n\ge6\).
+
+\paragraph{Limits of two counting
+arguments}
+
+In the cyclic marked-seam problem let \(2\le u\le k\), mark one
+increment \(-(u-1)\) and \(u-1\) increments \(+1\), and take all other
+increments zero. The height reaches its maximum after the final \(+1\)
+preceding the negative increment. It is a unique maximum with both
+incident steps marked exactly when that predecessor slot is marked. Its
+probability is \((u-1)/(k-1)\). Hence a bound for this isolated
+one-dimensional event cannot eliminate all mark dependence.
+
+For the specific integer fixture every one of the 720 orders rooted at
+label zero is examined by closed-segment tests. There are 184 simple
+orders. The numbers with respectively four, five, six and seven
+simplicity-preserving adjacent contractions are 10, 48, 38 and 88. This
+disproves arbitrary-vertex contraction as a preservation rule. It does
+not assert a general lower bound on the number of valid contractions.
+The check also tests strict support and both marked endpoints directly
+on each order. Over the \textbf{entire} sample the numbers of candidate
+chords at lengths one through six are 720, 144, 108, 76, 80 and 94.
+
+\begin{lemma}[Verified determinant certificates]
+\label{lem:certificates}
+\lean{Rwd.det2_pos_of_cone_signs, Rwd.not_det2_product_comparisons,
+Rwd.not_nine_step_signed_certificate, Rwd.not_nine_step_middle_comparisons, Rwd.not_first_nine_witness, Rwd.not_second_nine_witness}\leanok
+\uses{prop:equiv}
+For planar vectors $a,b,c,v$, suppose
+$a\wedge b>0$, $c\wedge b>0$, $a\wedge c<0$,
+$a\wedge v>0$, and $b\wedge v\le0$. Then $c\wedge v>0$.
+The four-line product contradiction and the signed four-comparison
+nine-step contradiction above hold with weak comparisons.
+\end{lemma}
+\begin{proof}
+The Grassmann identity gives
+$(a\wedge b)(c\wedge v)=(a\wedge c)(b\wedge v)+(a\wedge v)(c\wedge b)>0$.
+For the four-line contradiction use
+$(a\wedge c)(b\wedge d)=(a\wedge b)(c\wedge d)+(a\wedge d)(b\wedge c)$
+with positive first product and nonnegative factors in the compared products.
+For the nine-step certificate set $v=s_2+s_3+s_6$ and apply the first implication
+with $a=s_0,b=s_3,c=s_7$. Summing the complementary inequalities against $s_7$
+contradicts $\sum_i s_i=0$. The signed Lean theorem states the five strict signs and
+four weak signed inequalities explicitly. Its absolute-value version derives
+those inequalities from the four magnitude comparisons. The final two
+corollaries take the full pairwise angular-sign predicate for the slot list
+$(0,1,2,4,6,8,12,14,16)$, so the necessary signs are computed in Lean.
+This applies to all slopes and scales realizing that arrangement.
+\end{proof}
+
+\begin{lemma}[Cycle-sum confinement]
+\label{lem:cycle-confinement}
+\lean{Rwd.abs_le_three_mul_of_positive_parts}\leanok
+For a finite family of real numbers $(z_i)_{i\in T}$ and $A\ge0$, suppose
+$\sum_{i\in T}(z_i)_+\le A$ and $\sum_{i\in T}z_i\ge-2A$.
+Then $|z_i|\le3A$ for every $i\in T$.
+\end{lemma}
+\begin{proof}
+Each positive part is at most their sum, so $z_i\le A\le3A$.
+The pointwise identity $(-x)_+=(x)_+-x$ gives
+$\sum_{i\in T}(-z_i)_+=\sum_{i\in T}(z_i)_+-\sum_{i\in T}z_i\le3A$.
+Each negative part is bounded by this sum, giving $z_i\ge-3A$.
+This is the deterministic implication used after the permutation-cycle identity;
+that distributional identity and its probabilistic estimates still have written proofs.
+\end{proof}
+
 \section{Lean 4 Formalization}
 \label{sec:lean}
 
-The accompanying Lean~4 formalization (toolchain \texttt{leanprover/lean4:v4.37.0-rc1}, using Mathlib) is organized under the root library \leancode{Rwd}. Every formal definition, equivalence, invariance property, lemma, proposition, and theorem proved in Sections~2--6 (along with speed invariance in \cref{rem:reparam}, the backtracking obstruction of \cref{rem:collinear}, the $n \in \{1,2\}$ cases of \cref{rem:degenerate}, and the $\GL_2(\R)$-orbit of \cref{rem:linequiv}) has been verified by the Lean kernel with no \texttt{sorry}s, no custom axioms, and zero linter warnings under Mathlib's standard linter set. \cref{conj:main} is formalized as the open proposition \leancode{Rwd.MainConjecture} (omitting \texttt{\textbackslash leanok} in accordance with Lean blueprint conventions for unproved statements), while \cref{rem:higher,rem:frontier} are informal remarks.
+The accompanying Lean~4 formalization (toolchain \texttt{leanprover/lean4:v4.37.0-rc1}, using Mathlib) is organized under the root library \leancode{Rwd}. Every formal definition, equivalence, invariance property, lemma, proposition, and theorem proved in Sections~2--6 (along with speed invariance in \cref{rem:reparam}, the backtracking obstruction of \cref{rem:collinear}, the $n \in \{1,2\}$ cases of \cref{rem:degenerate}, and the $\GL_2(\R)$-orbit of \cref{rem:linequiv}) has been verified by the Lean kernel with no \texttt{sorry}s, no custom axioms, and zero linter warnings under Mathlib's standard linter set. \cref{conj:main} is formalized as the open proposition \leancode{Rwd.MainConjecture} (omitting \texttt{\textbackslash leanok} in accordance with Lean blueprint conventions for unproved statements), while \cref{rem:higher,rem:frontier} are informal remarks. The written and Python-assisted results in \cref{sec:research} have the proof statuses stated there; \cref{lem:certificates,lem:cycle-confinement} are additionally verified in Lean.
 
 Following the Lean blueprint standard, each formal item in this paper is tagged with \texttt{\textbackslash lean\{...\}} naming its corresponding Lean declaration(s), \texttt{\textbackslash leanok} when all listed declarations are verified in Lean without \texttt{sorry}, and \texttt{\textbackslash uses\{...\}} recording its logical dependencies. Two implementation choices keep the Lean development concise and faithful:
 \begin{itemize}[leftmargin=*,itemsep=2pt]
@@ -1286,7 +1951,12 @@ Paper Item & Module & \footnotesize Main Declaration(s) (under \leancode{Rwd.*})
 \cref{lem:badtriple} & \leancode{HighDepth} & \leancode{StepList.IsBadTriple}, \leancode{StepList.IsBadTripleOrder}, \leancode{StepList.not_isSimpleWalk_of_isBadTripleOrder}, \leancode{StepList.six_mul_card_badTriples_ge} & Verified \\[2pt]
 \cref{thm:highdepth} & \leancode{HighDepth} & \leancode{StepList.treatProb_le_of_highDepth}, \leancode{StepList.treatProb_le_exp_of_linearDepth}, \leancode{StepList.treatProb_le_two_div_of_highDepth}, \leancode{mainConjecture_iff_intermediate_depth} & Verified \\[2pt]
 \cref{lem:lowdepth-tools} & \leancode{LowDepth} & \leancode{harmonicSum}, \leancode{harmonicSum_nonneg}, \leancode{harmonicSum_mono}, \leancode{harmonicSum_le_one_add_log}, \leancode{StepList.IsGeneralPosition}, \leancode{StepList.exists_perturb_openDepth_generalPosition}, \leancode{StepList.not_isSimpleWalk_of_top_bot_left}, \leancode{card_argmax_eq_le} & Verified \\[2pt]
-\cref{thm:lowdepth} & \leancode{LowDepth} & \leancode{StepList.treatProb_le_of_closedDepth}, \leancode{StepList.treatProb_le_log_div_of_closedDepth} & Verified \\
+\cref{thm:lowdepth} & \leancode{LowDepth} & \leancode{StepList.treatProb_le_of_closedDepth}, \leancode{StepList.treatProb_le_log_div_of_closedDepth} & Verified \\[2pt]
+\cref{lem:certificates} & \leancode{Certificates} & \leancode{det2_pos_of_cone_signs}, \leancode{not_det2_product_comparisons}, \leancode{not_nine_step_signed_certificate}, \leancode{not_nine_step_middle_comparisons}, \leancode{not_first_nine_witness}, \leancode{not_second_nine_witness} & Verified \\[2pt]
+\cref{lem:cycle-confinement} & \leancode{Certificates} & \leancode{abs_le_three_mul_of_positive_parts} & Verified \\[2pt]
+\cref{thm:seven-eight} & Python & Seven- and eight-step angular enumeration and pruning & Written + exact checks \\[2pt]
+\cref{thm:uniform-vanishing} & Written proof & Cycle representation, barrier and endpoint summation & Written \\[2pt]
+\cref{prop:bounded-windows} & Written proof & Positive limiting subevent probability & Written \\
 \end{xltabular}}
 
 \end{document}
