@@ -13,6 +13,7 @@ public import Rwd.HalfPlane
 public import Rwd.DepthTwo
 public import Rwd.SmallCases
 public import Rwd.HighDepth
+public import Rwd.SpitzerBarrier
 public import Rwd.LowDepth
 
 /-!
@@ -37,8 +38,12 @@ Walked Dog*:
   lemma, sharp origin-enclosing triple lower bound, stopping-time 3-block factorization, linear-
   depth exponential decay, full confirmation of `MainConjecture` for `d ≥ 30 √(n log n)`, and
   intermediate-depth band reduction `3 ≤ d ≤ ⌊30 √(n log n)⌋`.
+* `Rwd.SpitzerBarrier`: zero-sum cyclic root uniqueness, finite Bohnenblust–Spitzer bijection
+  (`prefixMax` vs `cyclePosSum`), elementary binomial atom bound, Beta-Binomial cycle-sum exposure
+  recursion, and the uniform `O(1/(1 + r))` prefix-maximum barrier (`prefixMax_barrier_le`).
 * `Rwd.LowDepth`: harmonic sum bound, general-position perturbation, universal extremum-orientation
-  obstruction, Jarvis-march upper-hull edge lemma, universal cyclic-shift argmax bound, and all-`d`
-  low-Tukey-depth upper bounds
-  `p(s) ≤ d(d - 1)/(n - 1) + 2 d(d - 1)(2d - 1) H_n / (n - 1) ≤ 4 d³ (1 + log n) / (n - 1)`.
+  obstruction, supporting chord with marked ends (`exists_supporting_chord_marked_ends`), quadratic
+  and barrier-weighted low-Tukey-depth bounds (`treatProb_le_quad_of_closedDepth`,
+  `treatProb_le_of_closedDepth`), and unconditional uniform vanishing
+  (`treatProb_le_uniform`, `maxTreatProb_le_uniform`, `tendsto_maxTreatProb_zero`).
 -/

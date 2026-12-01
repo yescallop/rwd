@@ -28,7 +28,8 @@ The core mathematical goal is the open conjecture `Rwd.MainConjecture` (`Conject
 - `Rwd/DepthTwo.lean`: Openness of walk simplicity (`exists_pos_isSimpleWalk_of_close`), lower semicontinuity of `treatProb` (`exists_pos_treatProb_le_of_close`), closed Tukey-depth-$\le 2$ predicate and invariances (`HasClosedDepthTwo`, `HasClosedHalfPlane.hasClosedDepthTwo`, `hasClosedDepthTwo_relabel`, `hasClosedDepthTwo_mapLinear`), Closed Tukey-Depth-2 Upper Bound (`treatProb_le_of_closedDepthTwo` via 1D $H$-periodic graph charging and Klein four-group symmetry), and reduction `mainConjecture_iff_not_hasClosedDepthTwo`.
 - `Rwd/SmallCases.lean`: Confirmations for `n = 3` (`maxTreatProb_three`), `n = 4` (`exists_not_isSimpleWalk_four`, `treatProb_four_le`, `maxTreatProb_four`), `n = 5` (`StepList.IsAlternatingFive`, `pentagramPerm`, `fig8Perm`, `not_isSimpleWalk_pentagram`, `not_isSimpleWalk_fig8`, `exists_relabel_isAlternatingFive`, `treatProb_five_le`, `maxTreatProb_five`), and `n = 6` (`treatProb_six_le`, `maxTreatProb_six`), reductions `mainConjecture_iff_ge_six_and_not_hasClosedHalfPlane` and `mainConjecture_iff_ge_seven_and_not_hasClosedDepthTwo`, and explicit depth-2 maximizer `depthTwoPentagon`.
 - `Rwd/HighDepth.lean`: General closed Tukey depth (`HasClosedDepth`, `HasClosedDepth.mono`, `not_hasClosedDepth_zero`, `hasClosedDepth_one_iff`, `hasClosedDepth_two_iff`, `hasClosedDepth_relabel`, `hasClosedDepth_mapLinear`, `card_pos_det2_ge_of_not_hasClosedDepth`), universal 3-step self-intersection lemma (`IsBadTriple`, `IsBadTripleOrder`, `not_isSimpleWalk_of_isBadTripleOrder`), sharp origin-enclosing triple lower bound (`six_mul_card_badTriples_ge`), stopping-time 3-block high-depth bound (`treatProb_le_of_highDepth`), linear-depth exponential decay (`treatProb_le_exp_of_linearDepth`), full confirmation for `d ≥ 30 √(n ln n)` (`treatProb_le_two_div_of_highDepth`), and intermediate-depth band reduction (`mainConjecture_iff_intermediate_depth`).
-- `Rwd/LowDepth.lean`: Harmonic sum bounds (`harmonicSum`, `harmonicSum_nonneg`, `harmonicSum_mono`, `harmonicSum_le_one_add_log`), general-position perturbation (`IsGeneralPosition`, `exists_perturb_openDepth_generalPosition`), universal extremum-orientation ray-crossing obstruction (`not_isSimpleWalk_of_top_bot_left`), universal cyclic-shift argmax bound (`card_argmax_eq_le`), and all-$d$ low-Tukey-depth upper bounds (`treatProb_le_of_closedDepth`, `treatProb_le_log_div_of_closedDepth`).
+- `Rwd/SpitzerBarrier.lean`: Zero-sum cyclic root uniqueness (`prefixSum`, `card_negative_cyclic_roots_le_one`, `card_negative_cyclic_roots_eq_one`, `card_two_arc_negative_roots_le_one`), cycle-sum confinement (`cyclePosSum`, `prefixMax`, `AllCycleSumsBounded`, `allCycleSumsBounded_of_cyclePosSum_le`), finite Bohnenblust–Spitzer bijection (`exists_equiv_prefixMax_eq_cyclePosSum`, `card_prefixMax_le_eq_card_cyclePosSum_le`), elementary binomial atom bound and Beta integral (`binomial_atom_le`, `integral_pow_mul_one_sub_pow`), Beta–Binomial cycle-sum exposure bound (`cycleBarrierProb`, `cycleBarrierProb_le`), and uniform prefix-maximum barrier (`prefixMax_barrier_le`).
+- `Rwd/LowDepth.lean`: Harmonic sum bounds (`harmonicSum`, `harmonicSum_nonneg`, `harmonicSum_mono`, `harmonicSum_le_one_add_log`), general-position perturbation (`IsGeneralPosition`, `exists_perturb_openDepth_generalPosition`), universal extremum-orientation ray-crossing obstruction (`not_isSimpleWalk_of_top_bot_left`), supporting chord with marked ends (`exists_supporting_chord_marked_ends`), quadratic and barrier-weighted low-Tukey-depth upper bounds (`treatProb_le_quad_of_closedDepth`, `treatProb_le_of_closedDepth`), and unconditional uniform vanishing (`treatProb_le_uniform`, `maxTreatProb_le_uniform`, `tendsto_maxTreatProb_zero`).
 - `paper/rwd.tex` & `paper/rwd.pdf`: Formalization paper and compiled PDF.
 
 ## 3. Environment & Build Commands
@@ -39,21 +40,28 @@ The core mathematical goal is the open conjecture `Rwd.MainConjecture` (`Conject
   ```bash
   lake exe cache get
   ```
-- Build a single module quickly while iterating:
+- Build a single module quickly while iterating (pass `-q` to suppress spinner/progress output):
   ```bash
-  lake build Rwd.SmallCases
+  lake -q build Rwd.SmallCases
   ```
-- Full project verification:
+- Full project verification (use `--wfail` to fail on any warnings):
   ```bash
-  lake build
+  lake -q --wfail build
   ```
 
 ### LaTeX
-- A full TeX Live installation is on `PATH`. Compile inside `paper/` (run twice for `cleveref` / cross-references):
+- A full TeX Live installation is on `PATH`. Compile inside `paper/` (run twice for `cleveref` / cross-references), suppressing routine TeX stdout and checking the log for diagnostics:
   ```bash
-  cd paper && pdflatex -interaction=nonstopmode -halt-on-error rwd.tex && pdflatex -interaction=nonstopmode -halt-on-error rwd.tex
+  cd paper && pdflatex -interaction=nonstopmode -halt-on-error rwd.tex >/dev/null && pdflatex -interaction=nonstopmode -halt-on-error rwd.tex >/dev/null
+  grep -nE 'Warning|Overfull|Underfull|Missing character|^!' paper/rwd.log || true
   ```
 - Clean temporary LaTeX build files (`paper/rwd.aux`, `paper/rwd.log`, `paper/rwd.out`, etc.) before finishing, leaving `paper/rwd.tex` and `paper/rwd.pdf` tidy.
+
+### Output & Token Hygiene
+- Always pass `-q` (or `--no-ansi`) to `lake` so interactive progress spinners do not flood logs or context.
+- When inspecting command logs or build outputs, filter with `grep` (e.g., `grep -nE 'error:|warning:'` or small `-A` context) rather than reading raw logs from line 1.
+- Suppress verbose `pdflatex` stdout and inspect `paper/rwd.log` via targeted `grep`.
+- For large source files or git diffs, check `git diff --stat` or `grep -n` first and read only the needed line ranges.
 
 ## 4. Lean 4.37 + Mathlib Coding Standards
 
@@ -76,12 +84,12 @@ Because `lakefile.toml` enables `weak.linter.mathlibStandardSet = true` and Math
 - **Ambient space**: `Rwd.Plane := ℝ × ℝ` (coordinate pairs). Keep proofs coordinate-friendly (`ext <;> simp <;> ring`, `det2`) and prefer affine/algebraic arguments over unnecessary trigonometry.
 - **Indexing**: Lean uses `0`-based `Fin n` whereas `paper/rwd.tex` uses `1`-based `[n] = {1, …, n}`. Be careful when translating step indices (`0, 1, …, n - 1` vs. `1, 2, …, n`) and waypoint indices (`0, 1, …, n`).
 - **Preimage counts**: `StepList.IsSimpleWalk` uses `Set.encard` (`ℕ∞`) so infinite preimages (e.g., backtracking) automatically fail without separate finiteness proofs.
-- **Reusable tools for future work (e.g., intermediate Tukey-depth band $3 \le d \le \lfloor 30\sqrt{n\ln n}\rfloor$ and asymptotic gap $[n^{1/3}, n^{1/2}]$)**:
+- **Reusable tools for future work (e.g., exact `2/(n-1)` in the intermediate Tukey-depth band $3 \le d \le \lfloor 30\sqrt{n\ln n}\rfloor$)**:
   - Use `StepList.isSimpleWalk_iff_pairwise_disjoint_halfOpen` or `StepList.isSimpleWalk_iff_closedStepSeg_inter` rather than working directly with `Set.encard`.
   - Use `StepList.exists_pos_treatProb_le_of_close` together with `StepList.exists_perturb_openDepth_generalPosition` to perturb degenerate boundary configurations into general position (`StepList.IsGeneralPosition`) without decreasing `treatProb`.
   - Use `StepList.treatProb_mapLinear` to normalize linear functionals or linearly independent steps via `GL₂(ℝ)`.
   - Use `StepList.treatProb_eq_cyclicOrdering_ratio` and `StepList.card_cyclicOrdering` to work on the $(n - 1)!/2$ unoriented cyclic orderings.
-  - Use `mainConjecture_iff_intermediate_depth` to assume `7 ≤ n`, `¬ s.HasClosedDepth 2`, and `s.HasClosedDepth ⌊30 √(n ln n)⌋`, and combine `StepList.not_isSimpleWalk_of_twoChain_cross`, `StepList.not_isSimpleWalk_of_isBadTripleOrder`, `StepList.not_isSimpleWalk_of_top_bot_left`, and `card_argmax_eq_le`.
+  - Use `mainConjecture_iff_intermediate_depth` to assume `7 ≤ n`, `¬ s.HasClosedDepth 2`, and `s.HasClosedDepth ⌊30 √(n ln n)⌋`, and combine `StepList.not_isSimpleWalk_of_twoChain_cross`, `StepList.not_isSimpleWalk_of_isBadTripleOrder`, `StepList.not_isSimpleWalk_of_top_bot_left`, `StepList.exists_supporting_chord_marked_ends`, `exists_equiv_prefixMax_eq_cyclePosSum`, and `prefixMax_barrier_le`.
 
 ## 6. Keeping LaTeX and Lean Synchronized
 
