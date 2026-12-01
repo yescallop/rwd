@@ -4,7 +4,8 @@
 *.ilean
 *.trace
 
-# LaTeX auxiliary and intermediate build files
+# LaTeX build outputs and auxiliary files
+paper/rwd.pdf
 *.aux
 *.bbl
 *.bcf
@@ -33,6 +34,10 @@
 *-blx.bib
 _minted*/
 auto/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
 
 # Editor and OS files
 *~

@@ -20,10 +20,12 @@ The repository is structured as a Lean 4 / Lake project at the root (for first-c
 
 ```text
 .
-├── AGENTS.md              # Guide and conventions for AI agents working on this repo
+├── .github/
+│   └── PULL_REQUEST_TEMPLATE.md # Trunk vs. exploration PR checklist
+├── AGENTS.md              # Concise guide and conventions for AI agents and contributors
 ├── README.md              # Project overview and build instructions
 ├── LICENSE                # Apache 2.0 license
-├── .gitignore             # Ignores for Lean/Lake, LaTeX aux files, and editors
+├── .gitignore             # Ignores for Lean/Lake, LaTeX aux files, Python caches, editors
 ├── lean-toolchain         # Pinned Lean 4 toolchain matching Mathlib (v4.37.0-rc1)
 ├── lakefile.toml          # Lake configuration with Mathlib dependency and linters
 ├── lake-manifest.json     # Locked dependency revisions
@@ -39,9 +41,13 @@ The repository is structured as a Lean 4 / Lake project at the root (for first-c
 │   ├── HighDepth.lean     # General Tukey depth, 3-step crossings, d ≥ 30√(n ln n) bound
 │   ├── SpitzerBarrier.lean # Finite Bohnenblust–Spitzer bijection & Beta–Binomial exposure barrier
 │   └── LowDepth.lean      # Supporting chords, O(d(1+ln d)H_{n-2}/n) bound, uniform p*(n) → 0
-└── paper/
-    ├── rwd.tex            # Formalization paper with Lean blueprint-style references
-    └── rwd.pdf            # Compiled PDF
+├── paper/
+│   └── rwd.tex            # Formalization paper with Lean blueprint-style references (PDF built locally)
+├── notes/
+│   ├── README.md          # Conventions for informal proofs, reviews, and scratch scripts
+│   └── FRONTIER.md        # Live proved frontier, open targets, dead ends, and research log
+└── scripts/
+    └── check.py           # Automated gate: Lean/LaTeX/README sync, build, axioms, PDF check
 ```
 
 ## Formalization Status
@@ -99,6 +105,16 @@ cd paper
 pdflatex -interaction=nonstopmode -halt-on-error rwd.tex
 pdflatex -interaction=nonstopmode -halt-on-error rwd.tex
 ```
+
+### Automated Verification
+
+Run the full verification gate (1-to-1 Lean/LaTeX/README sync, pure ASCII & line-length hygiene, `lake -q --wfail build`, kernel `#print axioms` audit on all paper declarations, and clean `pdflatex` compilation):
+
+```bash
+python3 scripts/check.py
+```
+
+For ongoing mathematical exploration, open targets, and known barriers/dead ends, see [notes/FRONTIER.md](notes/FRONTIER.md) and [AGENTS.md](AGENTS.md).
 
 ---
 
