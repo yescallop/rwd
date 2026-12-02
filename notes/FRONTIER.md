@@ -9,18 +9,17 @@ Live status sheet for **The Problem of the Randomly Walked Dog** (`Rwd.MainConje
 | Lower bound (all $n \ge 3$) | $p^*(n) \ge 2/(n-1)$, open cone of maximizers around $s^{(n)}$ | `Conjecture`, `HalfPlane` |
 | Small $n$ | Exact $p^*(n) = 2/(n-1)$ for $n \in \{3, 4, 5, 6\}$; depth-$2$ maximizer at $n = 5$ | `SmallCases` |
 | Closed Tukey depth $d \le 2$ | Exact $p(s) \le 2/(n-1)$ for all $n \ge 3$ | `HalfPlane`, `DepthTwo` |
-| High depth $d \ge 30\sqrt{n\ln n}$ | Exact $p(s) \le 2/(n-1)$ (and exponential decay for $d = \Omega(n)$) | `HighDepth` |
-| Low depth (all $n \ge 3, d \ge 1$) | $p(s) \le (2d + 2d(d-1)H_{n-2})/(n-1)$ and $p(s) \le (2d + 3.2\times 10^8\, d(1+\ln d)H_{n-2})/(n-1)$ | `SpitzerBarrier`, `LowDepth` |
-| Unconditional asymptotic | $p^*(n) \le 2\times 10^{10}(1+\ln n)^{5/2}/\sqrt{n} \to 0$ | `LowDepth` |
+| High depth $d \ge 4\sqrt{n\ln n}$ | Exact $p(s) \le 2/(n-1)$ via size-bias swap coupling $p(s) \le \exp(-\frac{65}{972}\frac{d(d+1)}{n-1})$ | `HighDepth` |
+| Low depth (all $n \ge 3$) | $p(s) \le (2d + 4d H_{n-2})/(n-1)$ ($d \ge 1$) and fixed-depth $O_d(1/n)$: $p(s) \le 2d(3 + \ln(d(d-1)))/(n-1)$ ($d \ge 3$) | `LowDepth` |
+| Unconditional asymptotic | $p^*(n) \le 80(1+\ln n)/\sqrt{n} \to 0$ (via triple-contraction $\times$ supporting chords) | `LowDepth` |
 
 ## 2. Open Targets (Prioritized)
 
 1. **Main open math target — exact $p(s) \le 2/(n-1)$ in the intermediate band**:
-   $n \ge 7$ and closed Tukey depth $3 \le d \le \lfloor 30\sqrt{n\ln n}\rfloor$ (verified trunk; informally tightened to $d < 4\sqrt{n\ln n}$). Scalable all-$n$ arguments—including exact all-$n$ depth $d = 3$—are top priority over case-by-case small-$n$ enumeration.
+   $n \ge 7$ and closed Tukey depth $3 \le d \le \lfloor 4\sqrt{n\ln n}\rfloor$. Scalable all-$n$ arguments—including exact all-$n$ depth $d = 3$—are top priority over case-by-case small-$n$ enumeration.
 2. **Main open asymptotic target — break the $1/\sqrt{n}$ power barrier unconditionally**:
-   Prove $p^*(n) \le C n^{-1/2 - \delta}$ for some explicit $\delta > 0$ (ideally $O(\mathrm{polylog}(n)/n)$ or $O(1/n)$). Informally reduced to $80(1+\ln n)/\sqrt{n}$ unconditionally and $O_d(1/n)$ at every fixed depth $d$.
+   Prove $p^*(n) \le C n^{-1/2 - \delta}$ for some explicit $\delta > 0$ (ideally $O(\mathrm{polylog}(n)/n)$ or $O(1/n)$). Verified trunk now has $80(1+\ln n)/\sqrt{n}$ unconditionally and $O_d(1/n)$ at every fixed depth $d$.
 3. **High-value Lean formalization queue (`PROVED-INFORMAL` → trunk)**:
-   - **Scalar gap-swap & triple contraction** ([marked-maximum-gap-swap.md](2026-12-02-marked-maximum-gap-swap.md), [disjoint-triples-and-supporting-chords.md](2026-12-02-disjoint-triples-and-supporting-chords.md)): replaces the heavy 3,600-line `SpitzerBarrier` machinery for the uniform bound with a ~15-line swap lemma, giving $p(s) \le (2d + 4d H_{n-2})/(n-1)$, exact $2/(n-1)$ for $d \ge 4\sqrt{n\ln n}$, fixed-depth $O_d(1/n)$ ($2d(3+\ln(d(d-1)))/(n-1)$), and $p^*(n) \le 80(1+\ln n)/\sqrt{n}$.
    - **Depth-$2$ strictness for all $n \ge 6$** ([drift-windows-and-depth-two.md](2026-12-02-drift-windows-and-depth-two.md)): resolves Open Target #3 (Remark 5.10) at depth $2$ with $p(s) \le \frac{2}{n-1} - \frac{1}{(n-1)(n-2)(n-3)(n-4)}$.
    - **All-list $\mathrm{GL}_2(\mathbb{R})$-invariant directional-variance bound** ([directional-variance.md](2026-12-01-directional-variance.md)): $p(s) \le 32 e^{-cK}$ ($K = 1/\max_i s_i^T Q^{-1} s_i$) plus deletion form.
 
@@ -45,6 +44,7 @@ Append concise one-line entries (newest first) for merged breakthroughs, open no
 
 | Date | Area | Status | Summary |
 | :--- | :--- | :--- | :--- |
+| 2026-12-02 | High/low depth & asymptotics | `FORMALIZED` | Formalized size-bias swap coupling ($d \ge 4\sqrt{n\ln n}$), sharp scalar marked-maximum gap-swap ($p(s) \le (2d+4dH_{n-2})/(n-1)$, retiring `SpitzerBarrier`), hull-carrying fixed-depth $O_d(1/n)$ ($2d(3+\ln(d(d-1)))/(n-1)$), and triple-contraction $\times$ supporting chords ($p^*(n) \le 80(1+\ln n)/\sqrt{n}$) in `Rwd.HighDepth` & `Rwd.LowDepth`. |
 | 2026-12-02 | Simultaneous hull witnesses | `PROVED-INFORMAL` | [Angular cuts and disjoint arcs](2026-12-02-simultaneous-hull-witnesses.md) builds two shallow markings with edge-disjoint hull arcs, a log-free tangent bound when $\|M_1\cap M_2\|\le 1$, and an exact one-run conditional polynomial factorization at arbitrary depth $d$ (with sharp $\le 4$ routing at $d=3$). |
 | 2026-12-02 | Marked maxima and hull span | `PROVED-INFORMAL` | [Swapping gaps at the maximum](2026-12-02-marked-maximum-gap-swap.md) proves the sharp scalar marked-seam bound $(u-1)/(k-1)$, fixed-depth $O_d(1/n)$ bound $2d(3+\ln(d(d-1)))/(n-1)$ for $d\ge 3$, unconditional $p^*(n)\le 80(1+\ln n)/\sqrt{n}$, and a sharp $\Omega((\ln n)/\sqrt{n})$ chord+triple witness. |
 | 2026-12-02 | Triple avoidance and supporting chords | `PROVED-INFORMAL` | [Disjoint triples and supporting chords](2026-12-02-disjoint-triples-and-supporting-chords.md) tightens the exact high-depth threshold to $d\ge 4\sqrt{n\ln n}$, multiplies triple avoidance with supporting chords, and gives a sharp $d\sim\sqrt{n}$ distant-crossing window obstruction. |

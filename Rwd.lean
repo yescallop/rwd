@@ -13,7 +13,6 @@ public import Rwd.HalfPlane
 public import Rwd.DepthTwo
 public import Rwd.SmallCases
 public import Rwd.HighDepth
-public import Rwd.SpitzerBarrier
 public import Rwd.LowDepth
 
 /-!
@@ -35,15 +34,13 @@ Walked Dog*:
   `MainConjecture` to `n ≥ 6` (depth `≥ 2`) and `n ≥ 7` (depth `≥ 3`), and the explicit depth-2
   maximizer `depthTwoPentagon`.
 * `Rwd.HighDepth`: general closed Tukey depth `HasClosedDepth`, universal 3-step self-intersection
-  lemma, sharp origin-enclosing triple lower bound, stopping-time 3-block factorization, linear-
-  depth exponential decay, full confirmation of `MainConjecture` for `d ≥ 30 √(n log n)`, and
-  intermediate-depth band reduction `3 ≤ d ≤ ⌊30 √(n log n)⌋`.
-* `Rwd.SpitzerBarrier`: zero-sum cyclic root uniqueness, finite Bohnenblust–Spitzer bijection
-  (`prefixMax` vs `cyclePosSum`), elementary binomial atom bound, Beta-Binomial cycle-sum exposure
-  recursion, and the uniform `O(1/(1 + r))` prefix-maximum barrier (`prefixMax_barrier_le`).
+  lemma, sharp origin-enclosing triple lower bound, size-bias swap coupling on disjoint triples,
+  linear-depth exponential decay, full confirmation of `MainConjecture` for `d ≥ 4 √(n log n)`,
+  and intermediate-depth band reduction `3 ≤ d ≤ ⌊4 √(n log n)⌋`.
 * `Rwd.LowDepth`: harmonic sum bound, general-position perturbation, universal extremum-orientation
-  obstruction, supporting chord with marked ends (`exists_supporting_chord_marked_ends`), quadratic
-  and barrier-weighted low-Tukey-depth bounds (`treatProb_le_quad_of_closedDepth`,
-  `treatProb_le_of_closedDepth`), and unconditional uniform vanishing
+  obstruction, hull-carrying supporting chord with marked ends, zero-sum cyclic root uniqueness,
+  sharp marked-maximum gap-swap inequality (`card_markedEnds_negRoot_le`), linear-in-depth and
+  fixed-depth `O_d(1/n)` bounds (`treatProb_le_of_closedDepth`, `treatProb_le_fixedDepth`), and
+  random triple-contraction multiplication giving `maxTreatProb n ≤ 80 (1 + log n) / √n → 0`
   (`treatProb_le_uniform`, `maxTreatProb_le_uniform`, `tendsto_maxTreatProb_zero`).
 -/

@@ -106,7 +106,7 @@
 \maketitle
 
 \begin{abstract}
-We present a mathematical formalization and partial resolution of the \emph{Problem of the Randomly Walked Dog}: given $n \ge 3$ nonzero planar vectors summing to zero, a walk traverses them in a uniformly random order and succeeds if the resulting continuous closed polygonal path has no self-intersections. We establish equivalent topological and segment-based characterizations of simplicity, record its symmetries (including $\GL_2(\R)$-invariance and dihedral reduction), and verify the conjectured lower bound $p^*(n) \ge 2/(n-1)$ for all $n \ge 3$. For the exact conjecture $p^*(n) = 2/(n-1)$ (\cref{conj:main}), we prove the upper bound $p(s) \le 2/(n-1)$ for all lists of closed Tukey depth $d \le 2$ (alongside an open cone of maximizers around $s^{(n)}$ and a depth-$2$ maximizer at $n = 5$), confirm the conjecture for $n \in \{3, 4, 5, 6\}$, and establish $p(s) \le 2/(n-1)$ for all $d \ge 30\sqrt{n\ln n}$ via local $3$-step crossings, reducing \cref{conj:main} to $n \ge 7$ and $3 \le d \le \lfloor 30\sqrt{n\ln n}\rfloor$. In the complementary low-depth regime, combining supporting chords with the finite Bohnenblust--Spitzer bijection and a Beta--Binomial cycle-exposure barrier gives $p(s) \le (2d + 3.2 \times 10^8\, d(1 + \ln d) H_{n-2})/(n-1)$ uniformly for all $n \ge 3$ and $d \ge 1$. Balancing the high- and low-depth bounds proves the unconditional uniform vanishing bound $p^*(n) \le 2 \times 10^{10}(1 + \ln n)^{5/2}/\sqrt{n} \to 0$. Every formal result proved here is machine-checked without \texttt{sorry} in Lean~4 using Mathlib and cross-referenced via standard Lean blueprint macros.
+We formalize and partially resolve the \emph{Problem of the Randomly Walked Dog}: given $n \ge 3$ nonzero planar vectors summing to zero, a walk traverses them in a uniformly random order and succeeds if its continuous closed polygonal path has no self-intersections. We establish equivalent characterizations of simplicity, record $\GL_2(\R)$-invariance and dihedral reduction, and verify the conjectured lower bound $p^*(n) \ge 2/(n-1)$. For the exact conjecture $p^*(n) = 2/(n-1)$ (\cref{conj:main}), we prove $p(s) \le 2/(n-1)$ for all lists of closed Tukey depth $d \le 2$ (with an open cone of maximizers and a depth-$2$ maximizer at $n = 5$), confirm $n \in \{3, 4, 5, 6\}$, and prove $p(s) \le \exp(-\frac{65}{972}\frac{d(d+1)}{n-1})$ via a size-bias swap coupling on disjoint triples, confirming \cref{conj:main} for $d \ge 4\sqrt{n\ln n}$ and reducing it to $n \ge 7$ with $3 \le d \le \lfloor 4\sqrt{n\ln n}\rfloor$. In the low-depth regime, a sharp marked-maximum gap-swap lemma gives $p(s) \le (2d + 4d H_{n-2})/(n-1)$ and, via hull-carrying supporting chords, the fixed-depth bound $p(s) \le 2d(3 + \ln(d(d-1)))/(n-1)$ for $d \ge 3$. Multiplying disjoint triple-contraction with supporting chords yields $p^*(n) \le 80(1 + \ln n)/\sqrt{n} \to 0$ unconditionally. Every proved result is machine-checked without \texttt{sorry} in Lean~4 using Mathlib.
 \end{abstract}
 
 \section{Informal Problem and Conjecture}
@@ -986,7 +986,7 @@ The following informal computational observations illuminate the remaining open 
 \section{Scalable All-\texorpdfstring{$n$}{n} Bounds and Unconditional Uniform Vanishing}
 \label{sec:scalable}
 
-The depth-$2$ phase transition noted in \cref{rem:higher} shows that case-by-case extensions in $n$ or fiberwise charging in fixed depth~$d$ rapidly hit a combinatorial barrier. In this section we develop two genuinely scalable, all-$n$ frameworks parameterized by the general closed Tukey depth~$d$ of the step list $s \in \calA_n$: a \emph{high-depth} local-crossing theory (\leancode{Rwd.HighDepth}) that confirms \cref{conj:main} for all $d \ge 30\sqrt{n\ln n}$, and a \emph{low-depth} supporting-chord and cycle-exposure theory (\leancode{Rwd.SpitzerBarrier}, \leancode{Rwd.LowDepth}) that achieves a near-linear bound $O(d(1 + \ln d) H_{n-2}/n)$ uniformly across all~$d$. Balancing the two regimes at $d = \lceil 30\sqrt{n\ln n}\rceil$ closes the asymptotic gap completely and proves unconditional uniform vanishing $p^*(n) \to 0$.
+The depth-$2$ phase transition noted in \cref{rem:higher} shows that case-by-case extensions in $n$ or fiberwise charging in fixed depth~$d$ rapidly hit a combinatorial barrier. In this section we develop two scalable, all-$n$ frameworks parameterized by the general closed Tukey depth~$d$ of $s \in \calA_n$: a \emph{high-depth} local-crossing theory (\leancode{Rwd.HighDepth}) driven by a size-bias swap coupling on disjoint $3$-step blocks, confirming \cref{conj:main} for all $d \ge 4\sqrt{n\ln n}$; and a \emph{low-depth} supporting-chord theory (\leancode{Rwd.LowDepth}) driven by an elementary marked-maximum gap-swap lemma, yielding $p(s) \le (2d + 4d H_{n-2})/(n-1)$ for all $d \ge 1$ and the fixed-depth bound $p(s) \le 2d(3 + \ln(d(d-1)))/(n-1)$ for all $d \ge 3$. Multiplying disjoint triple-contraction with supporting chords then establishes the sharp unconditional bound $p^*(n) \le 80(1 + \ln n)/\sqrt{n} \to 0$.
 
 \begin{definition}[General closed Tukey depth and directional depth]
 \label{def:tukeydepth}
@@ -1061,240 +1061,202 @@ By the directional-depth hypothesis, every $j \in P$ has at least $d'$ elements 
 For every pair $(j, x)$ with $j \in P$, $x \in S \setminus L$, and $s_j \wedge s_x > 0$, we have $s_i \wedge s_x \le 0$: if $s_i \wedge s_x < 0$ then $s_x \wedge s_i > 0$ so $\{i, j, x\}$ positively spans $\R^2$; if $s_i \wedge s_x = 0$ then $s_x = r s_i$ with $r < 0$ (since $0 < s_j \wedge s_x = -r(s_i \wedge s_j)$ and $s_i \wedge s_j > 0$), so $s_i$ and $s_x$ are opposite and $\{i, j, x\}$ is again bad. Moreover, $i \notin L$, $j \in L$, and $x \in S \setminus (L \cup \{i\})$ (as $s_j \wedge s_i < 0 < s_j \wedge s_x$), so the map $(j, x) \mapsto \{i, j, x\}$ is injective. Thus every $i \in S$ belongs to at least $\frac{1}{2} d'(d' + 1)$ bad triples in~$S$. Summing over all $i \in S$ counts each bad triple $3$ times, giving $6 \cdot |\{t \in \binom{S}{3} : t \text{ is bad}\}| \ge |S|\, d'(d' + 1)$.
 \end{proof}
 
-Combining \cref{lem:badtriple} with a stopping-time $3$-block factorization over the first $K := \lfloor n/6 \rfloor$ disjoint consecutive $3$-step blocks yields explicit, non-asymptotic bounds across the entire high-depth regime.
+Combining \cref{lem:badtriple} with a size-bias swap coupling on the first $t := \lfloor n/3 \rfloor$ disjoint consecutive $3$-step blocks yields a single-term sub-Gaussian tail across the entire high-depth regime, completely avoiding hypergeometric suffix conditioning.
 
-\begin{theorem}[High Tukey-Depth Upper Bound, Linear-Depth Exponential Decay, and Band Reduction]
+\begin{theorem}[Size-Bias Swap Coupling, High-Depth Exponential Decay, and Band Reduction]
 \label{thm:highdepth}
-\lean{Rwd.StepList.treatProb_le_of_highDepth, Rwd.StepList.treatProb_le_exp_of_linearDepth, Rwd.StepList.treatProb_le_two_div_of_highDepth, Rwd.mainConjecture_iff_intermediate_depth}
+\lean{Rwd.StepList.sum_two_thirds_pow_badBlockCount_le, Rwd.StepList.treatProb_le_of_highDepth, Rwd.StepList.treatProb_le_exp_of_linearDepth, Rwd.StepList.treatProb_le_two_div_of_highDepth, Rwd.mainConjecture_iff_intermediate_depth}
 \leanok
 \uses{prop:collinear-opp, thm:depth2, thm:six, def:tukeydepth, lem:badtriple}
-Let $n \ge 6$, $d \ge 1$, and $s \in \calA_n$. Suppose $s$ has Tukey depth at least~$d$ (i.e., $s$ fails closed Tukey depth at most $d - 1$).
+Let $n \ge 4$, $d \ge 1$, and $s \in \calA_n$.
 \begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*,itemsep=2pt]
-  \item \textup{(General High-Depth Bound)} We have
+  \item \textup{(Disjoint-Block MGF via Size-Bias Swap Coupling)} For any $t \in \mathbb{N}$ with $3t \le n$, let $X(\pi)$ denote the number of blocks $r \in \{0, \dots, t - 1\}$ whose unordered step triple $\{\pi(3r+1), \pi(3r+2), \pi(3r+3)\}$ is bad, and let $B := |\{u \in \binom{[n]}{3} : u \text{ is bad}\}|$. Then
   \[
-    p(s) \;\le\; \frac{2n}{2^{\lfloor d/6 \rfloor}}
-    + \exp\!\left(-\frac{(\lfloor d/6 \rfloor + 1)(\lfloor d/6 \rfloor + 2)\lfloor n/6 \rfloor}{3 n^2}\right).
+    \mathbb{E}_{\pi \sim \Unif(S_n)}\!\left[\left(\frac{2}{3}\right)^{X(\pi)}\right]
+    \;\le\; \exp\!\left(-\frac{65\, t B}{54\, n(n - 1)(n - 2)}\right).
   \]
-  \item \textup{(Linear-Depth Exponential Decay)} If $d \ge \alpha n$ for some $\alpha > 0$, then
+  \item \textup{(General High-Depth Bound)} If $s$ has Tukey depth at least~$d$ (i.e., $s$ fails closed Tukey depth at most $d - 1$), then
   \[
-    p(s) \;\le\; 4n\,\exp\!\left(-\frac{\ln 2}{6}\,\alpha n\right)
-    + \exp\!\left(-\frac{\alpha^2}{1188}\, n\right).
+    p(s) \;\le\; \exp\!\left(-\frac{65}{972}\,\frac{d(d + 1)}{n - 1}\right).
   \]
-  \item \textup{(Confirmation of \cref{conj:main} for $d \ge 30\sqrt{n \ln n}$)} If $d \ge 30\sqrt{n \ln n}$, then
+  \item \textup{(Linear-Depth Exponential Decay)} If $s$ has Tukey depth $d \ge \alpha n$ for some $\alpha > 0$, then
+  \[
+    p(s) \;\le\; \exp\!\left(-\frac{65}{972}\,\alpha^2 n\right).
+  \]
+  \item \textup{(Confirmation of \cref{conj:main} for $d \ge 4\sqrt{n \ln n}$)} If $s$ has Tukey depth $d \ge 4\sqrt{n \ln n}$, then
   \[
     p(s) \;\le\; \frac{2}{n - 1}.
   \]
-  \item \textup{(Intermediate-Depth Band Reduction)} \cref{conj:main} is equivalent to proving $p(s) \le \frac{2}{n - 1}$ for every integer $n \ge 7$ and every $s \in \calA_n$ whose Tukey depth lies in the intermediate band $3 \le d \le \lfloor 30\sqrt{n \ln n}\rfloor$ (i.e., failing closed Tukey depth at most~$2$ while having closed Tukey depth at most $\lfloor 30\sqrt{n\ln n}\rfloor$).
+  \item \textup{(Intermediate-Depth Band Reduction)} \cref{conj:main} is equivalent to proving $p(s) \le \frac{2}{n - 1}$ for every integer $n \ge 7$ and every $s \in \calA_n$ whose Tukey depth lies in the intermediate band $3 \le d \le \lfloor 4\sqrt{n \ln n}\rfloor$ (i.e., failing closed Tukey depth at most~$2$ while having closed Tukey depth at most $\lfloor 4\sqrt{n\ln n}\rfloor$).
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
 \leanok
-(1)~If $s$ is collinear, then $p(s) = 0$ by \cref{prop:collinear-opp}(1). Otherwise, by \cref{def:tukeydepth}, every step $i \in [n]$ has left half-plane $H_i := \{j \in [n] : s_i \wedge s_j > 0\}$ of cardinality $|H_i| \ge d$. Set $K := \lfloor n/6 \rfloor \ge 1$ and $d' := \lfloor d/6 \rfloor + 1$, and consider the first $K$ disjoint consecutive $3$-step blocks $B_t(\pi) := (\pi(3t+1), \pi(3t+2), \pi(3t+3))$ ($0 \le t < K$). Note that after drawing all $K$ blocks, at least $n - 3K \ge n/2$ steps remain in the suffix $S_K(\pi) := \{\pi(3K+1), \dots, \pi(n)\}$.
-
-Define the ``well-balanced suffix'' event $G := \{\pi \in S_n : \forall i \in [n],\; |S_K(\pi) \cap H_i| \ge d'\}$. Fix $i \in [n]$, choose a $d$-element subset $H'_i \subseteq H_i$, and write $m := n - 3K \ge n/2$ and $a_j := \binom{d}{j}\binom{n - d}{m - j}$. For every $k$ with $k + 1 \le \lfloor d/3 \rfloor$, we have $2(k + 1) \le d - k$ and $(n - d) - (m - k - 1) \le m - k$, which gives $2 a_k \le a_{k+1}$ directly in~$\mathbb{N}$. Summing geometrically yields $\sum_{j=0}^{\lfloor d/6 \rfloor} a_j \le 2 a_{\lfloor d/6 \rfloor}$, while iterating $2 a_k \le a_{k+1}$ across $\lfloor d/6 \rfloor$ steps and applying Vandermonde's identity gives $2^{\lfloor d/6 \rfloor} a_{\lfloor d/6 \rfloor} \le a_{\lfloor d/3 \rfloor} \le \binom{n}{m}$. Since $S_K(\pi)$ is a uniformly random $m$-subset of $[n]$, it follows that
+(1)~Write $\mu := \mathbb{E}[X] = t B / \binom{n}{3} = 6 t B / (n(n-1)(n-2))$ and $f(\theta) := \mathbb{E}[e^{-\theta X}]$ for $\theta \in [0, \ln(3/2)]$. For each fixed block $r \in \{0, \dots, t - 1\}$ and bad triple $u = \{a, b, c\}$, define a deterministic swap coupling $\pi \mapsto \pi'$ on $S_n$ by taking the $3$-element set $I_r(\pi) := \{\pi(3r+1), \pi(3r+2), \pi(3r+3)\}$, matching the elements of $I_r(\pi) \setminus u$ in ascending order with the elements of $u \setminus I_r(\pi)$ in ascending order, and swapping each matched pair in $\pi$. This moves $u$ into block~$r$ while modifying at most $3$ other blocks $r' \neq r$ (the at most $3$ blocks containing elements of $u \setminus I_r(\pi)$). Moreover, every $\sigma \in S_n$ having $I_r(\sigma) = u$ has identical preimage multiplicity $\binom{n}{3}$ under the swap map (counted by the overlap size $|I_r(\pi) \cap u| \in \{0, 1, 2, 3\}$), so as $\pi \sim \Unif(S_n)$ and $(r, u)$ is chosen uniformly among pairs with $u$ bad, the distribution of $\pi'$ is the exact size-biased law of $\pi$ weighted by $X(\pi)$. Because block $r$ and at most $3$ other blocks change, $X(\pi') \le X(\pi) + 4$; hence for every $\theta \ge 0$,
 \[
-  \Pr_{\pi}\bigl(|S_K(\pi) \cap H_i| < d'\bigr)
-  \;\le\; \Pr_{\pi}\bigl(|S_K(\pi) \cap H'_i| \le \lfloor d/6 \rfloor\bigr)
-  = \frac{1}{\binom{n}{m}}\sum_{j=0}^{\lfloor d/6 \rfloor} a_j
-  \;\le\; \frac{2}{2^{\lfloor d/6 \rfloor}}.
+  -f'(\theta)
+  = \mathbb{E}\bigl[X e^{-\theta X}\bigr]
+  = \mu\,\mathbb{E}\bigl[e^{-\theta X(\pi')}\bigr]
+  \;\ge\; \mu\, e^{-4\theta}\,\mathbb{E}\bigl[e^{-\theta X(\pi)}\bigr]
+  = \mu\, e^{-4\theta}\, f(\theta).
 \]
-Union-bounding over all $i \in [n]$ gives $\Pr(\pi \notin G) \le 2n / 2^{\lfloor d/6 \rfloor}$.
+Integrating $-(\ln f)'(\theta) \ge \mu e^{-4\theta}$ over $\theta \in [0, \ln(3/2)]$ gives
+\begin{align*}
+  \mathbb{E}\!\left[\left(\frac{2}{3}\right)^X\right]
+  &= f(\ln(3/2))
+  \;\le\; \exp\!\left(-\mu \int_0^{\ln(3/2)} e^{-4\theta}\,d\theta\right) \\
+  &= \exp\!\left(-\frac{1 - (2/3)^4}{4}\,\mu\right)
+  = \exp\!\left(-\frac{65}{324}\,\mu\right).
+\end{align*}
+Substituting $\mu = \frac{6 t B}{n(n-1)(n-2)}$ yields $\frac{65}{324}\mu = \frac{65 t B}{54 n(n-1)(n-2)}$, proving~(1). (In Lean, the differential inequality is proved directly via the Fundamental Theorem of Calculus on $\theta \mapsto \ln f(\theta) + \frac{\mu}{4}(1 - e^{-4\theta})$.)
 
-Now bound the remaining event: $\pi \in G$ and $\gamma_{s,\pi}$ is simple. By \cref{lem:badtriple}(1), every simple walk avoids bad triple orderings on all $K$ blocks $B_0, \dots, B_{K-1}$. Because $S_K(\pi) \subseteq S_t(\pi) := \{\pi(3t+1), \dots, \pi(n)\}$ for every $t < K$, any permutation $\pi \in G$ has $|S_t(\pi) \cap H_i| \ge d'$ for every $i \in S_t(\pi)$ at every step $t = 0, 1, \dots, K - 1$. Conditioning inductively on the prefix $(\pi(1), \dots, \pi(3t))$, the next $3$-step block $B_t$ is a uniformly random ordered triple drawn from the remaining $m_t := n - 3t \le n$ steps $S_t$. By \cref{lem:badtriple}(2), $S_t$ contains at least $\frac{1}{6} m_t d'(d' + 1)$ bad triples, and by \cref{lem:badtriple}(1) each bad triple contributes at least $2$ bad ordered triples out of $m_t(m_t - 1)(m_t - 2) \le m_t n^2$. Hence the conditional probability that block $B_t$ avoids a bad triple ordering is at most
+(2)~If $s$ is collinear, $p(s) = 0$ by \cref{prop:collinear-opp}(1). Otherwise set $t := \lfloor n/3 \rfloor$, so $3t \ge n - 2$. Average the indicator of simplicity over the group $G := S_3^t$ acting independently on the first $t$ consecutive $3$-step blocks of $\pi$: by \cref{lem:badtriple}(1), every bad block has at least $2$ of its $6$ internal orderings forbidden, leaving at most $4^X 6^{t - X} = 6^t (2/3)^X$ surviving elements of~$G$ in the orbit of~$\pi$. Hence $p(s) \le \mathbb{E}[(2/3)^X]$. Combining~(1) with $6B \ge n d(d + 1)$ (\cref{def:tukeydepth} and \cref{lem:badtriple}(2)) and $3t \ge n - 2$ gives
 \[
-  1 - \frac{2 \cdot \frac{1}{6} m_t d'(d' + 1)}{m_t(m_t - 1)(m_t - 2)}
-  \;\le\; 1 - \frac{d'(d' + 1)}{3 n^2}
-  \;\le\; \exp\!\left(-\frac{d'(d' + 1)}{3 n^2}\right).
+  \frac{65\, t B}{54\, n(n - 1)(n - 2)}
+  \;\ge\; \frac{65 \cdot (n - 2) \cdot n d(d + 1)}{54 \cdot 3 \cdot 6 \cdot n(n - 1)(n - 2)}
+  = \frac{65}{972}\,\frac{d(d + 1)}{n - 1}.
 \]
-Multiplying across all $K$ blocks by induction yields
-\[
-  \Pr\bigl(\pi \in G \text{ and } \gamma_{s,\pi} \text{ is simple}\bigr)
-  \;\le\; \exp\!\left(-\frac{d'(d' + 1) K}{3 n^2}\right),
-\]
-and adding $\Pr(\pi \notin G) \le 2n / 2^{\lfloor d/6 \rfloor}$ establishes~(1).
 
-(2)~Substitute $\lfloor d/6 \rfloor \ge d/6 - 1 \ge \alpha n / 6 - 1$, $\lfloor d/6 \rfloor + 1 \ge \alpha n / 6$, and $\lfloor n/6 \rfloor \ge n/11$ (valid for all $n \ge 6$) into~(1), noting $3 \cdot 6^2 \cdot 11 = 1188$.
+(3)~Immediate from~(2) using $d(d + 1) \ge d^2 \ge \alpha^2 n^2$ and $n / (n - 1) > 1$.
 
-(3)~If $s$ is collinear, $p(s) = 0 \le 2/(n-1)$. Otherwise $d \le n$ (by \cref{def:tukeydepth}) and $n \ge 6$ implies $\ln n > 1$, so $30\sqrt{n} \le 30\sqrt{n\ln n} \le d \le n$ forces $n \ge 900$. For $n \ge 900$ we have $3\ln n \le \sqrt{n\ln n}$, $\ln 2 \ge 1/2$, $\lfloor d/6 \rfloor \ge 14\ln n$, and $\lfloor n/6 \rfloor \ge n/7$, whence $2^{\lfloor d/6 \rfloor} \ge n^3 \ge 2n^2$ and
-\[
-  \frac{(\lfloor d/6 \rfloor + 1)(\lfloor d/6 \rfloor + 2)\lfloor n/6 \rfloor}{3 n^2}
-  \ge \frac{(d/6)^2 (n/7)}{3 n^2}
-  = \frac{d^2}{756 n}
-  \ge \frac{900 n \ln n}{756 n}
-  > \ln n.
-\]
-Thus both terms in~(1) are at most $1/n$, yielding $p(s) \le 2/n \le 2/(n-1)$.
+(4)~For $n \ge 4$ and $d \ge 4\sqrt{n\ln n}$, we have $d(d + 1) \ge d^2 \ge 16 n \ln n$ and $65 \cdot 16 = 1040 > 972$, so $\frac{65}{972}\frac{d(d + 1)}{n - 1} \ge \frac{1040}{972}\frac{n}{n - 1}\ln n > \ln n > \ln\frac{n - 1}{2}$, whence~(2) yields $p(s) \le \exp(-\ln\frac{n-1}{2}) = \frac{2}{n - 1}$.
 
-(4)~Immediate from \cref{thm:six} and~(3) applied to $k := \lfloor 30\sqrt{n\ln n} \rfloor$: if $s$ fails closed Tukey depth at most~$k$, then $d := k + 1 \ge 30\sqrt{n\ln n}$ and~(3) yields $p(s) \le 2/(n-1)$.
+(5)~Immediate from \cref{thm:six} and~(4) applied to $k := \lfloor 4\sqrt{n\ln n} \rfloor$: if $s$ fails closed Tukey depth at most~$k$, then $d := k + 1 > 4\sqrt{n\ln n}$ and~(4) yields $p(s) \le 2/(n - 1)$.
 \end{proof}
 
-\subsection{Low Tukey Depth: Supporting Chords, Finite Bohnenblust--Spitzer, and Cycle-Exposure Barriers}
+\subsection{Low Tukey Depth: Supporting Chords and the Sharp Marked-Maximum Gap-Swap Lemma}
 
-In the complementary low-depth regime, we decouple planar geometry from one-dimensional permutation probability. On the geometric side, every simple general-position walk of depth $d$ carries a strictly supporting convex-hull chord whose forward arc begins and ends with marked ($x > 0$) steps---without excluding adjacent marked steps.
+In the complementary low-depth regime, we decouple planar geometry from one-dimensional permutation probability. On the geometric side, every simple general-position walk of depth $d$ carries a strictly supporting convex-hull chord whose forward arc begins and ends with marked ($x > 0$) steps---and choosing the hull chain matching the polygon's orientation forces the complementary arc to carry both horizontal extrema.
 
-\begin{lemma}[Harmonic Bound, General-Position Perturbation, Extremum-Orientation Obstruction, and Supporting Chord with Marked Ends]
+\begin{lemma}[Harmonic Bound, General-Position Perturbation, Extremum-Orientation Obstruction, and Supporting Chords]
 \label{lem:lowdepth-tools}
-\lean{Rwd.harmonicSum, Rwd.harmonicSum_nonneg, Rwd.harmonicSum_mono, Rwd.harmonicSum_le_one_add_log, Rwd.StepList.IsGeneralPosition, Rwd.StepList.exists_perturb_openDepth_generalPosition, Rwd.StepList.not_isSimpleWalk_of_top_bot_left, Rwd.StepList.exists_supporting_chord_marked_ends}
+\lean{Rwd.harmonicSum, Rwd.harmonicSum_nonneg, Rwd.harmonicSum_mono, Rwd.harmonicSum_le_one_add_log, Rwd.StepList.IsGeneralPosition, Rwd.StepList.exists_perturb_openDepth_generalPosition, Rwd.StepList.not_isSimpleWalk_of_top_bot_left, Rwd.StepList.exists_supporting_chord_marked_ends, Rwd.StepList.exists_supporting_chord_marked_ends_hull}
 \leanok
 \uses{prop:equiv, prop:sym}
 \begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*,itemsep=2pt]
   \item \textup{(Harmonic Sum)} Define $H_m := \sum_{k=1}^m \frac{1}{k}$ (\leancode{Rwd.harmonicSum}). Then $H_m \ge 0$ is monotone in $m$ and satisfies $H_m \le 1 + \ln m$ for every $m \ge 1$.
   \item \textup{(General-Position Perturbation)} Call $s \in \calA_n$ in \emph{general position} (\leancode{Rwd.StepList.IsGeneralPosition}) if every nonempty proper subset sum has nonzero $x$- and $y$-coordinates and any two disjoint nonempty subsets whose union is proper have linearly independent sums. For any $n \ge 3$, $1 \le d < n$, $\delta > 0$, and $s \in \calA_n$ with $(s_i)_1 > 0$ for $1 \le i \le d$ and $(s_i)_1 \le 0$ for $d < i \le n$, there exists a general-position list $s' \in \calA_n$ within $\delta$ of $s$ in every coordinate such that $(s'_i)_1 > 0$ for $1 \le i \le d$ and $(s'_i)_1 < 0$ for $d < i \le n$.
   \item \textup{(Universal Extremum-Orientation Obstruction)} Let $n \ge 3$ and let $s \in \calA_n$ be in general position. For any permutation $\pi \in S_n$, suppose there exist indices $k_{\mathrm{top}}, k_{\mathrm{bot}} \in \{0, 1, \dots, n - 1\}$ and slopes $c_1, c_2 \in \R$ such that $v_{k_{\mathrm{top}}}$ is the unique strict maximizer of $y + c_1 x$ among all waypoints $v_0, \dots, v_{n-1}$ of $\gamma_{s,\pi}$, $v_{k_{\mathrm{bot}}}$ is the unique strict minimizer of $y + c_2 x$ among all waypoints, and all four incident steps at $v_{k_{\mathrm{top}}}$ and $v_{k_{\mathrm{bot}}}$ point strictly leftward ($(s)_1 < 0$). Then $\gamma_{s,\pi}$ is not simple.
-  \item \textup{(Supporting Chord with Marked Ends)} Let $n \ge 3$, let $s \in \calA_n$ be in general position with $(s_i)_1 > 0$ for $1 \le i \le d$ and $(s_i)_1 < 0$ for $d < i \le n$, and suppose $\gamma_{s,\pi}$ is simple. Then there exist distinct vertex indices $p, q \in \{0, \dots, n - 1\}$ such that $(v_p)_1 < (v_q)_1$, both the outgoing step from $v_p$ and the incoming step to $v_q$ are marked ($\pi(p + 1) \le d$ and $\pi(q) \le d$, indexing cyclically), and all remaining $n - 2$ waypoints lie strictly on one side of the oriented chord $v_q - v_p$: either $(v_q - v_p) \wedge (v_j - v_p) < 0$ for all $j \notin \{p, q\}$, or $(v_q - v_p) \wedge (v_j - v_p) > 0$ for all $j \notin \{p, q\}$.
+  \item \textup{(Supporting Chord with Marked Ends and Hull-Carrying Complementary Arc)} Let $n \ge 3$, let $s \in \calA_n$ be in general position with $(s_i)_1 > 0$ for $1 \le i \le d$ and $(s_i)_1 < 0$ for $d < i \le n$, and suppose $\gamma_{s,\pi}$ is simple. Then there exist distinct vertex indices $p, q \in \{0, \dots, n - 1\}$ such that $(v_p)_1 < (v_q)_1$, both the outgoing step from $v_p$ and the incoming step to $v_q$ are marked ($\pi(p + 1) \le d$ and $\pi(q) \le d$, indexing cyclically), and all remaining $n - 2$ waypoints lie strictly on one side of the oriented chord $v_q - v_p$: either $(v_q - v_p) \wedge (v_j - v_p) < 0$ for all $j \notin \{p, q\}$, or $(v_q - v_p) \wedge (v_j - v_p) > 0$ for all $j \notin \{p, q\}$. Moreover (\leancode{Rwd.StepList.exists_supporting_chord_marked_ends_hull}), $(p, q)$ can be chosen so that the complementary arc from $v_q$ back to $v_p$ carries both the leftmost and rightmost waypoints of $\gamma_{s,\pi}$, yielding
+  \[
+    \sum_{i=1}^d (s_i)_1
+    \;\le\; d \sum_{j \in \mathrm{Comp}(p, q)} \bigl|(s_{\pi(j)})_1\bigr|,
+  \]
+  where $\mathrm{Comp}(p, q)$ indexes the steps along the complementary arc from $v_q$ to $v_p$.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
 \leanok
-(1)~Follows by induction on $m \ge 1$ using $\frac{1}{k+1} \le \ln(k+1) - \ln k$ (which rearranges to $1 - \frac{1}{k+1} = \frac{k}{k+1} \le \exp(-\frac{1}{k+1})$ via $1 + u \le e^u$).
+(1)--(3) are proved by elementary induction ($\frac{1}{k+1} \le \ln(k+1) - \ln k$), geometric-moment perturbation $w_i = (3^{i-1}, 3^{n(i-1)})$, and horizontal ray-crossing parity $\chi(q) \in \mathbb{F}_2$ against the barrier $R_{\mathrm{bot}} \cup B \cup R_{\mathrm{top}}$ (locally constant off the barrier, equal to $1$ near $v_0 + \varepsilon_1 (v_1 - v_0)$ and $0$ near $v_b - \varepsilon_2 (v_b - v_{b-1})$, contradicting constancy along the disjoint arc~$A$).
 
-(2)~First shift the $x$-coordinates of steps $1, \dots, d$ by $+\frac{n-d}{d}\varepsilon$ and steps $d+1, \dots, n$ by $-\varepsilon$ (for small $\varepsilon > 0$) to preserve zero sum while making $(s_i)_1 < 0$ strictly for $i > d$. Next add $t \cdot w$ for $t > 0$ along the zero-sum geometric-moment perturbation $w_i := (3^{i-1}, 3^{n(i-1)})$ ($1 \le i < n$), $w_n := -\sum_{i=1}^{n-1} w_i$. Because $3^k > \sum_{j < k} 3^j$, every proper subset sum of $w$ has nonzero coordinates and every disjoint pair of nonempty subsets with proper union has linearly independent sums in $w$ (by comparing dominant $3^{n j}$ powers in $\det_2$). Hence each forbidden linear or quadratic condition in $t$ has at most $2$ roots; picking $t > 0$ outside the resulting finite union of roots and small enough to preserve the $\delta$-ball and strict $x$-signs produces $s'$.
+(4)~For the basic supporting chord, call a vertex $v_k$ an \emph{interior downward vertex} if both incident steps have $x < 0$. By~(3), a simple walk cannot have interior downward vertices on both the strict upper hull and strict lower hull; reflecting $y \mapsto -y \in \GL_2(\R)$ if needed, no interior downward vertex lies on the upper hull, and Jarvis march starting at the unique leftmost vertex $v_{k_L}$ advances across upper-hull edges with marked outgoing steps until it reaches a vertex $v_q$ whose incoming step is marked and outgoing step is downward, producing $(p, q)$.
 
-(3)~By cyclic-shift invariance (\cref{prop:sym}(3)), shift $k_{\mathrm{top}}$ to $0$ (so $v_0 = \0$). Since the two leftward incident steps at $v_0$ give $(v_1)_1 < (v_0)_1 < (v_{n-1})_1$ while simultaneous strict maximality of $y + c_1 x$ and strict minimality of $y + c_2 x$ at $v_0$ would force $(c_2 - c_1)((v_j)_1 - (v_0)_1) > 0$ for all $j \neq 0$, we must have $k_{\mathrm{bot}} \neq 0$; write $b := k_{\mathrm{bot}} \in \{1, \dots, n - 1\}$. Assume for contradiction that $\gamma_{s,\pi}$ is simple, and form the piecewise-linear barrier $\Lambda$ consisting of the downward vertical ray $R_{\mathrm{bot}} := \{(v_b)_1\} \times (-\infty, (v_b)_2]$, the walk arc $B$ from $v_b$ to $v_n = v_0$, and the upward vertical ray $R_{\mathrm{top}} := \{(v_0)_1\} \times [(v_0)_2, +\infty)$.
-
-For any $q \in \R^2 \setminus \Lambda$, let $\chi(q) \in \mathbb{F}_2$ be the parity of the number of half-open crossings of $\Lambda$ by the horizontal ray $(q_1, +\infty) \times \{q_2\}$ (counting a segment $[u, w]$ iff $q_2$ lies strictly between $u_2, w_2$ or equals $\max(u_2, w_2)$ with the intersection strictly to the right of $q_1$). Because all waypoints of $B$ have distinct $y$-coordinates (by general position), $\chi(q)$ is locally constant on $\R^2 \setminus \Lambda$---even as $q_2$ crosses a vertex height $(v_k)_2$, where the parity jump of $[v_{k-1}, v_k]$ cancels that of $[v_k, v_{k+1}]$---and therefore constant along any closed segment disjoint from $\Lambda$.
+For the stronger hull-carrying complementary-arc property, we assign a global orientation $\mathrm{oddLeft} \in \{\mathrm{false}, \mathrm{true}\}$ to any general-position simple closed polygon $P = (V_0, \dots, V_{m-1})$ via the horizontal ray-crossing parity $\chi_P(q) \in \mathbb{F}_2$ of~$P$ itself:
 \begin{itemize}[leftmargin=*,itemsep=2pt]
-  \item Choose $q_1 := v_0 + \varepsilon_1 (v_1 - v_0)$ just after $v_0$ along the first edge. Since $(v_1 - v_0)_1 < 0$, we have $(q_1)_1 < (v_0)_1$, and for $\varepsilon_1 > 0$ small enough the upward vertical segment from $q_1$ to $( (q_1)_1, M )$ (above all vertices) stays in the strict half-space $y + c_1 x > \max_{j \neq 0}( (v_j)_2 + c_1 (v_j)_1 )$ and avoids the final edge $[v_{n-1}, v_0]$ (which lies in $x \ge (v_0)_1 > (q_1)_1$ because $(v_0 - v_{n-1})_1 < 0$). Hence $\chi(q_1) = \chi((q_1)_1, M) = 1$ (crossing only $R_{\mathrm{top}}$).
-  \item Symmetrically, choose $q_2 := v_b - \varepsilon_2 (v_b - v_{b-1})$ just before $v_b$. Since $(v_b - v_{b-1})_1 < 0$, we have $(q_2)_1 > (v_b)_1$, and the downward vertical segment from $q_2$ to $((q_2)_1, -M)$ avoids $B$ (including its first edge $[v_b, v_{b+1}]$, which lies in $x \le (v_b)_1 < (q_2)_1$) and both rays, giving $\chi(q_2) = \chi((q_2)_1, -M) = 0$.
-  \item On the other hand, by simplicity of $\gamma_{s,\pi}$ and strict extremality of $v_0$ and $v_b$, the walk arc $A$ from $q_1$ to $q_2$ along edges $1, \dots, b$ is completely disjoint from $\Lambda$, forcing $\chi(q_1) = \chi(q_2)$---a contradiction.
+  \item $\chi_P$ is locally constant off $P$, equals $0$ outside every supporting half-space of~$P$, and flips across every edge $e_k = V_{k+1} - V_k$.
+  \item Connecting the midpoint of $e_k$ to the midpoint of $e_{k+1}$ around $V_{k+1}$ via the two-segment offset $V_{k+1} + \delta(e_{k+1} - e_k)$ shows that the left-side parity ($\det_2(e_k, \cdot) > 0$) is a single global constant $\mathrm{oddLeft}(P)$ across all $m$ edges.
+  \item At every vertex $V_k$ strictly exposed by a linear functional $\ell$, moving along $\delta(u - w)$ (where $u = V_k - V_{k-1}$ and $w = V_{k+1} - V_k$, so $\ell(u - w) > 0$) reaches $\chi_P = 0$ and connects directly to the $-\det_2(u, w)$ side of edge $u$; hence $\mathrm{oddLeft}(P) = \mathrm{true} \implies u \wedge w > 0$ and $\mathrm{oddLeft}(P) = \mathrm{false} \implies u \wedge w < 0$.
 \end{itemize}
-
-(4)~Call a vertex $v_k$ an \emph{interior downward vertex} if both incident steps have $x < 0$. By~(3), a simple walk $\gamma_{s,\pi}$ cannot simultaneously have an interior downward vertex as a strict upper-hull extreme point and another interior downward vertex as a strict lower-hull extreme point. By reflecting $y \mapsto -y \in \GL_2(\R)$ (which preserves general position and marked steps while reversing the sign of $\det_2$), we may assume that no interior downward vertex is a strict upper-hull extreme point. Start Jarvis march at the unique leftmost vertex $v_{k_L}$, whose outgoing step necessarily moves rightward (hence is marked). At each upper-hull vertex $v_k$ with a marked outgoing step, $v_k$ cannot be the unique rightmost vertex $v_{k_R}$ (whose outgoing step moves leftward), so the vertex $v_{k'}$ strictly to the right of $v_k$ maximizing the slope $\frac{(v_j)_2 - (v_k)_2}{(v_j)_1 - (v_k)_1}$ is a strict upper-hull extreme point with $(v_{k'} - v_k) \wedge (v_j - v_k) < 0$ for all $j \notin \{k, k'\}$. Either $v_{k'}$ has a marked outgoing step (in which case we advance to $k'$, strictly shrinking the set of vertices to the right), or its outgoing step is downward, in which case the upper-hull exclusion forces its incoming step to be marked, terminating with $(p, q) = (k, k')$.
+Reflecting $y \mapsto -y$ if $\mathrm{oddLeft}(P) = \mathrm{true}$ flips all determinants and reduces to the clockwise case $\mathrm{oddLeft}(P) = \mathrm{false}$. In this case, every upper-hull vertex satisfies $u \wedge w < 0$, which rules out interior downward vertices ($u_1, w_1 < 0$ at an upper-hull vertex gives $u \wedge w > 0$) and yields an upper-hull edge $(p, q)$ with marked ends via Jarvis march. If any strictly exposed vertex $v_x$ of $P$ lay strictly inside the forward arc $p \to q$, closing that arc with the chord $v_q \to v_p$ would form a simple sub-polygon $W$ of length $\ge 3$ all of whose vertices lie strictly to the left of the closing edge $v_q \to v_p$, forcing $\mathrm{oddLeft}(W) = \mathrm{true}$ and $u \wedge w > 0$ at $v_x$---contradicting $u \wedge w < 0$ in~$P$. Hence both the unique $x$-minimum $v_{k_L}$ and unique $x$-maximum $v_{k_R}$ lie on the complementary arc $q \to p$ (endpoints inclusive), so
+\[
+  \sum_{i=1}^d (s_i)_1
+  \;\le\; d \max_{1 \le i \le d} (s_i)_1
+  \;\le\; d\bigl((v_{k_R})_1 - (v_{k_L})_1\bigr)
+  \;\le\; d \sum_{j \in \mathrm{Comp}(p, q)} \bigl|(s_{\pi(j)})_1\bigr|. \qedhere
+\]
 \end{proof}
 
-Projecting a supporting chord onto the normal to its displacement vector $w := v_q - v_p$ reduces walk simplicity to two coupled one-dimensional zero-sum random walks whose proper prefix sums stay strictly negative. Controlling the first arc with sharp $O(d \ln d)$ dependence (rather than $O(d^2)$) requires a universal, scale-invariant bound on the probability that a random permutation of arbitrary real numbers keeps all prefix sums below a threshold $A > 0$. We establish this in \leancode{Rwd.SpitzerBarrier} via four self-contained probabilistic and combinatorial ingredients.
+Projecting a supporting chord onto the normal to its displacement vector $w := v_q - v_p$ reduces walk simplicity to two coupled one-dimensional zero-sum random walks whose proper prefix sums stay strictly negative. Remarkably, the first-arc marked-endpoint counting problem has a sharp, completely elementary solution via a single gap-swap involution at the global maximum of prefix sums.
 
-\begin{lemma}[Zero-Sum Cyclic Roots, Finite Bohnenblust--Spitzer Bijection, and Uniform Prefix-Maximum Barrier]
-\label{lem:spitzer-barrier}
-\lean{Rwd.prefixSum, Rwd.card_negative_cyclic_roots_le_one, Rwd.card_negative_cyclic_roots_eq_one, Rwd.card_two_arc_negative_roots_le_one, Rwd.cyclePosSum, Rwd.prefixMax, Rwd.AllCycleSumsBounded, Rwd.allCycleSumsBounded_of_cyclePosSum_le, Rwd.exists_equiv_prefixMax_eq_cyclePosSum, Rwd.card_prefixMax_le_eq_card_cyclePosSum_le, Rwd.binomial_atom_le, Rwd.integral_pow_mul_one_sub_pow, Rwd.cycleBarrierProb, Rwd.cycleBarrierProb_le, Rwd.prefixMax_barrier_le}
+\begin{lemma}[Zero-Sum Cyclic Roots and Sharp Marked-Maximum Gap-Swap Lemma]
+\label{lem:gap-swap}
+\lean{Rwd.prefixSum, Rwd.card_negative_cyclic_roots_le_one, Rwd.card_markedEnds_negRoot_le}
 \leanok
-Let $m \ge 1$ and $x \in \R^m$. For $\sigma \in S_m$ and $0 \le j \le m$, write $S_j(x, \sigma) := \sum_{i=1}^j x_{\sigma(i)}$ (\leancode{Rwd.prefixSum}), $M(x, \sigma) := \max_{0 \le j \le m} S_j(x, \sigma)$ (\leancode{Rwd.prefixMax}), and $C_+(x, \sigma) := \sum_{C \in \mathrm{Cyc}(\sigma)} \max\bigl(\sum_{i \in C} x_i, 0\bigr)$ (\leancode{Rwd.cyclePosSum}), where $\mathrm{Cyc}(\sigma)$ is the partition of $[m]$ into disjoint cycles of~$\sigma$ (including fixed points).
+Let $k \ge 2$ and let $z \in \R^k$ satisfy $\sum_{i=1}^k z_i = 0$. For $\tau \in S_k$ and $0 \le j \le k$, write $S_j(z, \tau) := \sum_{i=1}^j z_{\tau(i)}$ (\leancode{Rwd.prefixSum}).
 \begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*,itemsep=2pt]
-  \item \textup{(Zero-Sum Cyclic Root Uniqueness)} If $\sum_{i=1}^m x_i = 0$ and $\tau \in S_m$, then at most one cyclic shift $\tau_r(i) := \tau(i + r \bmod m)$ ($r \in \mathbb{Z}/m\mathbb{Z}$) satisfies $S_j(x, \tau_r) < 0$ for all $1 \le j < m$, with equality if the cyclic heights $S_a(x, \tau)$ are pairwise distinct. Consequently, any pair of zero-sum cycles admits at most one ordered pair of strictly negative roots, and at most $(m - 1)!$ permutations $\sigma \in S_m$ have all proper prefix sums strictly negative.
-  \item \textup{(Finite Bohnenblust--Spitzer Identity and Cycle Confinement)} There exists a bijection $\Phi \colon S_m \to S_m$ such that $M(x, \Phi(\sigma)) = C_+(x, \sigma)$ for every $\sigma \in S_m$; in particular,
+  \item \textup{(Zero-Sum Cyclic Root Uniqueness)} For any $\tau \in S_k$, at most one cyclic shift $\tau_r(i) := \tau(i + r \bmod k)$ ($r \in \mathbb{Z}/k\mathbb{Z}$) satisfies $S_j(z, \tau_r) < 0$ for all $1 \le j < k$. In particular, at most $(k - 1)!$ permutations in $S_k$ have all proper prefix sums strictly negative.
+  \item \textup{(Sharp Marked-Maximum Gap-Swap Bound)} For every subset $M \subseteq [k]$,
   \[
-    \bigl|\{\sigma \in S_m : M(x, \sigma) \le A\}\bigr|
-    = \bigl|\{\sigma \in S_m : C_+(x, \sigma) \le A\}\bigr|
-    \qquad \text{for every } A \in \R.
+    \bigl|\{\tau \in S_k : \tau(1) \in M,\; \tau(k) \in M,\; \forall\, 1 \le j < k,\; S_j(z, \tau) < 0\}\bigr|
+    \;\le\; (|M| - 1)_+\,(k - 2)!,
   \]
-  Moreover, if $A \ge 0$, $C_+(x, \sigma) \le A$, and $\sum_{i=1}^m x_i \ge -2A$, then every cycle $C \in \mathrm{Cyc}(\sigma)$ satisfies $\bigl|\sum_{i \in C} x_i\bigr| \le 3A$ (\leancode{Rwd.AllCycleSumsBounded}).
-  \item \textup{(Elementary Binomial Atom Bound and Beta Integral)} For all integers $L \ge 1$ and $0 \le b \le L$ and every $t \in (0, 1)$,
-  \[
-    \binom{L}{b} t^b (1 - t)^{L - b}
-    \;\le\; \frac{1}{\sqrt{L t (1 - t)}}.
-  \]
-  Furthermore, for all $a, b \in \mathbb{N}$, $\int_0^1 t^a (1 - t)^b\,dt = \frac{a!\,b!}{(a + b + 1)!}$.
-  \item \textup{(Cycle-Sum Exposure Bound and Uniform Prefix-Maximum Barrier)} Let $Q(x, A)$ (\leancode{Rwd.cycleBarrierProb}) denote the fraction of permutations $\sigma \in S_m$ whose cycles all satisfy $\bigl|\sum_{i \in C} x_i\bigr| \le 3A$. For any $A > 0$ and any subset $D \subseteq [m]$ with $x_i \ge A$ for all $i \in D$,
-  \[
-    Q(x, A) \;\le\; \frac{2 \times 10^7}{1 + |D|}.
-  \]
-  Consequently, for any $A > 0$ and $r \in \mathbb{N}$ such that $\bigl|\sum_{i=1}^m x_i\bigr| \le 2A$ and $\bigl|\{i \in [m] : |x_i| \ge A\}\bigr| \ge r$,
-  \[
-    \Pr_{\sigma \sim \Unif(S_m)}\!\bigl(M(x, \sigma) \le A\bigr)
-    \;\le\; \frac{4 \times 10^7}{1 + r}.
-  \]
+  where $(u - 1)_+ := \max(u - 1, 0)$.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
 \leanok
-(1)~Since $\sum_{i=1}^m x_i = 0$, the shifted prefix sum satisfies $S_j(x, \tau_r) = S_{r + j \bmod m}(x, \tau) - S_r(x, \tau)$. Thus all proper prefix sums of $\tau_r$ are strictly negative if and only if $r$ is the unique strict global maximizer of $a \mapsto S_a(x, \tau)$, which occurs for at most one $r$ (and exactly one when heights are distinct). Double-counting cyclic shifts gives $m \cdot |\{\sigma : \forall\, 1 \le j < m,\; S_j(x, \sigma) < 0\}| \le m!$.
+(1)~Since $\sum_{i=1}^k z_i = 0$, $S_j(z, \tau_r) = S_{r + j \bmod k}(z, \tau) - S_r(z, \tau)$, so all proper prefix sums of $\tau_r$ are strictly negative if and only if $r$ is the unique strict global maximizer of $a \mapsto S_a(z, \tau)$, which occurs for at most one~$r$.
 
-(2)~First suppose all nonempty subsets of $[m]$ have distinct means $\bar{x}_I := \frac{1}{|I|}\sum_{i \in I} x_i$. Given $\sigma \in S_m$, list its cycles $C_1, \dots, C_q$ in strictly decreasing order of mean $\bar{x}_{C_1} > \dots > \bar{x}_{C_q}$, rotate each cycle to start at its unique element maximizing the prefix-mean sequence along that cycle, and concatenate the rotated cycles into a permutation $\Phi(\sigma) \in S_m$. Because every proper prefix of the rotated cycle $C_r$ has mean strictly exceeding $\bar{x}_{C_r}$ and $\bar{x}_{C_1} > \dots > \bar{x}_{C_q}$, the first cycle $C_1$ is recovered uniquely as the shortest nonempty prefix of $\Phi(\sigma)$ achieving the global minimum prefix mean; iterating peels off $C_1, \dots, C_q$ uniquely and proves injectivity (hence bijectivity) of $\Phi$. Moreover, because every rotated cycle starts at a local valley of prefix sums shifted by its mean, the running maximum $M(x, \Phi(\sigma))$ is achieved precisely at the boundary between the positive-sum and negative-sum cycles, giving $M(x, \Phi(\sigma)) = C_+(x, \sigma)$. For arbitrary $x \in \R^m$ with ties, perturb $x^{(\varepsilon)}_i := x_i + \varepsilon (m + 1)^{-i}$ for $\varepsilon > 0$ small enough that all subset means become distinct while preserving the strict ordering of both $M(x, \cdot)$ and $C_+(x, \cdot)$; by the pigeonhole principle on the finite set of bijections $S_m \to S_m$, some fixed bijection $\Phi$ recurs along a sequence $\varepsilon_k \to 0^+$ and satisfies $M(x, \Phi(\sigma)) = C_+(x, \sigma)$ in the limit.
+(2)~Write $u := |M|$. If $u \le 1$, no permutation $\tau \in S_k$ ($k \ge 2$) can satisfy $\tau(1), \tau(k) \in M$. Assume $u \ge 2$ and fix a reference element $m_0 \in M$. Every good permutation $\tau \in S_k$ has a unique cyclic shift $\sigma \in S_k$ with $\sigma(1) = m_0$; by~(1), this injects the good set into rooted permutations $\sigma$ with $\sigma(1) = m_0$. Decompose any such $\sigma$ into $u$ blocks $B_0, \dots, B_{u-1}$, where $B_t = (a_t, G_t)$ consists of a marked element $a_t \in M$ followed by the (possibly empty) run $G_t$ of unmarked elements strictly before the next mark (with $a_0 = m_0$). Write $h_{\mathrm{start}}(t)$ and $h_{\mathrm{end}}(t)$ for the prefix sums right after $a_t$ and right after $G_t$, respectively.
 
-For cycle confinement, write $S_+ := \sum_C (\sum_{i \in C} x_i)_+ = C_+(x, \sigma) \le A$ and $S_- := \sum_C (-\sum_{i \in C} x_i)_+$. Then $S_+ - S_- = \sum_{i=1}^m x_i \ge -2A$, so $S_- \le S_+ + 2A \le 3A$, whence $-3A \le -S_- \le \sum_{i \in C} x_i \le S_+ \le A \le 3A$ for every cycle~$C$.
-
-(3)~For $b \in \{0, L\}$ the bound follows from $(1 - t)^L \le \frac{1}{L t + 1}$ (Bernoulli's inequality) and $t^L \le \frac{1}{L(1 - t) + 1}$. For $1 \le b \le L - 1$, apply Robbins--Stirling bounds (\leancode{Stirling.le_factorial_stirling} and monotonicity of \leancode{Stirling.stirlingSeq'}) together with $3 e \le 4\pi$ to obtain
-\[
-  \binom{L}{b} \left(\frac{b}{L}\right)^b \left(1 - \frac{b}{L}\right)^{L - b}
-  \;\le\; \frac{1}{\sqrt{L \cdot \frac{b}{L}\left(1 - \frac{b}{L}\right)}},
-\]
-and check via $f(t) = t^{b + 1/2}(1 - t)^{L - b + 1/2}$ that $\sqrt{t(1 - t)}\, t^b (1 - t)^{L - b}$ attains its maximum on $(0, 1)$ at $t = \frac{b + 1/2}{L + 1}$, which by concavity of $\ln$ ($\ln u \le u - 1$) satisfies $\sqrt{t(1 - t)}\, t^b (1 - t)^{L - b} \le \sqrt{\frac{b}{L}(1 - \frac{b}{L})} \left(\frac{b}{L}\right)^b \left(1 - \frac{b}{L}\right)^{L - b}$ (no Fourier analysis is needed). The Beta integral follows by induction on $b$ using integration by parts.
-
-(4)~For the exposure bound on $Q(x, A)$, proceed by induction on $|D|$ (with trivial base $|D| = 0$ since $Q \le 1$). Suppose we have an inductive bound $Q(y, A) \le C / (1 + |D'|)^\alpha$ valid for all shorter tuples ($\alpha \in [0, 1]$, $C \ge 1$). Fix a pivot $i_0 \in D$ (with $x_{i_0} \ge A$) and write $D_0 := D \setminus \{i_0\}$, $L := |D_0|$. Conditioning on the subset $S \subseteq [m] \setminus \{i_0\}$ of other elements in the cycle of $i_0$ (weighted by $w(S) := \frac{|S|!\,(m - 1 - |S|)!}{m!}$), the remaining permutation on $S^c \setminus \{i_0\}$ is independent and uniformly random, while the cycle of $i_0$ satisfies $\bigl|x_{i_0} + \sum_{j \in S} x_j\bigr| \le 3A$. Representing $w(S) = \int_0^1 t^{|S|} (1 - t)^{m - 1 - |S|}\,dt$ via the Beta integral~(3) turns the average over $S$ into an integral over $t \in (0, 1)$ of independent $\mathrm{Bernoulli}(t)$ inclusions. At each fixed $t \in (0, 1)$, conditioning on the choices outside $D_0$ shifts the cycle sum by an independent sum of $\mathrm{Binomial}(L, t)$ terms of size $\ge A$; any interval of width $6A$ can contain at most $7$ consecutive values of $|S \cap D_0|$ (since $7A > 6A$), so by~(3) the conditional hit probability is at most $\frac{7}{\sqrt{L t (1 - t)}}$ while Chernoff's inequality controls the event $|D_0 \setminus S| < \frac{1}{2}(1 - t) L$. Integrating over $t \in (0, 1)$ yields the one-step exposure recursion: any bound $Q \le C / (1 + |D|)^\alpha$ implies a new bound with exponent $\min(1, \frac{1 + \alpha}{2})$. Bootstrapping three times from $(\alpha, C) = (0, 1)$ through $(1/2, 100)$ and $(3/4, 4 \times 10^4)$ to $(1, 2 \times 10^7)$ proves $Q(x, A) \le \frac{2 \times 10^7}{1 + |D|}$.
-
-Finally, to deduce the prefix-maximum barrier, combine~(2) (which gives $\Pr(M(x, \sigma) \le A) = \Pr(C_+(x, \sigma) \le A) \le Q(x, A)$) with partitioning $\{i \in [m] : |x_i| \ge A\}$ into $D_+ := \{i : x_i \ge A\}$ and $D_- := \{i : x_i \le -A\}$. The larger of $D_+, D_-$ has size at least $r / 2$; applying the exposure bound to $x$ (on $D_+$) or $-x$ (on $D_-$, since $Q(-x, A) = Q(x, A)$) gives
-\[
-  \Pr\bigl(M(x, \sigma) \le A\bigr)
-  \;\le\; \frac{2 \times 10^7}{1 + r / 2}
-  \;\le\; \frac{4 \times 10^7}{1 + r}. \qedhere
-\]
+Because $\tau$ starts and ends in $M$ with all proper prefix sums strictly negative, the unique strict global prefix-sum maximum of $\sigma$ occurs at the end of a unique marked block $i \in \{0, \dots, u - 1\}$ whose gap is empty ($G_i = \emptyset$), and this block $i$ satisfies $\max(h_{\mathrm{start}}(i), h_{\mathrm{end}}(i)) > \max(h_{\mathrm{start}}(t), h_{\mathrm{end}}(t))$ for every $t \neq i$. Now consider the map $(\sigma, j) \mapsto (\sigma', p)$ defined on pairs of a good rooted $\sigma$ (with winning block $i$) and any block index $j \in \{0, \dots, u - 1\}$: form $\sigma'$ by swapping the two gaps $G_i$ and $G_j$ while keeping all marked elements $a_0, \dots, a_{u-1}$ in place, and let $p$ be the position of $a_j$ in $\sigma'$. Because $G_i = \emptyset$, block $j$ in $\sigma'$ has an empty gap, so $\sigma'(1) = m_0$ and $\sigma'(p), \sigma'(p + 1 \bmod k) \in M$. Moreover, $(\sigma, j)$ is uniquely recovered from $(\sigma', p)$: the block index $j$ is uniquely determined by $p$, and swapping $G_i$ with $G_j$ preserves the unique winning block $i$ (shifting intermediate prefix sums uniformly by $\mathrm{sum}(G_j)$ does not create a higher block-endpoint height), so swapping $G_i$ and $G_j$ back recovers $\sigma$. Therefore $(\sigma, j) \mapsto (\sigma', p)$ is an injection into $\{(\sigma', p) : \sigma'(1) = m_0,\; \sigma'(p) \in M,\; \sigma'(p + 1 \bmod k) \in M\}$. Counting by whether $p = 1$, $p = k$, or $2 \le p \le k - 1$ shows that the target set has exact cardinality $u(u - 1)(k - 2)!$; dividing by $u$ yields the desired bound $(u - 1)(k - 2)!$.
 \end{proof}
 
-We now assemble \cref{lem:lowdepth-tools,lem:spitzer-barrier} into two all-$d$ low-Tukey-depth bounds: a transparent quadratic bound with small explicit constants, and the sharp near-linear barrier-weighted bound that closes the asymptotic gap.
+We now assemble \cref{lem:lowdepth-tools,lem:gap-swap} into two complementary low-Tukey-depth bounds: a linear-in-depth bound valid for all $d \ge 1$, and a log-free-in-$n$ fixed-depth $O_d(1/n)$ bound for all $d \ge 3$.
 
-\begin{theorem}[Supporting-Chord Low-Tukey-Depth Upper Bounds]
+\begin{theorem}[Linear-in-Depth and Fixed-Depth $O_d(1/n)$ Upper Bounds]
 \label{thm:lowdepth}
-\lean{Rwd.StepList.treatProb_le_quad_of_closedDepth, Rwd.StepList.treatProb_le_of_closedDepth}
+\lean{Rwd.StepList.treatProb_le_of_closedDepth, Rwd.StepList.treatProb_le_fixedDepth}
 \leanok
-\uses{prop:sym, prop:openness, def:tukeydepth, lem:lowdepth-tools, lem:spitzer-barrier}
+\uses{prop:sym, prop:openness, thm:depth2, def:tukeydepth, lem:lowdepth-tools, lem:gap-swap}
 Let $n \ge 3$ and let $s \in \calA_n$ have closed Tukey depth at most~$d$.
 \begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*,itemsep=2pt]
-  \item \textup{(Quadratic Supporting-Chord Bound)}
+  \item \textup{(Linear-in-Depth Bound)} For every $d \ge 1$,
   \[
-    p(s) \;\le\; \frac{2d + 2d(d - 1)\, H_{n - 2}}{n - 1}.
+    p(s) \;\le\; \frac{2d + 4d\, H_{n - 2}}{n - 1}.
   \]
-  \item \textup{(Sharp Barrier-Weighted Bound)} For every $d \ge 1$,
+  \item \textup{(Fixed-Depth $O_d(1/n)$ Bound)} For every $d \ge 3$,
   \[
-    p(s) \;\le\; \frac{2d + 3.2 \times 10^8\, d(1 + \ln d)\, H_{n - 2}}{n - 1}.
+    p(s) \;\le\; \frac{2d\bigl(3 + \ln(d(d - 1))\bigr)}{n - 1}.
   \]
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
 \leanok
-Given a closed Tukey-depth-$d$ witness $(U, \ell)$ for $s$, set $P := \{i \in [n] : \ell(s_i) > 0\} \subseteq U$ and $d' := |P|$. Then $1 \le d' \le d$, and $d' < n$ because $\sum_{i=1}^n \ell(s_i) = 0$. Mapping $\ell$ to $(x, y) \mapsto x$ via $\GL_2(\R)$ (\cref{prop:sym}(2)), relabeling $P$ to $M_0 := \{1, \dots, d'\}$ (\cref{prop:sym}(1)), and applying lower semicontinuity (\cref{prop:openness}(2)) with \cref{lem:lowdepth-tools}(2) yields a general-position list $s' \in \calA_n$ with $p(s) \le p(s')$, $(s'_i)_1 > 0$ for $i \in M_0$, and $(s'_i)_1 < 0$ for $i \notin M_0$. Since both right-hand sides are nondecreasing in $d' \in [1, d]$, it suffices to prove both bounds for $s'$ with $d'$ in place of~$d$.
+As in standard general-position reduction, normalizing a closed Tukey-depth-$d$ witness via $\GL_2(\R)$ and relabeling (\cref{prop:sym}), then applying lower semicontinuity (\cref{prop:openness}(2)) with \cref{lem:lowdepth-tools}(2), yields a general-position list $s' \in \calA_n$ with $p(s) \le p(s')$, $(s'_i)_1 > 0$ for $i \in M_0 := \{1, \dots, d'\}$ ($1 \le d' \le d$, $d' < n$), and $(s'_i)_1 < 0$ for $i \notin M_0$. Since both bounds are nondecreasing in $d'$, it suffices to bound $p(s')$ in terms of~$d'$.
 
-By \cref{lem:lowdepth-tools}(4), every simple walk $\gamma_{s',\pi}$ has a supporting chord $(p, q)$ with $k := (q - p) \bmod n \in \{1, \dots, n - 1\}$ and a sign $\varepsilon \in \{+1, -1\}$ such that $\pi(p + 1), \pi(q) \in M_0$ and $\varepsilon\,(v_q - v_p) \wedge (v_j - v_p) < 0$ for all $j \notin \{p, q\}$. By cyclic shift invariance in $p \in \mathbb{Z}/n\mathbb{Z}$, each choice of $(\varepsilon, k)$ contributes $n$ times its count at $p = 0$.
-\begin{itemize}[leftmargin=*,itemsep=2pt]
-  \item \emph{Case $k = 1$:} The first step $a := \pi(1)$ lies in $M_0$ ($d'$ choices), $w := s'_a$, and the remaining $n - 1$ steps form a permutation $\sigma \in S_{n-1}$ of the zero-sum projections $u_i := \varepsilon (w \wedge s'_i)$ ($i \neq a$) whose proper prefix sums are all strictly negative. By \cref{lem:spitzer-barrier}(1), there are at most $(n - 2)!$ such $\sigma$. Summing over $\varepsilon \in \{\pm 1\}$, $p \in \mathbb{Z}/n\mathbb{Z}$, and $a \in M_0$ gives at most $2 n d' (n - 2)!$ permutations, contributing $\frac{2 d'}{n - 1}$ to $p(s')$.
-  \item \emph{Case $2 \le k \le n - 1$:} Partition by the $k$-element set $S := \{\pi(1), \dots, \pi(k)\} \subseteq [n]$ of first-arc steps, set $w := \sum_{i \in S} s'_i$, $z_i := \varepsilon (w \wedge s'_i)$ ($i \in S$), $u_i := \varepsilon (w \wedge s'_i)$ ($i \in S^c$), and $M := S \cap M_0$ of size $u := |M|$. Both $z$ and $u$ sum to zero (since $w \wedge w = 0$ and $\sum_{i \in S^c} s'_i = -w$). A valid permutation with first-arc set $S$ factors into an independent pair $(\tau, \sigma) \in S_k \times S_{n - k}$, where:
-  \begin{itemize}[leftmargin=*,itemsep=1pt]
-    \item $\sigma$ keeps all proper prefix sums of $u$ strictly negative---at most $(n - k - 1)!$ choices by \cref{lem:spitzer-barrier}(1); and
-    \item $\tau$ places $\tau(1), \tau(k) \in M$ and keeps all proper prefix sums of $z$ strictly negative.
-  \end{itemize}
-\end{itemize}
+By \cref{lem:lowdepth-tools}(4), every simple walk $\gamma_{s',\pi}$ has a supporting chord $(p, q)$ with shift $k := (q - p) \bmod n \in \{1, \dots, n - 1\}$ and side $\varepsilon \in \{\pm 1\}$. By cyclic shift invariance in $p \in \mathbb{Z}/n\mathbb{Z}$, each $(\varepsilon, k)$ contributes $n$ times its count at $p = 0$. For $k = 1$, there are $d'$ choices for the first step $\pi(1) \in M_0$ and at most $(n - 2)!$ valid orderings of the remaining $n - 1$ steps by \cref{lem:gap-swap}(1), contributing $\frac{2d'}{n - 1}$ to $p(s')$. For $2 \le k \le n - 1$, partitioning by the $k$-element first-arc step set $S \subseteq [n]$ and writing $u := |S \cap M_0|$ factors the walk into $(\tau, \sigma) \in S_k \times S_{n - k}$, where $\sigma$ has at most $(n - k - 1)!$ valid choices by \cref{lem:gap-swap}(1) and $\tau$ has at most $(u - 1)_+(k - 2)!$ valid choices by \cref{lem:gap-swap}(2).
 
-For~(1), simply counting the $u(u - 1)$ ordered pairs $(\tau(k), \tau(1))$ of distinct elements of $M$ and the $(k - 2)!$ orderings of the remaining $k - 2$ elements of $S$ bounds the number of $\tau$ by $u(u - 1)(k - 2)!$. Summing over all $k$-subsets $S$ using the falling second moment $\sum_{|S| = k} |S \cap M_0|(|S \cap M_0| - 1) = d'(d' - 1)\binom{n - 2}{k - 2}$ and $\binom{n - 2}{k - 2}(k - 2)!(n - k - 1)! = (n - 2)! / (n - k)$ gives, after multiplying by $2n$ (for $\varepsilon$ and $p$) and dividing by $n!$,
+(1)~Bounding $(u - 1)_+ \le u$ and summing $\sum_{|S| = k} |S \cap M_0| = d' \binom{n - 1}{k - 1}$ with $\binom{n - 1}{k - 1}(k - 2)!(n - k - 1)! = \frac{(n - 1)!}{(k - 1)(n - k)}$, multiplying by $2n$, dividing by $n!$, and evaluating $\sum_{k=2}^{n-1} \frac{1}{(k - 1)(n - k)} = \frac{2 H_{n - 2}}{n - 1}$ yields
 \[
-  p(s') \;\le\; \frac{2d'}{n - 1} + \frac{2 d'(d' - 1)}{n - 1}\sum_{k=2}^{n-1} \frac{1}{n - k}
-  = \frac{2d' + 2d'(d' - 1)\, H_{n - 2}}{n - 1}.
+  p(s') \;\le\; \frac{2d'}{n - 1} + \frac{4 d'\, H_{n - 2}}{n - 1}
+  = \frac{2d' + 4d'\, H_{n - 2}}{n - 1}.
 \]
 
-For~(2), enumerate $M = \{m_0, m_1, \dots, m_{u-1}\}$ in nonincreasing order of $|z_i|$ ($|z_{m_0}| \ge \dots \ge |z_{m_{u-1}}|$). For each ordered pair $(p, q)$ with $p \neq q$, write $a := m_p$, $b := m_q$, and consider valid $\tau$ with $\tau(k) = a$ and $\tau(1) = b$. Any such $\tau$ satisfies $z_b = S_1(z, \tau) < 0$ and $-z_a = S_{k-1}(z, \tau) < 0$ (hence $z_a > 0$), so $A := \max(|z_a|, |z_b|) > 0$. On the remaining $k - 2$ steps $x := z|_{S \setminus \{a, b\}}$, we have $\bigl|\sum x\bigr| = |-z_a - z_b| \le 2A$, every prefix sum of $x$ along the induced permutation $\rho \in S_{k-2}$ equals $S_{t+1}(z, \tau) - z_b < -z_b = |z_b| \le A$ (hence $M(x, \rho) \le A$), and every $m_t$ with $0 \le t < \min(p, q)$ lies in $S \setminus \{a, b\}$ with $|z_{m_t}| \ge A$, yielding $r := \min(p, q)$ large entries. By \cref{lem:spitzer-barrier}(4), at most $(k - 2)!\,\frac{4 \times 10^7}{1 + \min(p, q)}$ permutations $\tau$ lie in the fiber $(p, q)$. Summing over all $p \neq q$ in $\{0, \dots, u - 1\}$ gives
+(2)~If $d' \le 2$, then \cref{thm:depth2} gives $p(s') \le \frac{2}{n - 1} \le \frac{2d(3 + \ln(d(d-1)))}{n - 1}$. Assume $3 \le d' \le d$ and write $T := \sum_{i \in M_0} (s'_i)_1 > 0$, so $\sum_{i=1}^n |(s'_i)_1| = 2T$. Using the hull-carrying chord of \cref{lem:lowdepth-tools}(4), we may restrict the sum over $k$-subsets $S$ to the event $E(S) := \bigl\{T \le d' \sum_{b \in S^c} |(s'_b)_1|\bigr\}$. Writing $m := n - 1$, $r := k - 1$, $j := n - k = m - r$, and $A_k := \sum_{|S| = k,\, E(S)} (u - 1)_+$, we combine three upper bounds on $A_k$:
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+  \item Linear: $A_k \le \sum_{|S| = k} u = d'\binom{m}{r}$, giving $A_k \frac{(r - 1)!(j - 1)!}{m!} \le \frac{d'}{m}\bigl(\frac{1}{r} + \frac{1}{j}\bigr)$.
+  \item Falling-second-moment: $2 A_k \le \sum_{|S| = k} u(u - 1) = d'(d' - 1)\binom{m - 1}{r - 1}$, giving $A_k \frac{(r - 1)!(j - 1)!}{m!} \le \frac{d'}{m}\cdot\frac{c_1}{j}$ with $c_1 := \frac{d' - 1}{2} \ge 1$.
+  \item Markov on $E(S)$: since $1_{E(S)} \le \frac{d'}{T}\sum_{b \in S^c} |(s'_b)_1|$ and there are $\binom{n - 2}{k - 1}$ sets $S$ containing $a$ and omitting $b \neq a$,
+  \[
+    A_k \;\le\; \frac{d'}{T}\sum_{a \in M_0} \sum_{b \neq a} |(s'_b)_1|\binom{n - 2}{k - 1}
+    \;\le\; 2 (d')^2 \binom{m - 1}{r},
+  \]
+  giving $A_k \frac{(r - 1)!(j - 1)!}{m!} \le \frac{d'}{m}\cdot\frac{c_2}{r}$ with $c_2 := 2 d' \ge 1$.
+\end{enumerate}
+For all positive reals $r, j, c_1, c_2$ with $m = r + j$, a four-case mediant check gives $\min(\frac{1}{r} + \frac{1}{j}, \frac{c_1}{j}, \frac{c_2}{r}) \le \min(\frac{1}{r}, \frac{c_1}{m}) + \min(\frac{1}{j}, \frac{c_2}{m})$. Moreover, for every $m \ge 1$ and $c \ge 1$, splitting at $L := \lfloor m / c \rfloor$ and telescoping $\frac{1}{i} \le \ln i - \ln(i - 1)$ yields $\sum_{i=1}^{m-1} \min(\frac{1}{i}, \frac{c}{m}) \le 1 + \ln c$. Summing over $r = 1, \dots, m - 1$ (with $j = m - r$), multiplying by $2$ for the two sides, and adding the $k = 1$ term $\frac{2d'}{m}$ yields
 \[
-  \sum_{p \neq q} \frac{1}{1 + \min(p, q)}
-  = 2 \sum_{p = 0}^{u - 2} \frac{u - 1 - p}{1 + p}
-  \;\le\; 2 u\, H_{u - 1}
-  \;\le\; 2 u (1 + \ln d)
-\]
-(using $u - 1 \le d$ and \cref{lem:lowdepth-tools}(1)), so the number of valid $\tau$ for a given $S$ is at most $8 \times 10^7\, u (1 + \ln d)(k - 2)!$. Averaging $u = |S \cap M_0|$ over all $k$-subsets via $\sum_{|S| = k} |S \cap M_0| = d' \binom{n - 1}{k - 1}$ and $\binom{n - 1}{k - 1}(k - 2)!(n - k - 1)! = \frac{(n - 1)!}{(k - 1)(n - k)}$, multiplying by $2n$, dividing by $n!$, and evaluating the partial-fraction sum
-\[
-  \sum_{k=2}^{n-1} \frac{1}{(k - 1)(n - k)}
-  = \frac{1}{n - 1}\sum_{k=2}^{n-1} \left(\frac{1}{k - 1} + \frac{1}{n - k}\right)
-  = \frac{2 H_{n - 2}}{n - 1}
-\]
-yields
-\[
-  p(s') \;\le\; \frac{2d'}{n - 1} + 1.6 \times 10^8\, d'(1 + \ln d) \cdot \frac{2 H_{n - 2}}{n - 1}
-  = \frac{2d' + 3.2 \times 10^8\, d'(1 + \ln d)\, H_{n - 2}}{n - 1}. \qedhere
+  p(s') \;\le\; \frac{2d'}{m} + \frac{2d'}{m}\bigl((1 + \ln c_1) + (1 + \ln c_2)\bigr)
+  = \frac{2d'\bigl(3 + \ln(d'(d' - 1))\bigr)}{n - 1}. \qedhere
 \]
 \end{proof}
 
-\subsection{Unconditional Uniform Vanishing}
+\subsection{Random Disjoint Triple-Contraction and Unconditional Uniform Vanishing}
 
-Because \cref{thm:lowdepth}(2) depends nearly linearly on $d$ while \cref{thm:highdepth}(3) holds down to $d \ge 30\sqrt{n\ln n}$, the two regimes now overlap across the entire Tukey-depth spectrum and settle the asymptotic vanishing of $p^*(n)$ unconditionally.
+Multiplying the local bad-triple suppression of \cref{thm:highdepth}(1) with the global supporting-chord count of \cref{thm:lowdepth}(1) on a randomly contracted step list sharpens the unconditional uniform bound to $O((\ln n)/\sqrt{n})$, eliminating the extra $(\ln n)^{3/2}$ factor and huge constants of separate high/low truncation.
 
 \begin{theorem}[Unconditional Uniform Upper Bound and Vanishing of $p^*(n)$]
 \label{thm:uniform}
 \lean{Rwd.StepList.treatProb_le_uniform, Rwd.maxTreatProb_le_uniform, Rwd.tendsto_maxTreatProb_zero}
 \leanok
-\uses{prob:rwd, thm:highdepth, thm:lowdepth}
+\uses{prob:rwd, thm:depth2, thm:highdepth, thm:lowdepth}
 For every integer $n \ge 3$ and every admissible step list $s \in \calA_n$,
 \[
-  p(s) \;\le\; p^*(n) \;\le\; 2 \times 10^{10}\,\frac{(1 + \ln n)^{5/2}}{\sqrt{n}}.
+  p(s) \;\le\; p^*(n) \;\le\; \frac{80(1 + \ln n)}{\sqrt{n}}.
 \]
 In particular,
 \[
@@ -1304,28 +1266,31 @@ In particular,
 
 \begin{proof}
 \leanok
-For $3 \le n \le 5$, $\sqrt{n} \le 3$ and $1 + \ln n \ge 1$, so $p(s) \le 1 \le 2 \times 10^{10}(1 + \ln n)^{5/2}/\sqrt{n}$. Assume $n \ge 6$, so $\ln n > 1$, and set $d := \lceil 30\sqrt{n\ln n}\rceil \ge 1$, whence $30\sqrt{n\ln n} \le d \le 31\sqrt{n\ln n}$.
-\begin{itemize}[leftmargin=*,itemsep=2pt]
-  \item If $s$ fails closed Tukey depth at most $d - 1$, then \cref{thm:highdepth}(3) gives $p(s) \le \frac{2}{n - 1} \le \frac{2}{\sqrt{n}} \le 2 \times 10^{10}(1 + \ln n)^{5/2}/\sqrt{n}$.
-  \item If $s$ has closed Tukey depth at most $d - 1$ (hence at most $d$) and $d > n$, then $n < 31\sqrt{n\ln n}$ implies $\sqrt{n} < 31\sqrt{\ln n} \le 31(1 + \ln n)^{5/2}$, so again $p(s) \le 1 \le 2 \times 10^{10}(1 + \ln n)^{5/2}/\sqrt{n}$.
-  \item Otherwise $s$ has closed Tukey depth at most $d$ with $d \le n$. Then $\ln d \le \ln n$, $H_{n-2} \le 1 + \ln(n - 2) \le 1 + \ln n$, $d \le 31\sqrt{n}\sqrt{1 + \ln n}$, and $\frac{1}{n - 1} \le \frac{6}{5 n}$ (since $n \ge 6$). Substituting into \cref{thm:lowdepth}(2) gives
-  \begin{align*}
-    p(s)
-    &\;\le\; \frac{320\,000\,002 \cdot 31\sqrt{n}\,(1 + \ln n)^{5/2}}{n - 1} \\
-    &\;\le\; \frac{9\,920\,000\,062 \cdot \frac{6}{5}\,(1 + \ln n)^{5/2}}{\sqrt{n}}
-    \;\le\; 2 \times 10^{10}\,\frac{(1 + \ln n)^{5/2}}{\sqrt{n}}.
-  \end{align*}
-\end{itemize}
-Taking the maximum over $s \in \calA_n$ (attained by \cref{prob:rwd}) yields the uniform bound on $p^*(n)$. Finally, since $0 \le p^*(n)$ and $\ln n = o(n^{1/10})$ implies $(1 + \ln n)^{5/2} / \sqrt{n} = \bigl((1 + \ln n)/n^{1/10}\bigr)^{5/2} \cdot n^{-1/4} \to 0$, the squeeze theorem gives $\lim_{n \to \infty} p^*(n) = 0$.
+For $3 \le n < 24$ we have $\sqrt{n} < 5 \le 80(1 + \ln n)$, so $p(s) \le 1 \le 80(1 + \ln n)/\sqrt{n}$. Assume $n \ge 24$. By compactness of the $\ell^1$ unit circle, the open-depth condition $\neg\,\mathrm{HasClosedDepth}(d - 1)$ is open in the step coordinates, so perturbing $s$ within $\delta > 0$ (using \cref{prop:openness}(2) and \cref{lem:lowdepth-tools}(2)) gives a general-position list $s' \in \calA_n$ with $p(s) \le p(s')$ and exact Tukey depth $d \in [1, n - 1]$ (meaning $s'$ has $d$ steps with $x > 0$, $n - d$ steps with $x < 0$, and fails $\mathrm{HasClosedDepth}(d - 1)$). If $d \le 2$, \cref{thm:depth2} gives $p(s') \le \frac{2}{n - 1} \le \frac{80(1 + \ln n)}{\sqrt{n}}$.
+
+Assume $d \ge 3$ and set $t := \lfloor n / 6 \rfloor$, so $3t \le n / 2$ and $N := n - 2t \ge n / 2 \ge 12$. For any permutation $\pi \in S_n$ of $s'$, partition its first $3t$ indices into $t$ consecutive triples $B_0, \dots, B_{t-1}$ and let $s_{\pi}$ be the contracted admissible list of length $N = n - 2t$ obtained by summing each triple into a single step while keeping the remaining $n - 3t$ steps unchanged. Averaging over all permutations $\sigma \in S_n$ written uniquely via $(\pi, g, \tau, r)$---choosing the unordered block layout $\pi$, internal orderings $g \in S_3^t$ of the $t$ triples, a permutation $\tau \in S_N$ of the $N$ contracted units, and a cyclic rotation $r \in \mathbb{Z}/n\mathbb{Z}$---yields two simultaneous constraints whenever the expanded walk $\gamma_{s', \sigma}$ is simple:
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+  \item Every bad triple among $B_0, \dots, B_{t-1}$ must avoid its $\ge 2$ forbidden internal orderings (\cref{lem:badtriple}(1)), leaving at most $6^t (2/3)^{X(\pi)}$ choices for~$g$.
+  \item For fixed $(\pi, g)$, because the waypoints of the contracted walk $(s_{\pi}, \tau)$ form a subset of the waypoints of $\gamma_{s', \sigma}$, any supporting chord of $\gamma_{s', \sigma}$ with marked ends projects to a supporting chord of the contracted walk $(s_{\pi}, \tau)$ whose marked ends are contracted units containing a marked step (at most $d$ units in total!). By the universal supporting-chord bound on $N$ steps (\cref{lem:gap-swap} and \cref{thm:lowdepth}(1)), at most $N!\,\frac{2d + 4d H_{N - 2}}{N - 1} \le N!\,\frac{16(1 + \ln n)\, d}{n}$ choices of $\tau \in S_N$ survive.
+\end{enumerate}
+Averaging over $\pi$ via \cref{thm:highdepth}(1) with $6B \ge n d(d + 1) \ge n d^2$ and $t = \lfloor n / 6 \rfloor \ge n / 7$ (valid for $n \ge 24$) gives
+\[
+  p(s') \;\le\; \frac{16(1 + \ln n)\, d}{n}\,\exp\!\left(-\frac{d^2}{120\, n}\right).
+\]
+Finally, setting $x := \frac{d^2}{120 n} \ge 0$ and using $e^{2x} \ge (1 + x + \frac{1}{2}x^2)^2 = 1 + 2x + 2x^2 + x^3 + \frac{1}{4}x^4 \ge \frac{24}{5} x$ (as $2(x - \frac{7}{10})^2 + \frac{1}{50} > 0$) yields $d e^{-d^2/(120 n)} \le 5\sqrt{n}$, whence
+\[
+  p(s) \;\le\; p(s') \;\le\; \frac{80(1 + \ln n)}{\sqrt{n}}.
+\]
+Taking the maximum over $s \in \calA_n$ (\cref{prob:rwd}) bounds $p^*(n)$, and $\lim_{n \to \infty} p^*(n) = 0$ follows by the squeeze theorem.
 \end{proof}
 
 \begin{remark}[Status of the remaining frontier and the $\sqrt{n}$ local-crossing barrier]
 \label{rem:frontier}
 Together, \cref{thm:highdepth,thm:lowdepth,thm:uniform} clarify the exact frontier of the problem:
 \begin{itemize}[leftmargin=*,itemsep=2pt]
-  \item \emph{Asymptotic vanishing $p^*(n) \to 0$:} Settled unconditionally for all step lists by \cref{thm:uniform}, completely closing the former polynomial gap between local $3$-step crossings and low-depth hull arguments.
-  \item \emph{Exact conjecture (\cref{conj:main}):} Confirmed for $d \in \{1, 2\}$ (all $n \ge 3$), for $n \in \{3, 4, 5, 6\}$ (all $d$), and for $d \ge 30\sqrt{n\ln n}$; open in the intermediate band $3 \le d \le \lfloor 30\sqrt{n\ln n}\rfloor$ ($n \ge 7$).
-  \item \emph{Why $\Theta(\sqrt{n})$ is a genuine barrier for scale-invariant local crossing arguments:} For $1 \le d \le n/3$ and $M \gg d n$, consider the multiscale list consisting of $1$ giant vector $(-M, -M)$, $d - 1$ tiny vectors $(-1, -1)$, $d$ giant vectors $((M + d - 1)/d, -M/d)$, and $n - 2d$ medium vectors $(0, (2M + d - 1)/(n - 2d))$. This zero-sum list has Tukey depth $d$, yet removing the single giant step $(-M, -M)$ leaves an $(n - 1)$-step open polygonal chain that is self-avoiding with probability $1 - O(d^2/n)$! Thus for $d \ll \sqrt{n}$, almost every ordering is locally simple on all $(n - 1)$-step subchains, illustrating why closing the asymptotic gap required exploiting the global closure condition (through supporting chords and the finite Bohnenblust--Spitzer cycle-exposure barrier in \cref{thm:lowdepth}) rather than local open-subchain crossings alone.
+  \item \emph{Asymptotic vanishing $p^*(n) \to 0$:} Settled unconditionally with $p^*(n) \le 80(1 + \ln n)/\sqrt{n}$ (\cref{thm:uniform}), and with the optimal $O_d(1/n)$ decay rate at every fixed Tukey depth $d$ (\cref{thm:lowdepth}(2)).
+  \item \emph{Exact conjecture (\cref{conj:main}):} Confirmed for $d \in \{1, 2\}$ (all $n \ge 3$), for $n \in \{3, 4, 5, 6\}$ (all $d$), and for $d \ge 4\sqrt{n\ln n}$; open in the intermediate band $3 \le d \le \lfloor 4\sqrt{n\ln n}\rfloor$ ($n \ge 7$).
+  \item \emph{Why $\Theta(\sqrt{n})$ is a genuine barrier for local crossings and single supporting chords:} For $1 \le d \le n/3$ and $M \gg d n$, the multiscale list consisting of $1$ giant vector $(-M, -M)$, $d - 1$ tiny vectors $(-1, -1)$, $d$ giant vectors $((M + d - 1)/d, -M/d)$, and $n - 2d$ medium vectors $(0, (2M + d - 1)/(n - 2d))$ has Tukey depth $d$, yet deleting $(-M, -M)$ leaves an $(n - 1)$-step open chain that is self-avoiding with probability $1 - O(d^2/n)$. Breaking the $1/\sqrt{n}$ power barrier unconditionally therefore requires global obstructions going beyond local $3$-step crossings and a single supporting chord.
 \end{itemize}
 \end{remark}
 
@@ -1386,10 +1351,10 @@ Paper Item & Module & \footnotesize Main Declaration(s) (under \leancode{Rwd.*})
 \cref{thm:six} & \leancode{SmallCases} & \leancode{treatProb_six_le}, \leancode{maxTreatProb_six}, \leancode{mainConjecture_iff_ge_seven_and_not_hasClosedDepthTwo} & Verified \\[2pt]
 \cref{def:tukeydepth} & \leancode{HighDepth} & \leancode{StepList.HasClosedDepth}, \leancode{StepList.HasClosedDepth.mono}, \leancode{StepList.not_hasClosedDepth_zero}, \leancode{StepList.hasClosedDepth_one_iff}, \leancode{StepList.hasClosedDepth_two_iff}, \leancode{StepList.hasClosedDepth_relabel}, \leancode{StepList.hasClosedDepth_mapLinear}, \leancode{StepList.card_pos_det2_ge_of_not_hasClosedDepth} & Verified \\[2pt]
 \cref{lem:badtriple} & \leancode{HighDepth} & \leancode{StepList.IsBadTriple}, \leancode{StepList.IsBadTripleOrder}, \leancode{StepList.not_isSimpleWalk_of_isBadTripleOrder}, \leancode{StepList.six_mul_card_badTriples_ge} & Verified \\[2pt]
-\cref{thm:highdepth} & \leancode{HighDepth} & \leancode{StepList.treatProb_le_of_highDepth}, \leancode{StepList.treatProb_le_exp_of_linearDepth}, \leancode{StepList.treatProb_le_two_div_of_highDepth}, \leancode{mainConjecture_iff_intermediate_depth} & Verified \\[2pt]
-\cref{lem:lowdepth-tools} & \leancode{LowDepth} & \leancode{harmonicSum}, \leancode{harmonicSum_nonneg}, \leancode{harmonicSum_mono}, \leancode{harmonicSum_le_one_add_log}, \leancode{StepList.IsGeneralPosition}, \leancode{StepList.exists_perturb_openDepth_generalPosition}, \leancode{StepList.not_isSimpleWalk_of_top_bot_left}, \leancode{StepList.exists_supporting_chord_marked_ends} & Verified \\[2pt]
-\cref{lem:spitzer-barrier} & \leancode{SpitzerBarrier} & \leancode{prefixSum}, \leancode{card_negative_cyclic_roots_le_one}, \leancode{card_negative_cyclic_roots_eq_one}, \leancode{card_two_arc_negative_roots_le_one}, \leancode{cyclePosSum}, \leancode{prefixMax}, \leancode{AllCycleSumsBounded}, \leancode{allCycleSumsBounded_of_cyclePosSum_le}, \leancode{exists_equiv_prefixMax_eq_cyclePosSum}, \leancode{card_prefixMax_le_eq_card_cyclePosSum_le}, \leancode{binomial_atom_le}, \leancode{integral_pow_mul_one_sub_pow}, \leancode{cycleBarrierProb}, \leancode{cycleBarrierProb_le}, \leancode{prefixMax_barrier_le} & Verified \\[2pt]
-\cref{thm:lowdepth} & \leancode{LowDepth} & \leancode{StepList.treatProb_le_quad_of_closedDepth}, \leancode{StepList.treatProb_le_of_closedDepth} & Verified \\[2pt]
+\cref{thm:highdepth} & \leancode{HighDepth} & \leancode{StepList.sum_two_thirds_pow_badBlockCount_le}, \leancode{StepList.treatProb_le_of_highDepth}, \leancode{StepList.treatProb_le_exp_of_linearDepth}, \leancode{StepList.treatProb_le_two_div_of_highDepth}, \leancode{mainConjecture_iff_intermediate_depth} & Verified \\[2pt]
+\cref{lem:lowdepth-tools} & \leancode{LowDepth} & \leancode{harmonicSum}, \leancode{harmonicSum_nonneg}, \leancode{harmonicSum_mono}, \leancode{harmonicSum_le_one_add_log}, \leancode{StepList.IsGeneralPosition}, \leancode{StepList.exists_perturb_openDepth_generalPosition}, \leancode{StepList.not_isSimpleWalk_of_top_bot_left}, \leancode{StepList.exists_supporting_chord_marked_ends}, \leancode{StepList.exists_supporting_chord_marked_ends_hull} & Verified \\[2pt]
+\cref{lem:gap-swap} & \leancode{LowDepth} & \leancode{prefixSum}, \leancode{card_negative_cyclic_roots_le_one}, \leancode{card_markedEnds_negRoot_le} & Verified \\[2pt]
+\cref{thm:lowdepth} & \leancode{LowDepth} & \leancode{StepList.treatProb_le_of_closedDepth}, \leancode{StepList.treatProb_le_fixedDepth} & Verified \\[2pt]
 \cref{thm:uniform} & \leancode{LowDepth} & \leancode{StepList.treatProb_le_uniform}, \leancode{maxTreatProb_le_uniform}, \leancode{tendsto_maxTreatProb_zero} & Verified \\
 \end{xltabular}}
 
