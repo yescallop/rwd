@@ -106,7 +106,7 @@
 \maketitle
 
 \begin{abstract}
-We formalize and partially resolve the \emph{Problem of the Randomly Walked Dog}: given $n \ge 3$ nonzero planar vectors summing to zero, a walk traverses them in a uniformly random order and succeeds if its continuous closed polygonal path has no self-intersections. We establish equivalent characterizations of simplicity, record $\GL_2(\R)$-invariance and dihedral reduction, and verify the conjectured lower bound $p^*(n) \ge 2/(n-1)$. For the exact conjecture $p^*(n) = 2/(n-1)$ (\cref{conj:main}), we prove $p(s) \le 2/(n-1)$ for all lists of closed Tukey depth $d \le 2$ (with an open cone of maximizers and a depth-$2$ maximizer at $n = 5$), confirm $n \in \{3, 4, 5, 6\}$, and prove $p(s) \le \exp(-\frac{65}{972}\frac{d(d+1)}{n-1})$ via a size-bias swap coupling on disjoint triples, confirming \cref{conj:main} for $d \ge 4\sqrt{n\ln n}$ and reducing it to $n \ge 7$ with $3 \le d \le \lfloor 4\sqrt{n\ln n}\rfloor$. In the low-depth regime, a sharp marked-maximum gap-swap lemma gives $p(s) \le (2d + 4d H_{n-2})/(n-1)$ and, via hull-carrying supporting chords, the fixed-depth bound $p(s) \le 2d(3 + \ln(d(d-1)))/(n-1)$ for $d \ge 3$. Multiplying disjoint triple-contraction with supporting chords yields $p^*(n) \le 80(1 + \ln n)/\sqrt{n} \to 0$ unconditionally. Every proved result is machine-checked without \texttt{sorry} in Lean~4 using Mathlib.
+We formalize and partially resolve the \emph{Problem of the Randomly Walked Dog}: given $n \ge 3$ nonzero planar vectors summing to zero, a walk traverses them in a uniformly random order and succeeds if its continuous closed polygonal path has no self-intersections. We establish equivalent characterizations of simplicity, record $\GL_2(\R)$-invariance and dihedral reduction, and verify the conjectured lower bound $p^*(n) \ge 2/(n-1)$. For the exact conjecture $p^*(n) = 2/(n-1)$ (\cref{conj:main}), we prove $p(s) \le 2/(n-1)$ for all lists of closed Tukey depth $d \le 2$ (with an open cone of maximizers and a depth-$2$ maximizer at $n = 5$), confirm $n \in \{3, 4, 5, 6, 7\}$ (with $n = 7$ proved without turning numbers via a $1$D-IVT bimodal crossing lemma, algebraic $7$-ray chirotope uniqueness, and a kernel-verified certificate), and prove $p(s) \le \exp(-\frac{65}{972}\frac{d(d+1)}{n-1})$ via a size-bias swap coupling on disjoint triples, confirming \cref{conj:main} for $d \ge 4\sqrt{n\ln n}$ and reducing it to $n \ge 8$ with $3 \le d \le \lfloor 4\sqrt{n\ln n}\rfloor$. In the low-depth regime, a sharp marked-maximum gap-swap lemma gives $p(s) \le (2d + 4d H_{n-2})/(n-1)$ and, via hull-carrying supporting chords, the fixed-depth bound $p(s) \le 2d(3 + \ln(d(d-1)))/(n-1)$ for $d \ge 3$. Multiplying disjoint triple-contraction with supporting chords yields $p^*(n) \le 80(1 + \ln n)/\sqrt{n} \to 0$ unconditionally. Every proved result is machine-checked without \texttt{sorry} in Lean~4 using Mathlib.
 \end{abstract}
 
 \section{Informal Problem and Conjecture}
@@ -973,9 +973,9 @@ We have $p^*(6) = \frac{2}{5}$, confirming \cref{conj:main} for $n = 6$. Consequ
 By \cref{prop:lower}, $p^*(6) \ge 2/(6-1) = 2/5$; we show $p(s) \le 2/5$ for every $s \in \calA_6$. If all six steps are collinear, then $p(s) = 0 \le 2/5$ by \cref{prop:collinear-opp}(1). Otherwise, consider the linear functional $\ell(x) := s_1 \wedge x$. Since $\ell(s_1) = 0$, the sets $P := \{j \in [6] : \ell(s_j) > 0\}$ and $N := \{j \in [6] : \ell(s_j) < 0\}$ are disjoint subsets of $[6] \setminus \{1\}$, so $|P| + |N| \le 5$ and hence either $|P| \le 2$ or $|N| \le 2$. Because $s$ is not collinear, some $k \in [6]$ satisfies $\ell(s_k) \neq 0$; combined with $\sum_{j=1}^6 \ell(s_j) = \ell(\0) = 0$, this forces both $P$ and $N$ to be nonempty. If $|P| \le 2$, choosing $a, b \in P$ with $P \subseteq \{a, b\}$ (taking $b = a$ if $|P| = 1$) certifies closed Tukey depth at most~$2$ via $\ell$; symmetrically, if $|N| \le 2$, choosing $a, b \in N$ with $N \subseteq \{a, b\}$ certifies it via $-\ell$. In either case, \cref{thm:depth2}(1) yields $p(s) \le 2/5$. Combining $p^*(n) = 2/(n-1)$ for $n \in \{3, 4, 5, 6\}$ (\cref{prop:small,thm:five}) with \cref{thm:depth2}(2) reduces \cref{conj:main} to $n \ge 7$ with Tukey depth at least~$3$.
 \end{proof}
 
-\begin{remark}[The remaining frontier ($n \ge 7$, Tukey depth $\ge 3$) and the depth-$3$ phase transition]
+\begin{remark}[The depth-$3$ phase transition and remaining frontier ($n \ge 8$, Tukey depth $\ge 3$)]
 \label{rem:higher}
-The following informal computational observations illuminate the remaining open regime ($n \ge 7$, Tukey depth at least~$3$):
+While $n = 7$ is settled globally in \cref{thm:seven} below, the following informal computational observations illuminate the depth-$3$ phase transition and remaining open regime ($n \ge 8$, Tukey depth at least~$3$):
 \begin{itemize}[leftmargin=*,itemsep=2pt]
   \item \emph{Strict gap beyond $n = 5$:} Although $n = 5$ still admits Tukey-depth-$2$ maximizers (\cref{prop:depth2}), extensive numerical sampling and coordinate hill-climbing over general-position lists at $n = 6$ (Tukey depth~$2$, where the two realizable tournament out-degree patterns are $(2,3,2,3,2,3)$ and $(2,2,2,3,3,3)$) never exceeded $22/60 = 11/30 < 24/60 = 2/5$, and search over Tukey-depth-$3$ configurations at $n = 7$ never exceeded $114/360 < 120/360 = 1/3$. This suggests a \emph{strict gap} $p(s) < 2/(n-1)$ for all $n \ge 6$ at Tukey depth at least~$2$.
   \item \emph{Sharpness of the downward-orbit method at depth~$2$:} Both the Closed Half-Plane Upper Bound (\cref{thm:halfplane}) and the Closed Tukey-Depth-$2$ Upper Bound (\cref{thm:depth2}) establish $p(s) \le 2/(n-1)$ \emph{fiberwise}, i.e., separately on the orbit of every single cyclic ordering $\tau$ of the downward steps. At depth~$3$ ($n = 7$, with $3$ upward steps and $4$ downward steps), direct computation reveals individual downward-chain orbits whose simple-walk count exceeds the fiberwise threshold ($42$ simple walks out of $120$, exceeding the $2/(7-1)$ average of $40$), even though the global average across all downward orderings remains strictly below $1/3$. Depth~$2$ is therefore the exact threshold of pure fiberwise downward-orbit charging; resolving Tukey depth $\ge 3$ will require coupling distinct downward orderings or a genuinely global geometric invariant.
@@ -1063,9 +1063,9 @@ For every pair $(j, x)$ with $j \in P$, $x \in S \setminus L$, and $s_j \wedge s
 
 Combining \cref{lem:badtriple} with a size-bias swap coupling on the first $t := \lfloor n/3 \rfloor$ disjoint consecutive $3$-step blocks yields a single-term sub-Gaussian tail across the entire high-depth regime, completely avoiding hypergeometric suffix conditioning.
 
-\begin{theorem}[Size-Bias Swap Coupling, High-Depth Exponential Decay, and Band Reduction]
+\begin{theorem}[Size-Bias Swap Coupling and High-Depth Exponential Decay]
 \label{thm:highdepth}
-\lean{Rwd.StepList.sum_two_thirds_pow_badBlockCount_le, Rwd.StepList.treatProb_le_of_highDepth, Rwd.StepList.treatProb_le_exp_of_linearDepth, Rwd.StepList.treatProb_le_two_div_of_highDepth, Rwd.mainConjecture_iff_intermediate_depth}
+\lean{Rwd.StepList.sum_two_thirds_pow_badBlockCount_le, Rwd.StepList.treatProb_le_of_highDepth, Rwd.StepList.treatProb_le_exp_of_linearDepth, Rwd.StepList.treatProb_le_two_div_of_highDepth}
 \leanok
 \uses{prop:collinear-opp, thm:depth2, thm:six, def:tukeydepth, lem:badtriple}
 Let $n \ge 4$, $d \ge 1$, and $s \in \calA_n$.
@@ -1087,7 +1087,6 @@ Let $n \ge 4$, $d \ge 1$, and $s \in \calA_n$.
   \[
     p(s) \;\le\; \frac{2}{n - 1}.
   \]
-  \item \textup{(Intermediate-Depth Band Reduction)} \cref{conj:main} is equivalent to proving $p(s) \le \frac{2}{n - 1}$ for every integer $n \ge 7$ and every $s \in \calA_n$ whose Tukey depth lies in the intermediate band $3 \le d \le \lfloor 4\sqrt{n \ln n}\rfloor$ (i.e., failing closed Tukey depth at most~$2$ while having closed Tukey depth at most $\lfloor 4\sqrt{n\ln n}\rfloor$).
 \end{enumerate}
 \end{theorem}
 
@@ -1122,7 +1121,54 @@ Substituting $\mu = \frac{6 t B}{n(n-1)(n-2)}$ yields $\frac{65}{324}\mu = \frac
 
 (4)~For $n \ge 4$ and $d \ge 4\sqrt{n\ln n}$, we have $d(d + 1) \ge d^2 \ge 16 n \ln n$ and $65 \cdot 16 = 1040 > 972$, so $\frac{65}{972}\frac{d(d + 1)}{n - 1} \ge \frac{1040}{972}\frac{n}{n - 1}\ln n > \ln n > \ln\frac{n - 1}{2}$, whence~(2) yields $p(s) \le \exp(-\ln\frac{n-1}{2}) = \frac{2}{n - 1}$.
 
-(5)~Immediate from \cref{thm:six} and~(4) applied to $k := \lfloor 4\sqrt{n\ln n} \rfloor$: if $s$ fails closed Tukey depth at most~$k$, then $d := k + 1 > 4\sqrt{n\ln n}$ and~(4) yields $p(s) \le 2/(n - 1)$.
+
+\end{proof}
+
+Combining \cref{lem:badtriple} with a $1$D-IVT bimodal crossing lemma and algebraic uniqueness of the $3$-regular $7$-ray chirotope completely confirms \cref{conj:main} for $n = 7$ without turning numbers or the Jordan Curve Theorem, sharpening the intermediate-depth band reduction to $n \ge 8$.
+
+\begin{lemma}[Monotone Bimodal Opposite-Turn Crossing]
+\label{lem:bimodal}
+\lean{Rwd.StepList.not_isSimpleWalk_of_monotoneBimodal}
+\leanok
+\uses{prop:equiv}
+Let $n \ge 4$, $s \in \calA_n$, $\pi \in S_n$, and let $\ell \colon \R^2 \to \R$ be a linear functional partitioning the walk into an ascending block $a_1, \dots, a_p$ ($\ell(a_i) > 0$, $1 \le p < n$) followed by a descending block $b_1, \dots, b_q$ ($\ell(b_j) < 0$, $q = n - p \ge 1$). If
+\[
+  (b_q \wedge a_1)(a_p \wedge b_1) < 0,
+\]
+then $\gamma_{s,\pi}$ is not simple.
+\end{lemma}
+
+\begin{proof}
+\leanok
+Write $\ell(v) = \langle w, v\rangle$ with $w \neq \0$ (since $\ell(a_1) > 0$) and $\xi(v) := v \wedge w$, so $\xi(u)\ell(v) - \ell(u)\xi(v) = \|w\|^2 (u \wedge v)$. Then $y(t) := \ell(\gamma_{s,\pi}(t))$ increases strictly on $[0, p]$ from $0$ to $y_{\max} := y(p) > 0$ and decreases strictly on $[p, n]$ back to $0$, giving continuous inverses $t_A \colon [0, y_{\max}] \to [0, p]$ and $t_B \colon [0, y_{\max}] \to [p, n]$. Set $h(z) := \xi(\gamma_{s,\pi}(t_A(z))) - \xi(\gamma_{s,\pi}(t_B(z)))$ and $\varepsilon := \frac{1}{3}\min(\ell(a_1), \ell(a_p), -\ell(b_1), -\ell(b_q)) > 0$, so $0 < \varepsilon < y_{\max} - \varepsilon < y_{\max}$. Direct evaluation yields
+\[
+  h(\varepsilon) = \frac{\varepsilon\,\|w\|^2 (b_q \wedge a_1)}{\ell(a_1)(-\ell(b_q))},
+  \qquad
+  h(y_{\max} - \varepsilon) = \frac{\varepsilon\,\|w\|^2 (a_p \wedge b_1)}{\ell(a_p)(-\ell(b_1))}.
+\]
+Because $(b_q \wedge a_1)(a_p \wedge b_1) < 0$, $h(\varepsilon)$ and $h(y_{\max} - \varepsilon)$ have opposite strict signs. By the $1$D Intermediate Value Theorem, $h(z^*) = 0$ for some $z^* \in [\varepsilon, y_{\max} - \varepsilon]$, giving $t_1 := t_A(z^*) \in (0, p)$ and $t_2 := t_B(z^*) \in (p, n)$ with $\gamma_{s,\pi}(t_1) = \gamma_{s,\pi}(t_2)$, contradicting \cref{prop:equiv}.
+\end{proof}
+
+\begin{theorem}[Verification for $n = 7$ and Intermediate-Depth Band Reduction]
+\label{thm:seven}
+\lean{Rwd.StepList.IsAlternatingSeven, Rwd.exists_relabel_isAlternatingSeven, Rwd.treatProb_seven_le, Rwd.maxTreatProb_seven, Rwd.mainConjecture_iff_ge_eight_and_not_hasClosedDepthTwo, Rwd.mainConjecture_iff_intermediate_depth}
+\leanok
+\uses{prop:lower, prop:openness, thm:depth2, thm:six, lem:badtriple, thm:highdepth, lem:bimodal}
+\leavevmode
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*,itemsep=2pt]
+  \item \textup{(Algebraic $7$-Ray Chirotope Uniqueness)} Every $s \in \calA_7$ with Tukey depth at least~$3$ and no collinear pair can be relabeled to alternating angular order (\leancode{Rwd.StepList.IsAlternatingSeven}): $s_i \wedge s_{i+d} > 0$ for $d \in \{1, 2, 3\}$ and $s_i \wedge s_{i+d} < 0$ for $d \in \{4, 5, 6\}$ (indices modulo~$7$).
+  \item \textup{(Exact Confirmation at $n = 7$)} Every $s \in \calA_7$ satisfies $p(s) \le \frac{1}{3}$, and hence $p^*(7) = \frac{1}{3}$.
+  \item \textup{(Sharpened Reductions)} \cref{conj:main} is equivalent to proving $p(s) \le \frac{2}{n - 1}$ for every integer $n \ge 8$ and every $s \in \calA_n$ of Tukey depth at least~$3$, and equivalently for every $n \ge 8$ and $s \in \calA_n$ in the intermediate depth band $3 \le d \le \lfloor 4\sqrt{n\ln n}\rfloor$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\leanok
+(1)~Define a tournament on $\mathbb{Z}/7\mathbb{Z}$ by $i \to j \iff s_i \wedge s_j > 0$. Because $s$ has no collinear pair and Tukey depth at least~$3$, every vertex has out-degree and in-degree equal to~$3$ (\cref{def:tukeydepth}). By the Grassmann--Pl\"ucker identity, the $3$ out-neighbors of $0$ form a transitive chain $r_1 \to r_2 \to r_3$ and its $3$ in-neighbors form a transitive chain $r_4 \to r_5 \to r_6$; $3$-regularity then forces every remaining arc uniquely, so relabeling by $(0, r_1, \dots, r_6)$ gives alternating angular order.
+
+(2)~If $s$ has closed Tukey depth at most~$2$, \cref{thm:depth2}(1) gives $p(s) \le 1/3$. Otherwise, by \cref{prop:openness} perturb $s$ along a zero-sum pairwise-noncollinear direction to a nearby general-position list $s' \in \calA_7$ with $p(s) \le p(s')$. If $s'$ has depth at most~$2$, \cref{thm:depth2}(1) finishes; otherwise (1) relabels $s'$ to alternating angular order, and reflection symmetry ($i \mapsto 4 - i$ composed with $(x, y) \mapsto (x, -y)$) normalizes $s_0 \wedge s_2 \le s_2 \wedge s_4$. For each $i \in \mathbb{Z}/7\mathbb{Z}$, a small perturbation of $x \mapsto (-s_{i+3}) \wedge x$ is strictly positive on $\{i, i+1, i+2\}$ and strictly negative on $\{i+3, i+4, i+5, i+6\}$; applying \cref{lem:bimodal} eliminates $112$ of the $360$ unoriented $7$-cycles, leaving $248$. Across the $14$ origin-enclosing triples $\{i, i+1, i+4\}$ and $\{i, i+2, i+4\}$, whichever pairwise determinant attains the maximum forbids its opposite element as a consecutive middle by \cref{lem:badtriple}(1), and four cyclic orbits of $4$-vector Grassmann--Pl\"ucker inequalities prune incompatible pairs of maxima. A pure-kernel bitmask search over the $248$ surviving cycles certifies that at most $120$ remain simple in every valid assignment, yielding $p(s') \le 120/360 = 1/3$. Combining with $p^*(7) \ge 1/3$ (\cref{prop:lower}) gives $p^*(7) = 1/3$.
+
+(3)~Combining (2) with \cref{thm:six} reduces \cref{conj:main} to $n \ge 8$ at Tukey depth at least~$3$; combining further with \cref{thm:highdepth}(4) restricts to the band $3 \le d \le \lfloor 4\sqrt{n\ln n}\rfloor$.
 \end{proof}
 
 \subsection{Low Tukey Depth: Supporting Chords and the Sharp Marked-Maximum Gap-Swap Lemma}
@@ -1289,7 +1335,7 @@ Taking the maximum over $s \in \calA_n$ (\cref{prob:rwd}) bounds $p^*(n)$, and $
 Together, \cref{thm:highdepth,thm:lowdepth,thm:uniform} clarify the exact frontier of the problem:
 \begin{itemize}[leftmargin=*,itemsep=2pt]
   \item \emph{Asymptotic vanishing $p^*(n) \to 0$:} Settled unconditionally with $p^*(n) \le 80(1 + \ln n)/\sqrt{n}$ (\cref{thm:uniform}), and with the optimal $O_d(1/n)$ decay rate at every fixed Tukey depth $d$ (\cref{thm:lowdepth}(2)).
-  \item \emph{Exact conjecture (\cref{conj:main}):} Confirmed for $d \in \{1, 2\}$ (all $n \ge 3$), for $n \in \{3, 4, 5, 6\}$ (all $d$), and for $d \ge 4\sqrt{n\ln n}$; open in the intermediate band $3 \le d \le \lfloor 4\sqrt{n\ln n}\rfloor$ ($n \ge 7$).
+  \item \emph{Exact conjecture (\cref{conj:main}):} Confirmed for $d \in \{1, 2\}$ (all $n \ge 3$), for $n \in \{3, 4, 5, 6, 7\}$ (all $d$), and for $d \ge 4\sqrt{n\ln n}$; open in the intermediate band $3 \le d \le \lfloor 4\sqrt{n\ln n}\rfloor$ ($n \ge 8$).
   \item \emph{Why $\Theta(\sqrt{n})$ is a genuine barrier for local crossings and single supporting chords:} For $1 \le d \le n/3$ and $M \gg d n$, the multiscale list consisting of $1$ giant vector $(-M, -M)$, $d - 1$ tiny vectors $(-1, -1)$, $d$ giant vectors $((M + d - 1)/d, -M/d)$, and $n - 2d$ medium vectors $(0, (2M + d - 1)/(n - 2d))$ has Tukey depth $d$, yet deleting $(-M, -M)$ leaves an $(n - 1)$-step open chain that is self-avoiding with probability $1 - O(d^2/n)$. Breaking the $1/\sqrt{n}$ power barrier unconditionally therefore requires global obstructions going beyond local $3$-step crossings and a single supporting chord.
 \end{itemize}
 \end{remark}
@@ -1351,7 +1397,9 @@ Paper Item & Module & \footnotesize Main Declaration(s) (under \leancode{Rwd.*})
 \cref{thm:six} & \leancode{SmallCases} & \leancode{treatProb_six_le}, \leancode{maxTreatProb_six}, \leancode{mainConjecture_iff_ge_seven_and_not_hasClosedDepthTwo} & Verified \\[2pt]
 \cref{def:tukeydepth} & \leancode{HighDepth} & \leancode{StepList.HasClosedDepth}, \leancode{StepList.HasClosedDepth.mono}, \leancode{StepList.not_hasClosedDepth_zero}, \leancode{StepList.hasClosedDepth_one_iff}, \leancode{StepList.hasClosedDepth_two_iff}, \leancode{StepList.hasClosedDepth_relabel}, \leancode{StepList.hasClosedDepth_mapLinear}, \leancode{StepList.card_pos_det2_ge_of_not_hasClosedDepth} & Verified \\[2pt]
 \cref{lem:badtriple} & \leancode{HighDepth} & \leancode{StepList.IsBadTriple}, \leancode{StepList.IsBadTripleOrder}, \leancode{StepList.not_isSimpleWalk_of_isBadTripleOrder}, \leancode{StepList.six_mul_card_badTriples_ge} & Verified \\[2pt]
-\cref{thm:highdepth} & \leancode{HighDepth} & \leancode{StepList.sum_two_thirds_pow_badBlockCount_le}, \leancode{StepList.treatProb_le_of_highDepth}, \leancode{StepList.treatProb_le_exp_of_linearDepth}, \leancode{StepList.treatProb_le_two_div_of_highDepth}, \leancode{mainConjecture_iff_intermediate_depth} & Verified \\[2pt]
+\cref{thm:highdepth} & \leancode{HighDepth} & \leancode{StepList.sum_two_thirds_pow_badBlockCount_le}, \leancode{StepList.treatProb_le_of_highDepth}, \leancode{StepList.treatProb_le_exp_of_linearDepth}, \leancode{StepList.treatProb_le_two_div_of_highDepth} & Verified \\[2pt]
+\cref{lem:bimodal} & \leancode{Seven} & \leancode{StepList.not_isSimpleWalk_of_monotoneBimodal} & Verified \\[2pt]
+\cref{thm:seven} & \leancode{Seven} & \leancode{StepList.IsAlternatingSeven}, \leancode{exists_relabel_isAlternatingSeven}, \leancode{treatProb_seven_le}, \leancode{maxTreatProb_seven}, \leancode{mainConjecture_iff_ge_eight_and_not_hasClosedDepthTwo}, \leancode{mainConjecture_iff_intermediate_depth} & Verified \\[2pt]
 \cref{lem:lowdepth-tools} & \leancode{LowDepth} & \leancode{harmonicSum}, \leancode{harmonicSum_nonneg}, \leancode{harmonicSum_mono}, \leancode{harmonicSum_le_one_add_log}, \leancode{StepList.IsGeneralPosition}, \leancode{StepList.exists_perturb_openDepth_generalPosition}, \leancode{StepList.not_isSimpleWalk_of_top_bot_left}, \leancode{StepList.exists_supporting_chord_marked_ends}, \leancode{StepList.exists_supporting_chord_marked_ends_hull} & Verified \\[2pt]
 \cref{lem:gap-swap} & \leancode{LowDepth} & \leancode{prefixSum}, \leancode{card_negative_cyclic_roots_le_one}, \leancode{card_markedEnds_negRoot_le} & Verified \\[2pt]
 \cref{thm:lowdepth} & \leancode{LowDepth} & \leancode{StepList.treatProb_le_of_closedDepth}, \leancode{StepList.treatProb_le_fixedDepth} & Verified \\[2pt]

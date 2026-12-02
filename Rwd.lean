@@ -13,6 +13,7 @@ public import Rwd.HalfPlane
 public import Rwd.DepthTwo
 public import Rwd.SmallCases
 public import Rwd.HighDepth
+public import Rwd.Seven
 public import Rwd.LowDepth
 
 /-!
@@ -35,8 +36,10 @@ Walked Dog*:
   maximizer `depthTwoPentagon`.
 * `Rwd.HighDepth`: general closed Tukey depth `HasClosedDepth`, universal 3-step self-intersection
   lemma, sharp origin-enclosing triple lower bound, size-bias swap coupling on disjoint triples,
-  linear-depth exponential decay, full confirmation of `MainConjecture` for `d ≥ 4 √(n log n)`,
-  and intermediate-depth band reduction `3 ≤ d ≤ ⌊4 √(n log n)⌋`.
+  linear-depth exponential decay, and full confirmation of `MainConjecture` for `d ≥ 4 √(n log n)`.
+* `Rwd.Seven`: exact confirmation of `MainConjecture` for `n = 7` (`p*(7) = 1/3`) without turning
+  numbers via the monotone bimodal opposite-turn crossing lemma, algebraic `IsAlternatingSeven`
+  uniqueness, and a kernel-verified finite certificate, updating the band reduction to `n ≥ 8`.
 * `Rwd.LowDepth`: harmonic sum bound, general-position perturbation, universal extremum-orientation
   obstruction, hull-carrying supporting chord with marked ends, zero-sum cyclic root uniqueness,
   sharp marked-maximum gap-swap inequality (`card_markedEnds_negRoot_le`), linear-in-depth and

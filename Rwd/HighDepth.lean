@@ -31,8 +31,7 @@ Tukey-depth regime, completely free of finite-case or depth-by-depth casework:
   `p(s) ≤ exp(-65 d(d + 1) / (972 (n - 1)))` for all `n ≥ 4` and `¬ s.HasClosedDepth (d - 1)`.
 * **Linear-Depth Exponential Decay (`StepList.treatProb_le_exp_of_linearDepth`)** and
   **Full Confirmation of `MainConjecture` above `4 √(n log n)`**
-  (`StepList.treatProb_le_two_div_of_highDepth`), reducing `MainConjecture` to the intermediate
-  depth band `3 ≤ d ≤ ⌊4 √(n log n)⌋` (`mainConjecture_iff_intermediate_depth`).
+  (`StepList.treatProb_le_two_div_of_highDepth`).
 -/
 
 @[expose] public section
@@ -1745,29 +1744,5 @@ theorem treatProb_le_two_div_of_highDepth {n d : ℕ} (hn : 4 ≤ n) (hd : 1 ≤
   nlinarith
 
 end StepList
-
-/-- **Intermediate-Depth Band Reduction of `MainConjecture`**: combining the confirmed small cases
-`n ≤ 6`, the Closed Tukey-Depth-2 Upper Bound, and `StepList.treatProb_le_two_div_of_highDepth`,
-`MainConjecture` reduces to step lists with `n ≥ 7` whose Tukey depth lies strictly between `2` and
-`⌊4 √(n log n)⌋`. -/
-theorem mainConjecture_iff_intermediate_depth :
-    MainConjecture ↔
-      ∀ (n : ℕ), 7 ≤ n → ∀ (s : StepList n),
-        ¬ s.HasClosedDepthTwo →
-        s.HasClosedDepth ⌊4 * Real.sqrt ((n : ℝ) * Real.log (n : ℝ))⌋₊ →
-        s.treatProb ≤ 2 / ((n : ℝ) - 1) := by
-  rw [mainConjecture_iff_ge_seven_and_not_hasClosedDepthTwo]
-  constructor
-  · intro h n hn s hnd2 _
-    exact h n hn s hnd2
-  · intro h n hn s hnd2
-    set k : ℕ := ⌊4 * Real.sqrt ((n : ℝ) * Real.log (n : ℝ))⌋₊
-    by_cases hk : s.HasClosedDepth k
-    · exact h n hn s hnd2 hk
-    · have hlt : 4 * Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) < (k : ℝ) + 1 :=
-        Nat.lt_floor_add_one _
-      have hC : 4 * Real.sqrt ((n : ℝ) * Real.log (n : ℝ)) ≤ ((k + 1 : ℕ) : ℝ) := by
-        push_cast; exact hlt.le
-      exact s.treatProb_le_two_div_of_highDepth (by omega) (Nat.succ_pos k) (by simpa using hk) hC
 
 end Rwd
