@@ -17,6 +17,6 @@ strictly descending means and the block starts from the strict prefix
 inequalities. Lipschitz bounds transfer multiplicities to arbitrary tuples.
 
 The closed threshold count supplies the finite distributional input of the
-[centered-bridge draft](002-centered-bridge-persistence.md). The probability
-estimate for the tested cycles and its use in the
-[two-thirds assembly](049-two-thirds-bound.md) still need separate checks.
+[centered-bridge draft](002-centered-bridge-persistence.md). The [centered-bridge persistence estimate](../2026-12-04/001-centered-bridge-formalization.md)
+is now formalized. Its use in the [two-thirds assembly](049-two-thirds-bound.md)
+still needs verification.

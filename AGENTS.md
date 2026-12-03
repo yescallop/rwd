@@ -25,6 +25,7 @@ Maintain a strict boundary between two zones:
   - `LowDepth.lean`: General-position perturbation, ray-crossing obstruction, supporting chords with marked ends & hull-carrying complementary arcs, cyclic-root uniqueness, sharp scalar marked-maximum gap-swap lemma (`card_markedEnds_negRoot_le`), linear-in-depth bound `(2d + 4d H_{n-2})/(n-1)`, fixed-depth `O_d(1/n)` bound `2d(3 + ln(d(d-1)))/(n-1)` (`treatProb_le_fixedDepth`), random disjoint triple-contraction multiplication giving `maxTreatProb n ≤ 80(1 + ln n)/√n → 0`.
   - `UniqueCut.lean`: Exposure-free unique-cut lemma, nonsupporting strict-minimum theorem, and polygonal-block corollaries.
   - `MinimaxSpitzer.lean`: Finite two-dimensional minimax Spitzer identity and threshold counts for arbitrary planar vectors.
+  - `CenteredBridge.lean`: Centered planar bridge persistence, adaptive-direction bounds, and finite permutation cycle estimates.
 - `paper/rwd.tex`: Unified companion paper (`leanblueprint` macros `\lean`, `\leanok`, `\uses`; `paper/rwd.pdf` is gitignored and built locally).
 - `notes/FRONTIER.md`: Current verified results, prioritized open targets, and barriers to active approaches.
 - `notes/YYYY-MM-DD/LOG.md`: Dated research logs indexed in `notes/README.md`.

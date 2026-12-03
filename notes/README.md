@@ -16,6 +16,7 @@ Non-canonical workspace for informal proofs, proof sketches, independent reviews
 
 ## Research Logs
 
+- [2026-12-04](2026-12-04/LOG.md)
 - [2026-12-03](2026-12-03/LOG.md)
 - [2026-12-02](2026-12-02/LOG.md)
 - [2026-12-01](2026-12-01/LOG.md)

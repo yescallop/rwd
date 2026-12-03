@@ -6,7 +6,7 @@
 
 ## Track A: Unconditional $O(n^{-2/3}(1+\log n)^3)$ (Audit & Formalization)
 
-The [unique-cut lemma and its block corollary](054-unique-cut-formalization.md) are formalized in `Rwd.UniqueCut`. The [minimax Spitzer identity](057-minimax-spitzer-formalization.md) is now in `Rwd.MinimaxSpitzer`. The centered-bridge estimate and two-thirds assembly still need independent verification.
+The [unique-cut lemma and its block corollary](054-unique-cut-formalization.md) are formalized in `Rwd.UniqueCut`. The [minimax Spitzer identity](057-minimax-spitzer-formalization.md) is now in `Rwd.MinimaxSpitzer`. The [centered-bridge estimate](../2026-12-04/001-centered-bridge-formalization.md) is in `Rwd.CenteredBridge`. The two-thirds assembly still needs independent verification.
 
 **Minimal reading order to audit the full claimed proof:**
 1. [050-two-thirds-handoff.md](050-two-thirds-handoff.md) — final parameter optimization giving $p^*(n) \le C n^{-2/3}(1+\log n)^3$.
@@ -15,7 +15,7 @@ The [unique-cut lemma and its block corollary](054-unique-cut-formalization.md) 
 4. [004-cut-and-rank-audit.md](004-cut-and-rank-audit.md) — Astra's internal audit of sign, boundary-ray, and conditioning subtleties.
 5. [037-sub-sqrt-n-audit.md](037-sub-sqrt-n-audit.md) — end-to-end assembly and parameter lemmas used by `049-two-thirds-bound.md`.
 6. Supporting probabilistic/combinatorial lemmas:
-   - [002-centered-bridge-persistence.md](002-centered-bridge-persistence.md) & [036-square-root-projection-persistence.md](036-square-root-projection-persistence.md) (building on [014-hybrid-projection-persistence.md](014-hybrid-projection-persistence.md)),
+   - [036-square-root-projection-persistence.md](036-square-root-projection-persistence.md) (building on [014-hybrid-projection-persistence.md](014-hybrid-projection-persistence.md)),
    - [025-range-retaining-triples.md](025-range-retaining-triples.md),
    - [001-alternating-endpoint-audit.md](001-alternating-endpoint-audit.md) (**important**: catches and repairs an empty-endpoint-word bug in Cases 2 & 4 of Theorem 1 of [016-heavy-core-suppression.md](../2026-12-02/016-heavy-core-suppression.md)).
 

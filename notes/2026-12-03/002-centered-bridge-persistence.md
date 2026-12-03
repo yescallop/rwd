@@ -1,6 +1,8 @@
 # Persistence for an exchangeable centered planar bridge
 
-**PROVED-INFORMAL.** Fix $K$ labeled planar vectors $c_i$, and $K$ arbitrary
+The [Lean formalization](../2026-12-04/001-centered-bridge-formalization.md) supersedes this draft of the estimate.
+
+Fix $K$ labeled planar vectors $c_i$, and $K$ arbitrary
 labeled planar vectors $w_i$. Assign each list independently in uniform
 order to $K$ slots, and form the increments $c+w$ minus their common
 empirical mean $\bar v=(\sum c_i+\sum w_i)/K$. Let $S_j$ be their

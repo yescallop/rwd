@@ -18,6 +18,7 @@ public import Rwd.Eight
 public import Rwd.LowDepth
 public import Rwd.UniqueCut
 public import Rwd.MinimaxSpitzer
+public import Rwd.CenteredBridge
 
 /-!
 # The Problem of the Randomly Walked Dog
@@ -59,4 +60,8 @@ Walked Dog*:
 * `Rwd.MinimaxSpitzer`: finite two-dimensional minimax Spitzer identity (multiset and
   threshold-count forms) for arbitrary labeled vectors in `ℝ²`, via upper concave hull cycle
   decomposition at the leftmost minimizing direction and Lipschitz continuity transfer.
+* `Rwd.CenteredBridge`: centered-bridge persistence estimate `C(B₀, c₀, γ) (1 + log K)^4 / |G|`
+  via minimax Spitzer transfer to the independent cycle model, leftmost-feasible adaptive-direction
+  bound, deterministic slot-swap Littlewood--Offord anti-concentration, size-biased good-pair lower
+  tail, and finite cycle MGF / exact factorial-moment Bonferroni truncation.
 -/
