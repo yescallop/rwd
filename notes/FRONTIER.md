@@ -15,6 +15,8 @@ Live status sheet for **The Problem of the Randomly Walked Dog** (`Rwd.MainConje
 
 ## 2. Open Targets (Prioritized)
 
+> **Quickstart for incoming sessions**: See [2026-12-03-relay-handoff-map.md](2026-12-03-relay-handoff-map.md) for the 4-track dependency map separating active flagship chains from superseded stepping stones across the 55 archived Astra Windows B–F notes.
+
 1. **Independent audit & Lean formalization of the unconditional $O(n^{-2/3}(1+\log n)^3)$ breakthrough**:
    Windows B–F of the Astra relay archived a claimed unconditional proof of $p^*(n) \le C n^{-2/3}(1+\log n)^3$ ([two-thirds-handoff.md](2026-12-03-two-thirds-handoff.md), centered on the exposure-free unique-cut lemma [cut-without-exposure.md](2026-12-03-cut-without-exposure.md) and internally audited in [cut-and-rank-audit.md](2026-12-03-cut-and-rank-audit.md)). **Priority #1**: independently audit the full dependency chain (especially ray-parity / JCT-avoidance for Lean, boundary-ray conventions, and conditioning in `two-thirds-bound.md` + `sub-sqrt-n-audit.md` + `centered-bridge-persistence.md`), test whether the exposure-free unique-cut lemma can be proved purely algebraically / via 1D-IVT (no JCT), and then formalize the cleanest self-contained power bound beating $1/\sqrt{n}$ into `Rwd/`. Also probe pushing past $2/3$ via separated first-return cuts ([separated-return-cuts.md](2026-12-03-separated-return-cuts.md)).
 2. **Main open math target — exact $p(s) \le 2/(n-1)$ in the intermediate band ($n \ge 8$, $3 \le d \le \lfloor 4\sqrt{n\ln n}\rfloor$)**:
