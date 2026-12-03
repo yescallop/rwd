@@ -45,16 +45,16 @@ Three clean, self-contained exact theorems worth auditing first for potential fo
 
 ## Track C: Depth-3 Individual-Drop ($> \max(\delta_1, \delta_2)$) & Short-Rise Frontier
 
-The [noncentered opposite-tail $(1,1)$ case](055-opposite-tail-one-one-proof.md) is now `PROVED-INFORMAL` for sufficiently large $m$. The other individual-drop branches still need independent audits.
+The [unified individual-drop theorem](056-individual-drop-theorem.md) is
+`PROVED-INFORMAL` for all slope regimes, including ties, when
+$m\ge261{,}800{,}000{,}005{,}768$. It incorporates the
+[noncentered opposite-tail $(1,1)$ proof](055-opposite-tail-one-one-proof.md)
+and the other rank, centering, and parallel branches. The older proofs and
+dependency chain are referenced in its audit table. The
+[sparse-short-rise draft](035-sparse-short-rises-leading-constant.md) retains
+the leading constant when $q=o(m)$ arbitrary short rises are allowed.
 
-**Active headline results:**
-- [039-three-descents-cubic-error.md](039-three-descents-cubic-error.md): uniform $p(s) \le \frac{2}{n-1} + O(n^{-3})$ (supersedes [040-three-descents-leading-constant.md](040-three-descents-leading-constant.md); sharpness in [041-three-descents-sparse-sharpness.md](041-three-descents-sparse-sharpness.md)).
-- [021-one-one-angular-remainder.md](021-one-one-angular-remainder.md): exact $p(s) \le 2/(n-1)$ for all sufficiently large $m$ **except** possibly opposite secondary tail ranks $(1,1)$.
-  - Dependency chain: [031-separated-secondary-gaps.md](031-separated-secondary-gaps.md) → [022-one-secondary-rank-cutoff.md](022-one-secondary-rank-cutoff.md) + [018-moving-singleton-defect.md](018-moving-singleton-defect.md) + [006-distinguished-slope-deficits.md](006-distinguished-slope-deficits.md) + [016-last-level-slope-test.md](016-last-level-slope-test.md) + [028-same-tail-support.md](028-same-tail-support.md) + [017-middle-sector-close-crossings.md](017-middle-sector-close-crossings.md) + [024-outside-slope-close-crossings.md](024-outside-slope-close-crossings.md) + [019-near-extremal-secondary-drift.md](019-near-extremal-secondary-drift.md) + [029-secondary-drift-scales.md](029-secondary-drift-scales.md).
-- [003-centered-secondary-clusters.md](003-centered-secondary-clusters.md): exact $p(s) \le 2/(n-1)$ for $t_1 + t_2 \parallel u$ and $m \ge 10^5$ (no slope restriction).
-- [035-sparse-short-rises-leading-constant.md](035-sparse-short-rises-leading-constant.md) (extending [033-short-rises-and-double-crossings.md](033-short-rises-and-double-crossings.md)): leading constant $2/(n-1)$ survives $q = o(m)$ arbitrary short rises.
-
-**Obstructions pinpointing the exact remaining walls:**
+**Obstructions to simpler counting arguments:**
 - [013-four-same-sense-cuts.md](013-four-same-sense-cuts.md): at opposite tail ranks $(1,1)$, a single same-gap order can admit 4 same-sense cuts.
 - [023-opposite-tail-drift-obstruction.md](023-opposite-tail-drift-obstruction.md): at opposite tail ranks $(1,1)$, two rare rises can span the entire transverse range.
 

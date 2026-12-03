@@ -1,0 +1,97 @@
+{
+  "base_commit": "7ab1da1bda31591a77083fa42b66b1d6a43fa9ff",
+  "description": "Exact-arithmetic test instances covering every branch of the individual-drop theorem.",
+  "cases": [
+    {
+      "name": "case1_parallel_with_tie",
+      "branch": "Case 1 (three parallel descents, with a zero-width rise tie)",
+      "u": [0, -17],
+      "t1": [0, -2],
+      "t2": [0, -2],
+      "rises": [
+        [3, 3], [2, 3], [1, 3],
+        [-3, 3], [-2, 3], [-1, 3],
+        [0, 3]
+      ],
+      "exhaustive_threshold_m": 6
+    },
+    {
+      "name": "case2_centered_nonparallel_with_tie",
+      "branch": "Case 2 (centered non-parallel secondaries, with a rising slope tie to u)",
+      "u": [0, -14],
+      "t1": [4, -2],
+      "t2": [-4, -2],
+      "rises": [
+        [-9, 3], [-1, 3], [0, 3], [1, 3], [2, 3], [7, 3]
+      ],
+      "exhaustive_threshold_m": 6
+    },
+    {
+      "name": "case3a_large_rank",
+      "branch": "Case 3a (non-centered, balanced ranks around secondaries)",
+      "u": [0, -14],
+      "t1": [4, -2],
+      "t2": [-2, -2],
+      "rises": [
+        [-10, 3], [-8, 3], [-7, 3], [4, 3], [8, 3], [11, 3]
+      ],
+      "exhaustive_threshold_m": 6
+    },
+    {
+      "name": "case3b_same_tail",
+      "branch": "Case 3b (non-centered, same-tail ranks r=2)",
+      "u": [0, -14],
+      "t1": [-4, -2],
+      "t2": [-2, -2],
+      "rises": [
+        [-10, 3], [-8, 3], [5, 3], [6, 3], [6, 3], [7, 3]
+      ],
+      "exhaustive_threshold_m": 6
+    },
+    {
+      "name": "case3c_posA_opp_tail_2_1",
+      "branch": "Case 3c Position A (non-centered, sigma(L) < sigma(u) < sigma(U), opposite tails l=2, h=1)",
+      "u": [0, -14],
+      "t1": [4, -2],
+      "t2": [-2, -2],
+      "rises": [
+        [-9, 3], [-8, 3], [-1, 3], [1, 3], [2, 3], [13, 3]
+      ],
+      "exhaustive_threshold_m": 6
+    },
+    {
+      "name": "case3c_posB_opp_tail_2_2",
+      "branch": "Case 3c Position B (non-centered, sigma(L) < sigma(U) < sigma(u)=0, opposite tails l=2, h=2)",
+      "u": [0, -14],
+      "t1": [6, -2],
+      "t2": [1, -2],
+      "rises": [
+        [-12, 3], [-11, 3], [-4, 3], [-3, 3], [11, 3], [12, 3]
+      ],
+      "exhaustive_threshold_m": 6
+    },
+    {
+      "name": "case3d_opp_tail_1_1_obstruction_023",
+      "branch": "Case 3d (non-centered, opposite tails (1,1), 023 obstruction family at m=6)",
+      "u": [0, -14],
+      "t1": [4, -2],
+      "t2": [-2, -2],
+      "rises": [
+        [-8, 3], [-1, 3], [-1, 3], [1, 3], [1, 3], [6, 3]
+      ],
+      "exhaustive_threshold_m": 6
+    },
+    {
+      "name": "case3c_posB_small_proj_m10",
+      "branch": "Case 3c Position B (m=10 small-projection stress test for Lemma 6 Position B / 024)",
+      "u": [0, -26],
+      "t1": [20, -2],
+      "t2": [2, -2],
+      "rises": [
+        [-35, 3], [-34, 3], [-4, 3], [-4, 3], [-4, 3],
+        [-4, 3], [-4, 3], [-4, 3], [35, 3], [36, 3]
+      ],
+      "exhaustive_threshold_m": 0
+    }
+  ]
+}
