@@ -1400,6 +1400,36 @@ Fix $m \ge 2$, an admissible list $s \in \calA_{m+1}$, a distinguished label $u$
 By $\GL_2(\R)$-invariance (\cref{prop:sym}) and cyclic reindexing of $r$, normalize so that $s_u = (0, -1)$, $x(j)$ is the first coordinate of the partial sum, and $k = 0$. The remaining open period $Q \colon [0, m] \to \R^2$ runs from $(0, 0)$ to $(0, 1)$, is injective on $[0, m]$, avoids the vertical segment $[(0,0), (0,1)]$ on $(0, m)$, and has initial forward and backward vectors $v$ and $-z$ in $\{x > 0\}$ with $\det(-z, v) > 0$. If $Q$ visits $\{x < 0\}$, its forward first return $(0, P)$ and backward last return $(0, H)$ satisfy $P, H \notin [0, 1]$, $P \ne H$, and the two right-half-plane return arcs are disjoint. Using an elementary finite-segment left-ray crossing parity (locally constant off any closed polygonal loop by exact vertex telescoping, without distinct-$y$ hypotheses or the Jordan Curve Theorem), disjointness forces $1 < H < P$ when $P > 1$ and $H < P < 0$ when $H < 0$, while otherwise $P < 0 < 1 < H$. Translating the backward arc down by $(0, 1)$ puts one initial flank on the odd side of the other closed arc and its return on the even side, producing a contact $Q(t_1) = Q(t_2) - (0, 1)$ at positive abscissa with $0 < t_1 < t_2 < m$ and strictly positive abscissas on $(0, t_1) \cup (t_2, m)$. Any cut $k' \ne 0$ outside $(0, t_1) \cup (t_2, m)$ would contain both contact visits in its closed open period $[0, m]$, contradicting simplicity; hence $x(0) < x(k')$. Part~(2) follows by comparing two candidate cuts (distinct cut abscissas rule out two supporting cuts, and reflection $(x, y) \mapsto (x, -y)$ handles $\det(s_u, v) < 0$), and Part~(3) follows directly by restricting to the injective block-start positions.
 \end{proof}
 
+\begin{theorem}[Finite two-dimensional minimax Spitzer identity]
+\label{thm:minimax-spitzer}
+\lean{Rwd.proj2D, Rwd.permPrefixSum, Rwd.wordMaxAt, Rwd.minimaxWordMax, Rwd.permCycle, Rwd.permCycles, Rwd.cycleSumAt, Rwd.minimaxCycleSum, Rwd.minimax_spitzer_multiset, Rwd.minimax_spitzer_card_le, Rwd.minimax_spitzer_card_lt}
+\leanok
+\uses{def:steplist}
+Let $k \in \mathbb{N}$ and let $v_1, \dots, v_k \in \R^2$ be arbitrary labeled vectors (allowing ties and nonzero total sum). For $\theta \in [0, 1]$ and $p = (x, y) \in \R^2$, write $f_\theta(p) := \theta x + (1 - \theta) y$ (\leancode{Rwd.proj2D}). For a permutation $\pi \in S_k$, let $S_j(\pi) := \sum_{i=1}^j v_{\pi(i)}$ ($0 \le j \le k$, with $S_0(\pi) = \0$) be its prefix sums (\leancode{Rwd.permPrefixSum}), and for a permutation $\sigma \in S_k$, let $\mathcal{C}(\sigma)$ be its partition into disjoint cycles (including $1$-cycles, \leancode{Rwd.permCycles}) and $V_C := \sum_{i \in C} v_i$. Define
+\[
+  M(\pi) := \min_{\theta \in [0, 1]} \max_{0 \le j \le k} f_\theta\bigl(S_j(\pi)\bigr),
+  \qquad
+  N(\sigma) := \min_{\theta \in [0, 1]} \sum_{C \in \mathcal{C}(\sigma)} \max\bigl(0,\, f_\theta(V_C)\bigr)
+\]
+(\leancode{Rwd.minimaxWordMax}, \leancode{Rwd.minimaxCycleSum}). Then the two finite multisets $\{M(\pi) : \pi \in S_k\}$ and $\{N(\sigma) : \sigma \in S_k\}$ are equal (\leancode{Rwd.minimax_spitzer_multiset}). Equivalently, for every real threshold $t \in \R$,
+\begin{align*}
+  \bigl|\{\pi \in S_k : M(\pi) \le t\}\bigr| &= \bigl|\{\sigma \in S_k : N(\sigma) \le t\}\bigr|, \\
+  \bigl|\{\pi \in S_k : M(\pi) < t\}\bigr| &= \bigl|\{\sigma \in S_k : N(\sigma) < t\}\bigr|
+\end{align*}
+(\leancode{Rwd.minimax_spitzer_card_le}, \leancode{Rwd.minimax_spitzer_card_lt}).
+\end{theorem}
+
+\begin{proof}
+\leanok
+First take a generic tuple. Require nonzero endpoint projections and nonzero directional slopes of nonempty subset sums, as well as distinct subset means in both endpoint projections. At any interior direction where two nested prefixes tie, require that no third prefix tie at that value, and that neither two disjoint subset means nor a proper subset mean and its parent mean coincide. Each exclusion is given by a nonzero polynomial. For an interior tie the difference of the nested prefixes has nonnegative indicator coefficients, whereas the mean comparisons have coefficients of both signs. For a third nested prefix, the two differences are linearly independent unless they compare the same two prefixes. These tests give a dense set of tuples.
+
+Let $\theta_*$ be the leftmost minimizer of the directional prefix maximum for $\pi$. At this direction, take the upper concave hull of the scalar prefix graph, with time as the horizontal coordinate. Turn each block between successive hull vertices into a cycle, obtaining a permutation $\Phi(\pi)$. The hull slopes decrease strictly, so the sum of positive block totals equals the maximum height. At every direction, the cycle positive-part sum dominates the projected height of each hull vertex because its prefix is a union of complete blocks. At $\theta_*$ the active prefixes are hull vertices by genericity. Thus the cycle sum dominates the prefix maximum locally and agrees with it at $\theta_*$. Convexity of the cycle sum gives the same minimum and the same leftmost minimizer, also when $\theta_*$ is an endpoint.
+
+The cycle permutation therefore determines $\theta_*$, and the strict ordering of the projected cycle means determines the order of the blocks. Two distinct starts of the same block would split it into complementary proper prefixes, each with mean strictly below the block mean. Taking their weighted average gives a contradiction. Hence $\Phi$ is injective, and since both permutation sets have the same finite size it is bijective.
+
+Both minimax values are $k$-Lipschitz in the maximum coordinate distance between tuples. Around any value attained by either multiset, choose an interval separated from the other values. A sufficiently small generic perturbation preserves the number of entries in this interval on each side, so the original multiplicities agree. The threshold counts follow from the multiset equality.
+\end{proof}
+
 \begin{remark}[Status of the remaining frontier and the $\sqrt{n}$ local-crossing barrier]
 \label{rem:frontier}
 Together, \cref{thm:highdepth,thm:lowdepth,thm:uniform} clarify the exact frontier of the problem:
@@ -1476,7 +1506,8 @@ Paper Item & Module & \footnotesize Main Declaration(s) (under \leancode{Rwd.*})
 \cref{lem:gap-swap} & \leancode{LowDepth} & \leancode{prefixSum}, \leancode{card_negative_cyclic_roots_le_one}, \leancode{card_markedEnds_negRoot_le} & Verified \\[2pt]
 \cref{thm:lowdepth} & \leancode{LowDepth} & \leancode{StepList.treatProb_le_of_closedDepth}, \leancode{StepList.treatProb_le_fixedDepth} & Verified \\[2pt]
 \cref{thm:uniform} & \leancode{LowDepth} & \leancode{StepList.treatProb_le_uniform}, \leancode{maxTreatProb_le_uniform}, \leancode{tendsto_maxTreatProb_zero} & Verified \\[2pt]
-\cref{lem:unique-cut} & \leancode{UniqueCut} & \leancode{InOpenCone}, \leancode{insertStepPerm}, \leancode{StepList.remPrefix}, \leancode{StepList.HasDistinctCutAbscissas}, \leancode{StepList.IsGeneralPosition.hasDistinctCutAbscissas}, \leancode{StepList.IsGoodPosCut}, \leancode{StepList.IsGoodNegCut}, \leancode{StepList.IsGoodCut}, \leancode{StepList.nonsupporting_cut_abscissa_lt}, \leancode{StepList.unique_pos_cut_of_ne_abscissa}, \leancode{StepList.unique_pos_cut}, \leancode{StepList.card_goodPosCut_le_one}, \leancode{StepList.unique_neg_cut_of_ne_abscissa}, \leancode{StepList.unique_neg_cut}, \leancode{StepList.card_goodNegCut_le_one}, \leancode{StepList.card_goodCut_le_two}, \leancode{StepList.unique_pos_block_cut}, \leancode{StepList.unique_neg_block_cut}, \leancode{StepList.card_goodPosBlockCut_le_one}, \leancode{StepList.card_goodNegBlockCut_le_one}, \leancode{StepList.card_goodBlockCut_le_two} & Verified \\
+\cref{lem:unique-cut} & \leancode{UniqueCut} & \leancode{InOpenCone}, \leancode{insertStepPerm}, \leancode{StepList.remPrefix}, \leancode{StepList.HasDistinctCutAbscissas}, \leancode{StepList.IsGeneralPosition.hasDistinctCutAbscissas}, \leancode{StepList.IsGoodPosCut}, \leancode{StepList.IsGoodNegCut}, \leancode{StepList.IsGoodCut}, \leancode{StepList.nonsupporting_cut_abscissa_lt}, \leancode{StepList.unique_pos_cut_of_ne_abscissa}, \leancode{StepList.unique_pos_cut}, \leancode{StepList.card_goodPosCut_le_one}, \leancode{StepList.unique_neg_cut_of_ne_abscissa}, \leancode{StepList.unique_neg_cut}, \leancode{StepList.card_goodNegCut_le_one}, \leancode{StepList.card_goodCut_le_two}, \leancode{StepList.unique_pos_block_cut}, \leancode{StepList.unique_neg_block_cut}, \leancode{StepList.card_goodPosBlockCut_le_one}, \leancode{StepList.card_goodNegBlockCut_le_one}, \leancode{StepList.card_goodBlockCut_le_two} & Verified \\[2pt]
+\cref{thm:minimax-spitzer} & \leancode{MinimaxSpitzer} & \leancode{proj2D}, \leancode{permPrefixSum}, \leancode{wordMaxAt}, \leancode{minimaxWordMax}, \leancode{permCycle}, \leancode{permCycles}, \leancode{cycleSumAt}, \leancode{minimaxCycleSum}, \leancode{minimax_spitzer_multiset}, \leancode{minimax_spitzer_card_le}, \leancode{minimax_spitzer_card_lt} & Verified \\
 \end{xltabular}}
 
 \end{document}

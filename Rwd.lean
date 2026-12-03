@@ -17,6 +17,7 @@ public import Rwd.Seven
 public import Rwd.Eight
 public import Rwd.LowDepth
 public import Rwd.UniqueCut
+public import Rwd.MinimaxSpitzer
 
 /-!
 # The Problem of the Randomly Walked Dog
@@ -55,4 +56,7 @@ Walked Dog*:
 * `Rwd.UniqueCut`: exposure-free unique-cut lemma (at most one insertion per sign of
   `det2 u v`, including supporting cuts) via elementary finite-segment ray parity on the
   periodic lift, together with the polygonal-block corollary using actual individual flanks.
+* `Rwd.MinimaxSpitzer`: finite two-dimensional minimax Spitzer identity (multiset and
+  threshold-count forms) for arbitrary labeled vectors in `ℝ²`, via upper concave hull cycle
+  decomposition at the leftmost minimizing direction and Lipschitz continuity transfer.
 -/

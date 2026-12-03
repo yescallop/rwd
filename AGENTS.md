@@ -24,6 +24,7 @@ Maintain a strict boundary between two zones:
   - `Eight.lean`: 4-step corner-rectangle and 4-extremum monotone 1D-IVT crossing lemmas (`not_isSimpleWalk_of_cornerRectangle4`, `not_isSimpleWalk_of_fourExtremum`), algebraic 2-chirotope classification (`IsChirotopeEightA`, `IsChirotopeEightB`, `exists_relabel_isChirotopeEight`), pure-kernel static witness certificates, exact `p*(8) = 2/7` (`treatProb_eight_le`, `maxTreatProb_eight`), and sharpened band reductions (`9 ≤ n`, `mainConjecture_iff_ge_nine_intermediate_depth`).
   - `LowDepth.lean`: General-position perturbation, ray-crossing obstruction, supporting chords with marked ends & hull-carrying complementary arcs, cyclic-root uniqueness, sharp scalar marked-maximum gap-swap lemma (`card_markedEnds_negRoot_le`), linear-in-depth bound `(2d + 4d H_{n-2})/(n-1)`, fixed-depth `O_d(1/n)` bound `2d(3 + ln(d(d-1)))/(n-1)` (`treatProb_le_fixedDepth`), random disjoint triple-contraction multiplication giving `maxTreatProb n ≤ 80(1 + ln n)/√n → 0`.
   - `UniqueCut.lean`: Exposure-free unique-cut lemma, nonsupporting strict-minimum theorem, and polygonal-block corollaries.
+  - `MinimaxSpitzer.lean`: Finite two-dimensional minimax Spitzer identity and threshold counts for arbitrary planar vectors.
 - `paper/rwd.tex`: Unified companion paper (`leanblueprint` macros `\lean`, `\leanok`, `\uses`; `paper/rwd.pdf` is gitignored and built locally).
 - `notes/FRONTIER.md` & `notes/README.md`: Live open frontier, dead-end memory, and research log.
 - `scripts/check.py`: Automated verification gate (sync, Lean build, axiom audit, LaTeX build).
@@ -60,6 +61,7 @@ Maintain a strict boundary between two zones:
 1. **Keep the manuscript unified and concise**: Integrate new verified theorems cleanly into `paper/rwd.tex`, trim or replace superseded bounds rather than bolting addenda onto the end, keep the abstract compact (~150 words), and keep `paper/rwd.tex` 100% pure ASCII (`--`, `---`, no raw Unicode dashes).
 2. **Blueprint synchronization**: Tag every formal statement with `\label{...}`, `\lean{Full.Lean.Name, ...}` (literal underscores, never `\_`), `\leanok` (only if sorry-free; omit on `MainConjecture`), and `\uses{...}`. Keep Table 1 (`\label{tab:leanmap}`) and `README.md` synchronized 1-to-1.
 3. **Handoffs & `notes/`**: Record nontrivial informal proofs, independent reviews, or dead-end analyses concisely under `notes/` (no large data/JSON dumps), and append a one-line entry to `notes/FRONTIER.md`.
+4. **Integration archives**: After verifying and integrating a handoff ZIP, remove the input archive from the working tree.
 
 ## 7. Git Commit & Attribution Conventions
 

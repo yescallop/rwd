@@ -6,7 +6,7 @@
 
 ## Track A: Unconditional $O(n^{-2/3}(1+\log n)^3)$ (Audit & Formalization)
 
-The [unique-cut lemma and its block corollary](054-unique-cut-formalization.md) are formalized in `Rwd.UniqueCut`. The two-thirds assembly still needs independent verification.
+The [unique-cut lemma and its block corollary](054-unique-cut-formalization.md) are formalized in `Rwd.UniqueCut`. The [minimax Spitzer identity](057-minimax-spitzer-formalization.md) is now in `Rwd.MinimaxSpitzer`. The centered-bridge estimate and two-thirds assembly still need independent verification.
 
 **Minimal reading order to audit the full claimed proof:**
 1. [050-two-thirds-handoff.md](050-two-thirds-handoff.md) — final parameter optimization giving $p^*(n) \le C n^{-2/3}(1+\log n)^3$.
