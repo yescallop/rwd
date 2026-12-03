@@ -5,7 +5,7 @@ Non-canonical workspace for informal proofs, proof sketches, independent reviews
 ## Conventions
 
 - **Live handoff sheet**: Start by reading [FRONTIER.md](FRONTIER.md) before launching new proof attempts or finite-case searches, and append a one-line log entry there when leaving a handoff.
-- **Naming**: Add standalone notes as `notes/YYYY-MM-DD-<slug>.md` (or exploratory scripts in `notes/scripts/`).
+- **Naming**: Add standalone notes as `notes/YYYY-MM-DD/NNN-<slug>.md`. Start at `001` for each date, use the next unused number for a new note, and keep existing numbers stable. Put exploratory scripts in `notes/scripts/`.
 - **Status header**: Start every note with one line: `Status: IDEA | PROVED-INFORMAL | FORMALIZED | DEAD-END | REVIEW` plus the author/model.
 - **Keep it lean**:
   - Do **not** duplicate `paper/rwd.tex` or copy full build logs here.

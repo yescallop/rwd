@@ -46,7 +46,8 @@ The repository is structured as a Lean 4 / Lake project at the root (for first-c
 │   └── rwd.tex            # Formalization paper with Lean blueprint-style references (PDF built locally)
 ├── notes/
 │   ├── README.md          # Conventions for informal proofs, reviews, and scratch scripts
-│   └── FRONTIER.md        # Live proved frontier, open targets, dead ends, and research log
+│   ├── FRONTIER.md        # Live proved frontier, open targets, dead ends, and research log
+│   └── YYYY-MM-DD/        # Numbered research notes by date
 └── scripts/
     └── check.py           # Automated gate: Lean/LaTeX/README sync, build, axioms, PDF check
 ```
