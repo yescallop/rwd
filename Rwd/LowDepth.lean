@@ -5156,7 +5156,7 @@ private lemma card_supportingChord_subset_le {n : ℕ} (d' : ℕ) [NeZero n] (hn
 /-- Reduce any closed Tukey-depth-`d` list (`3 ≤ n`) to a general-position list with `d'`
 (`1 ≤ d' ≤ d`, `d' < n`) strictly positive `x`-steps and `n - d'` strictly negative `x`-steps,
 without decreasing `treatProb`. -/
-private lemma exists_generalPosition_openDepth_of_hasClosedDepth {n d : ℕ} (hn : 3 ≤ n)
+lemma exists_generalPosition_openDepth_of_hasClosedDepth {n d : ℕ} (hn : 3 ≤ n)
     (s : StepList n) (hdepth : s.HasClosedDepth d) :
     ∃ (d' : ℕ) (s' : StepList n),
       1 ≤ d' ∧ d' ≤ d ∧ d' < n ∧ s.treatProb ≤ s'.treatProb ∧
@@ -10038,6 +10038,158 @@ theorem treatProb_le_fixedDepth {n d : ℕ} (hn : 3 ≤ n) (hd : 3 ≤ d)
     apply div_le_div_of_nonneg_right _ (by rw [← hm_eq]; exact hm_pos.le)
     nlinarith
   exact le_trans hprob (le_trans hprob' hmono)
+
+
+/-- A permutation `π` has a *marked supporting chord* for a subset `J : Finset (Fin n)` if there
+exist distinct vertices `p ≠ q` whose forward arc starts (`π p`) and ends
+(`π ((finRotate n)⁻¹ q)`) in `J` and all other vertices lie strictly on one side of the line
+through `V p` and `V q`. -/
+def HasMarkedSupportingChord {n : ℕ} (s : StepList n) (J : Finset (Fin n))
+    (π : Equiv.Perm (Fin n)) : Prop :=
+  ∃ p q : Fin n, p ≠ q ∧ π p ∈ J ∧ π ((finRotate n)⁻¹ q) ∈ J ∧
+    ((∀ j : Fin n, j ≠ p → j ≠ q →
+      det2 (s.waypoint π q.val - s.waypoint π p.val)
+        (s.waypoint π j.val - s.waypoint π p.val) < 0) ∨
+     (∀ j : Fin n, j ≠ p → j ≠ q →
+      0 < det2 (s.waypoint π q.val - s.waypoint π p.val)
+        (s.waypoint π j.val - s.waypoint π p.val)))
+
+open Classical in
+/-- **Supporting-chord bound for an arbitrary marked subset `J`**: for any `n ≥ 3`, any step list
+`s : StepList n`, and any deterministic marked set `J : Finset (Fin n)`, at most
+`n! * (2 |J| + 4 |J| H_{n - 2}) / (n - 1)` permutations admit a marked supporting chord for `J`. -/
+theorem card_hasMarkedSupportingChord_le {n : ℕ} (hn : 3 ≤ n) (s : StepList n)
+    (J : Finset (Fin n)) :
+    ((Finset.univ.filter fun π : Equiv.Perm (Fin n) ↦
+      s.HasMarkedSupportingChord J π).card : ℝ) ≤
+      (n.factorial : ℝ) *
+        ((2 * (J.card : ℝ) + 4 * (J.card : ℝ) * harmonicSum (n - 2)) / ((n : ℝ) - 1)) := by
+  have : NeZero n := ⟨by omega⟩
+  -- Build a relabeling `σ : Equiv.Perm (Fin n)` mapping `{i | i.val < J.card}` onto `J`.
+  let d' : ℕ := J.card
+  let A : Finset (Fin n) := Finset.univ.filter fun i : Fin n ↦ i.val < d'
+  have hd'_le : d' ≤ n := by
+    simpa [d'] using Finset.card_le_univ J
+  have hAcard : A.card = d' := by
+    have hbij : A.card = (Finset.univ : Finset (Fin d')).card := by
+      refine Finset.card_bij (fun i hi ↦ ⟨i.val, (Finset.mem_filter.mp hi).2⟩)
+        (fun _ _ ↦ Finset.mem_univ _)
+        (fun _ _ _ _ h ↦ Fin.ext (by simpa using congrArg Fin.val h))
+        (fun j _ ↦ ⟨⟨j.val, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, j.isLt⟩,
+          Fin.ext rfl⟩)
+    rw [hbij, Finset.card_univ, Fintype.card_fin]
+  have hAc_card : (Aᶜ : Finset (Fin n)).card = (Jᶜ : Finset (Fin n)).card := by
+    rw [Finset.card_compl, Finset.card_compl, hAcard]
+  let e1 : {i : Fin n // i ∈ A} ≃ {i : Fin n // i ∈ J} :=
+    Fintype.equivOfCardEq (by simp [Fintype.card_coe, hAcard, d'])
+  let e2 : {i : Fin n // i ∉ A} ≃ {i : Fin n // i ∉ J} :=
+    Fintype.equivOfCardEq (by
+      have h1 : Fintype.card {i : Fin n // i ∉ A} = (Aᶜ : Finset (Fin n)).card := by
+        rw [Fintype.card_subtype]; congr 1; ext i; simp
+      have h2 : Fintype.card {i : Fin n // i ∉ J} = (Jᶜ : Finset (Fin n)).card := by
+        rw [Fintype.card_subtype]; congr 1; ext i; simp
+      rw [h1, h2, hAc_card])
+  let σ : Equiv.Perm (Fin n) :=
+    { toFun := fun i ↦ if hi : i ∈ A then (e1 ⟨i, hi⟩).val else (e2 ⟨i, hi⟩).val
+      invFun := fun j ↦ if hj : j ∈ J then (e1.symm ⟨j, hj⟩).val else (e2.symm ⟨j, hj⟩).val
+      left_inv := fun i ↦ by
+        by_cases hi : i ∈ A
+        · simp [hi, (e1 ⟨i, hi⟩).property]
+        · simp [hi, (e2 ⟨i, hi⟩).property]
+      right_inv := fun j ↦ by
+        by_cases hj : j ∈ J
+        · simp [hj, (e1.symm ⟨j, hj⟩).property]
+        · simp [hj, (e2.symm ⟨j, hj⟩).property] }
+  have hσ_mem : ∀ i : Fin n, σ i ∈ J ↔ i.val < d' := fun i ↦ by
+    change (if hi : i ∈ A then (e1 ⟨i, hi⟩).val else (e2 ⟨i, hi⟩).val) ∈ J ↔ i.val < d'
+    by_cases hi : i ∈ A
+    · simp [hi, (e1 ⟨i, hi⟩).property, (Finset.mem_filter.mp hi).2]
+    · simp only [hi, ↓reduceDIte, (e2 ⟨i, hi⟩).property, false_iff]
+      intro hlt; exact hi (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt⟩)
+  let s' : StepList n := s.relabel σ
+  have hbij :
+      (Finset.univ.filter fun π : Equiv.Perm (Fin n) ↦ s.HasMarkedSupportingChord J π).card ≤
+      (Finset.univ.filter fun τ : Equiv.Perm (Fin n) ↦
+        ∃ (side : Bool) (p k : Fin n), 1 ≤ k.val ∧ HasSupportingChordAt s' d' side p k τ).card := by
+    refine Finset.card_le_card_of_injOn (fun π ↦ σ⁻¹ * π) ?_ ?_
+    · intro π hπ
+      rcases (Finset.mem_filter.mp hπ).2 with ⟨p, q, hpq, hpJ, hqJ, hsupp⟩
+      let τ : Equiv.Perm (Fin n) := σ⁻¹ * π
+      have hwp_eq : ∀ j : ℕ, s'.waypoint (σ⁻¹ * π) j = s.waypoint π j := fun j ↦ by
+        rw [s.waypoint_relabel σ (σ⁻¹ * π) j, mul_inv_cancel_left]
+      have hp' : (τ p).val < d' := (hσ_mem (τ p)).mp (by simpa [τ] using hpJ)
+      have hq' : (τ ((finRotate n)⁻¹ q)).val < d' :=
+        (hσ_mem (τ ((finRotate n)⁻¹ q))).mp (by simpa [τ] using hqJ)
+      let k : Fin n := q - p
+      have hk1 : 1 ≤ k.val := by
+        by_contra h0
+        have hk0 : (q - p).val = 0 := by omega
+        exact hpq (sub_eq_zero.mp (Fin.ext hk0)).symm
+      have hp_add_k : p + k = q := add_sub_cancel p q
+      refine Finset.mem_coe.mpr (Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩)
+      rcases hsupp with hneg | hpos
+      · refine ⟨false, p, k, hk1, hp', by rwa [hp_add_k], fun j hjp hjq ↦ ?_⟩
+        simp only [Bool.false_eq_true, ↓reduceIte, one_mul, hp_add_k, hwp_eq]
+        exact hneg j hjp (by rwa [hp_add_k] at hjq)
+      · refine ⟨true, p, k, hk1, hp', by rwa [hp_add_k], fun j hjp hjq ↦ ?_⟩
+        simp only [↓reduceIte, hp_add_k, hwp_eq]
+        linarith [hpos j hjp (by rwa [hp_add_k] at hjq)]
+    · intro π₁ _ π₂ _ h; exact mul_left_cancel h
+  exact le_trans (Nat.cast_le.mpr hbij) (card_exists_supportingChord_le hn s' d')
+
+/-- **Global Exposed-Vertex Turn-Sign Dichotomy**: for any simple general-position walk `π` of
+length `n ≥ 3`, there is a single polygon orientation `ccw : Bool` such that at every strictly
+exposed vertex `k` (maximizing any linear functional `ℓ : Plane →ₗ[ℝ] ℝ`), the turn determinant
+`det2 (s.steps (π ((finRotate n)⁻¹ k))) (s.steps (π k))` is strictly positive if `ccw = true`
+and strictly negative if `ccw = false`. -/
+theorem exists_orient_exposed_turn {n : ℕ} (hn : 3 ≤ n) (s : StepList n)
+    (hgp : s.IsGeneralPosition) (π : Equiv.Perm (Fin n)) (hsimp : s.IsSimpleWalk π) :
+    ∃ ccw : Bool, ∀ (k : Fin n) (ℓ : Plane →ₗ[ℝ] ℝ),
+      (∀ j : Fin n, j ≠ k → ℓ (s.waypoint π j.val) < ℓ (s.waypoint π k.val)) →
+      if ccw then 0 < det2 (s.steps (π ((finRotate n)⁻¹ k))) (s.steps (π k))
+      else det2 (s.steps (π ((finRotate n)⁻¹ k))) (s.steps (π k)) < 0 := by
+  let P := s.toSimplePoly hn hgp π hsimp
+  obtain ⟨oddLeft, hodd⟩ := P.exists_oddLeft
+  refine ⟨oddLeft, fun k ℓ hexp ↦ ?_⟩
+  have hexp' : ∀ j < n, j ≠ k.val → ℓ (P.V j) < ℓ (P.V k.val) := fun j hj hjk ↦
+    hexp ⟨j, hj⟩ (fun h ↦ hjk (congrArg Fin.val h))
+  have hturn := P.exposed_turn_of_oddLeft hodd k.isLt ℓ hexp'
+  have hfwd : P.V (k.val + 1) - P.V k.val = s.steps (π k) := by
+    change s.waypoint π (k.val + 1) - s.waypoint π k.val = s.steps (π k)
+    exact s.waypoint_succ_sub π k
+  have hprev : P.V k.val - P.V (if k.val = 0 then n - 1 else k.val - 1) =
+      s.steps (π ((finRotate n)⁻¹ k)) := by
+    have hrot_inv : ((finRotate n)⁻¹ k).val = if k.val = 0 then n - 1 else k.val - 1 := by
+      have h1 : finRotate n
+          ⟨if k.val = 0 then n - 1 else k.val - 1, by split_ifs <;> omega⟩ = k := by
+        apply Fin.ext
+        rcases n with _ | m
+        · omega
+        · by_cases hk0 : k.val = 0
+          · have heq_last : (⟨m + 1 - 1, by omega⟩ : Fin (m + 1)) = Fin.last m :=
+              Fin.ext (by simp [Fin.val_last])
+            simp only [hk0, ↓reduceIte, coe_finRotate, heq_last]
+          · have hne : (⟨k.val - 1, by omega⟩ : Fin (m + 1)) ≠ Fin.last m := by
+              intro h; have := congrArg Fin.val h; simp [Fin.val_last] at this; omega
+            simp only [hk0, ↓reduceIte, coe_finRotate, hne]
+            omega
+      have := (Equiv.symm_apply_eq (finRotate n)).mpr h1.symm
+      exact congrArg Fin.val this
+    let prev : Fin n := (finRotate n)⁻¹ k
+    have hprev_val : prev.val = if k.val = 0 then n - 1 else k.val - 1 := hrot_inv
+    rw [← hprev_val]
+    have hsucc : s.waypoint π (prev.val + 1) = s.waypoint π k.val := by
+      by_cases hk0 : k.val = 0
+      · have hp : prev.val = n - 1 := by simpa [hk0] using hprev_val
+        rw [hp, Nat.sub_add_cancel (by omega), hk0, s.waypoint_self, s.waypoint_zero]
+      · have hp : prev.val + 1 = k.val := by
+          have : prev.val = k.val - 1 := by simpa [hk0] using hprev_val
+          omega
+        rw [hp]
+    change s.waypoint π k.val - s.waypoint π prev.val = s.steps (π prev)
+    rw [← hsucc]
+    exact s.waypoint_succ_sub π prev
+  simpa only [hfwd, hprev] using hturn
 
 end StepList
 

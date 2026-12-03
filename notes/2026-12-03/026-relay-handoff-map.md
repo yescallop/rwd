@@ -6,26 +6,11 @@
 
 ## Track A: Unconditional $O(n^{-2/3}(1+\log n)^3)$ (Audit & Formalization)
 
-The [unique-cut lemma and its block corollary](054-unique-cut-formalization.md) are formalized in `Rwd.UniqueCut`. The [minimax Spitzer identity](057-minimax-spitzer-formalization.md) is now in `Rwd.MinimaxSpitzer`. The [centered-bridge estimate](../2026-12-04/001-centered-bridge-formalization.md) is in `Rwd.CenteredBridge`. The two-thirds assembly still needs independent verification.
+The two-thirds bound is now FORMALIZED in [Rwd.TwoThirds](../../Rwd/TwoThirds.lean#L1069). Start with the [formalization report](../2026-12-04/008-two-thirds-formalization.md). The proof builds on the [exposure-free unique-cut lemma](054-unique-cut-formalization.md), [minimax Spitzer identity](057-minimax-spitzer-formalization.md), and [centered-bridge estimate](../2026-12-04/001-centered-bridge-formalization.md).
 
-**Minimal reading order to audit the full claimed proof:**
-1. [050-two-thirds-handoff.md](050-two-thirds-handoff.md) — final parameter optimization giving $p^*(n) \le C n^{-2/3}(1+\log n)^3$.
-2. [049-two-thirds-bound.md](049-two-thirds-bound.md) — main assembly of the five-term estimate.
-3. [005-cut-without-exposure.md](005-cut-without-exposure.md) — **core geometric gem**: exposure-free unique-cut lemma (at most 1 cut per orientation sign, no hull selection needed; generalizes [052-unique-first-return-cut.md](052-unique-first-return-cut.md)).
-4. [004-cut-and-rank-audit.md](004-cut-and-rank-audit.md) — Astra's internal audit of sign, boundary-ray, and conditioning subtleties.
-5. [037-sub-sqrt-n-audit.md](037-sub-sqrt-n-audit.md) — end-to-end assembly and parameter lemmas used by `049-two-thirds-bound.md`.
-6. Supporting probabilistic/combinatorial lemmas:
-   - [036-square-root-projection-persistence.md](036-square-root-projection-persistence.md) (building on [014-hybrid-projection-persistence.md](014-hybrid-projection-persistence.md)),
-   - [025-range-retaining-triples.md](025-range-retaining-triples.md),
-   - [001-alternating-endpoint-audit.md](001-alternating-endpoint-audit.md) (**important**: catches and repairs an empty-endpoint-word bug in Cases 2 & 4 of Theorem 1 of [016-heavy-core-suppression.md](../2026-12-02/016-heavy-core-suppression.md)).
+For the original derivation and proof history, read [050-two-thirds-handoff.md](050-two-thirds-handoff.md), [049-two-thirds-bound.md](049-two-thirds-bound.md), [005-cut-without-exposure.md](005-cut-without-exposure.md), [004-cut-and-rank-audit.md](004-cut-and-rank-audit.md), and [037-sub-sqrt-n-audit.md](037-sub-sqrt-n-audit.md). The [alternating endpoint audit](001-alternating-endpoint-audit.md) records the endpoint issue in the older heavy-core argument.
 
-**Superseded stepping stones (skip unless tracing history):**
-- [012-first-return-heavy-core.md](012-first-return-heavy-core.md), [011-first-return-audit.md](011-first-return-audit.md), [032-seven-twelfths-bound.md](032-seven-twelfths-bound.md), [046-triple-budget-for-protected-pairs.md](046-triple-budget-for-protected-pairs.md).
-
-**Audit & Lean hotspots:**
-- Use `Rwd.UniqueCut` for the deterministic deletion count. Its proof uses finite-segment parity with a local cancellation at each vertex.
-- Check every conditioning step and boundary-ray convention in `049-two-thirds-bound.md` and `037-sub-sqrt-n-audit.md`.
-- **Next frontier past $2/3$**: [030-separated-return-cuts.md](030-separated-return-cuts.md) (product bound for separated first-return arcs), constrained by [015-joint-flank-obstruction.md](015-joint-flank-obstruction.md) (unseparated two-flank deletions can still co-occur at cost $1/n$).
+Beyond $2/3$, the [separated-return draft](030-separated-return-cuts.md) proposes a product bound when return arcs leave separating gaps. Test extensions against the [joint-flank obstruction](015-joint-flank-obstruction.md), where unseparated deletions can co-occur at cost $1/n$. A gain for separated returns alone leaves clustered returns and adjacent empty gaps to handle.
 
 ---
 

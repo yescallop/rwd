@@ -4,6 +4,7 @@ Entries are newest first. Statuses describe the results at the time of the entry
 
 | Area | Status | Summary |
 | :--- | :--- | :--- |
+| Unconditional two-thirds power | FORMALIZED | [Lean handoff](008-two-thirds-formalization.md) records the all-$n$ bound $C n^{-2/3}(1+\ln n)^3$ and its angular and core–tail estimates. |
 | Merge induction and three-run balance | `REVIEW` | [Observations](007-merge-induction-and-run-balance.md) record the merge correction, a strict-ear frequency counterexample, and the compensated depth-three three-ray target. |
 | Intermediate conjectures and three-ray reductions | `REVIEW` | [Audited report](006-intermediate-conjectures.md) records conditional reductions, the exact same-ray merge identity, and reproduced counterexamples to stronger charging and contraction rules. |
 | Three-ray intermediate scales | `PROVED-INFORMAL` | [Audited handoff](005-three-ray-intermediate-scale.md) gives a finite short-gap transform bound and proves the exact bound below $\delta=1/d$ and above a logarithmic threshold at the critical depth scale. |

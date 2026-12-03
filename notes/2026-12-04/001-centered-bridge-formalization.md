@@ -26,5 +26,5 @@ size-biased law. One finite count of permutations with roots in disjoint
 cycles gives both the moment generating bound on total tested length and
 the factorial moments used in the Bonferroni estimate.
 
-The [two-thirds assembly](../2026-12-03/049-two-thirds-bound.md) and
-its use of the centered-bridge estimate remain to be verified.
+The [two-thirds formalization](008-two-thirds-formalization.md) now uses this
+estimate to bound exposure of a protected corner.

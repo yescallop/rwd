@@ -19,6 +19,12 @@ public import Rwd.LowDepth
 public import Rwd.UniqueCut
 public import Rwd.MinimaxSpitzer
 public import Rwd.CenteredBridge
+public import Rwd.ProtectedCorner
+public import Rwd.TwoThirdsAssembly
+public import Rwd.TwoThirdsTails
+public import Rwd.AngularAlternative
+public import Rwd.CoreTailDisintegration
+public import Rwd.TwoThirds
 
 /-!
 # The Problem of the Randomly Walked Dog
@@ -64,4 +70,24 @@ Walked Dog*:
   via minimax Spitzer transfer to the independent cycle model, leftmost-feasible adaptive-direction
   bound, deterministic slot-swap Littlewood--Offord anti-concentration, size-biased good-pair lower
   tail, and finite cycle MGF / exact factorial-moment Bonferroni truncation.
+* `Rwd.ProtectedCorner`: tagged word assembly with exact `e!` fibers, uniform independent
+  residual assignment law (`1 / (k (k - 1)^2)`), exposure-to-persistence reduction for the
+  centered, negated residual bridge, and conditional `O((1 + log k)^4 / r)` bounds on each half
+  and the full cone (including `r = 1`).
+* `Rwd.TwoThirdsAssembly`: five-term optimization to `O(n^{-2/3} (1 + log n)^3)`, harmonic
+  pair-rank summation for the adjacent-empty and unflagged two-nonempty-neighbor branches, and
+  affine-coordinate 1D-IVT corner-rectangle capture.
+* `Rwd.TwoThirdsTails`: flagged-flank `O(h/n)` bound via `UniqueCut`, stars-and-bars empty-gap
+  `1/n^2` tail bound, captured nonempty-word obstruction, and size-bias 2-swap coupling
+  `P(X = 0) ≤ exp(-D/8)`.
+* `Rwd.AngularAlternative`: direct disjoint-triple bound (`B ≤ 3 n^2 log n` when `p(s) > 1/n`),
+  `k = d + 2t` core/tail slope partition, boundary rays `b₀, b₁`, and marked-interval triple bound
+  `|J| * t * (n - d - t) ≤ B`, and the angular-sweep supporting-chord vs. protected-corner
+  dichotomy (`treatProb_le_supportingChord_add_two_protectedCorner`).
+* `Rwd.CoreTailDisintegration`: exact cyclic-shift and `β`-averaged weak-composition
+  disintegration (`sum_comp_tail_assemblePerm_eq`), size-bias nonempty-capture bound
+  (`card_simple_assemblePerm_le_exp`), projection-rank flagging (`flaggedCoreSet`), and the
+  retained-multiset conditional protected-corner bound (`card_unflaggedProtected_assemblePerm_le`).
+* `Rwd.TwoThirds`: unconditional `O(n^(-2/3) (1 + log n)^3)` upper bound for all `n ≥ 3`
+  (`maxTreatProb_le_two_thirds`, `StepList.treatProb_le_two_thirds`).
 -/
