@@ -53,6 +53,11 @@ and the other rank, centering, and parallel branches. The older proofs and
 dependency chain are referenced in its audit table. The
 [sparse-short-rise draft](035-sparse-short-rises-leading-constant.md) retains
 the leading constant when $q=o(m)$ arbitrary short rises are allowed.
+The [one-short-rise theorem](058-one-short-rise.md) is PROVED-INFORMAL.
+It gives the exact bound for sufficiently large lists with two tall rises
+in each outer slope tail and in several other rank regimes. The
+remaining low-rank cases require a better averaged count of the cuts
+near the short rise and a comparison with the close-placement budget.
 
 **Obstructions to simpler counting arguments:**
 - [013-four-same-sense-cuts.md](013-four-same-sense-cuts.md): at opposite tail ranks $(1,1)$, a single same-gap order can admit 4 same-sense cuts.
