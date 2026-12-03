@@ -41,7 +41,8 @@ The repository is structured as a Lean 4 / Lake project at the root (for first-c
 │   ├── HighDepth.lean     # General Tukey depth, 3-step crossings, swap coupling, d ≥ 4√(n ln n)
 │   ├── Seven.lean         # Exact p*(7) = 1/3 without turning numbers, n ≥ 8 reduction
 │   ├── Eight.lean         # Exact p*(8) = 2/7 without turning numbers, n ≥ 9 band reduction
-│   └── LowDepth.lean      # Supporting chords, gap-swap, O_d(1/n), triple contraction, 80(1+ln n)/√n
+│   ├── LowDepth.lean      # Supporting chords, gap-swap, O_d(1/n), triple contraction, 80(1+ln n)/√n
+│   └── UniqueCut.lean     # Exposure-free unique-cut lemma & polygonal-block corollary
 ├── paper/
 │   └── rwd.tex            # Formalization paper with Lean blueprint-style references (PDF built locally)
 ├── notes/
@@ -70,6 +71,7 @@ Every formal definition, equivalence, invariance property, lemma, proposition, a
 | `Rwd.Seven` | `StepList.not_isSimpleWalk_of_monotoneBimodal`, `StepList.IsAlternatingSeven`, `exists_relabel_isAlternatingSeven`, `treatProb_seven_le`, `maxTreatProb_seven`, `mainConjecture_iff_ge_eight_and_not_hasClosedDepthTwo`, `mainConjecture_iff_intermediate_depth` | Lemma 6.4, Theorem 6.5 | Verified |
 | `Rwd.Eight` | `StepList.not_isSimpleWalk_of_cornerRectangle4`, `StepList.not_isSimpleWalk_of_fourExtremum`, `StepList.detPosEightA`, `StepList.detPosEightB`, `StepList.IsChirotopeEightA`, `StepList.IsChirotopeEightB`, `exists_relabel_isChirotopeEight`, `treatProb_eight_le`, `maxTreatProb_eight`, `mainConjecture_iff_ge_nine_and_not_hasClosedDepthTwo`, `mainConjecture_iff_ge_nine_intermediate_depth` | Lemma 6.6, Theorem 6.7 | Verified |
 | `Rwd.LowDepth` | `harmonicSum`, `harmonicSum_nonneg`, `harmonicSum_mono`, `harmonicSum_le_one_add_log`, `StepList.IsGeneralPosition`, `StepList.exists_perturb_openDepth_generalPosition`, `StepList.not_isSimpleWalk_of_top_bot_left`, `StepList.exists_supporting_chord_marked_ends`, `StepList.exists_supporting_chord_marked_ends_hull`, `prefixSum`, `card_negative_cyclic_roots_le_one`, `card_markedEnds_negRoot_le`, `StepList.treatProb_le_of_closedDepth`, `StepList.treatProb_le_fixedDepth`, `StepList.treatProb_le_uniform`, `maxTreatProb_le_uniform`, `tendsto_maxTreatProb_zero` | Lemmas 6.8–6.9, Theorems 6.10–6.11 | Verified |
+| `Rwd.UniqueCut` | `InOpenCone`, `insertStepPerm`, `StepList.remPrefix`, `StepList.HasDistinctCutAbscissas`, `StepList.IsGeneralPosition.hasDistinctCutAbscissas`, `StepList.IsGoodPosCut`, `StepList.IsGoodNegCut`, `StepList.IsGoodCut`, `StepList.nonsupporting_cut_abscissa_lt`, `StepList.unique_pos_cut_of_ne_abscissa`, `StepList.unique_pos_cut`, `StepList.card_goodPosCut_le_one`, `StepList.unique_neg_cut_of_ne_abscissa`, `StepList.unique_neg_cut`, `StepList.card_goodNegCut_le_one`, `StepList.card_goodCut_le_two`, `StepList.unique_pos_block_cut`, `StepList.unique_neg_block_cut`, `StepList.card_goodPosBlockCut_le_one`, `StepList.card_goodNegBlockCut_le_one`, `StepList.card_goodBlockCut_le_two` | Lemma 6.12 | Verified |
 
 ### Lean–LaTeX Cross-Referencing
 

@@ -16,6 +16,7 @@ public import Rwd.HighDepth
 public import Rwd.Seven
 public import Rwd.Eight
 public import Rwd.LowDepth
+public import Rwd.UniqueCut
 
 /-!
 # The Problem of the Randomly Walked Dog
@@ -51,4 +52,7 @@ Walked Dog*:
   fixed-depth `O_d(1/n)` bounds (`treatProb_le_of_closedDepth`, `treatProb_le_fixedDepth`), and
   random triple-contraction multiplication giving `maxTreatProb n ≤ 80 (1 + log n) / √n → 0`
   (`treatProb_le_uniform`, `maxTreatProb_le_uniform`, `tendsto_maxTreatProb_zero`).
+* `Rwd.UniqueCut`: exposure-free unique-cut lemma (at most one insertion per sign of
+  `det2 u v`, including supporting cuts) via elementary finite-segment ray parity on the
+  periodic lift, together with the polygonal-block corollary using actual individual flanks.
 -/

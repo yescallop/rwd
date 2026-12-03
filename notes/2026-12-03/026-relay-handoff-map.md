@@ -6,6 +6,8 @@
 
 ## Track A: Unconditional $O(n^{-2/3}(1+\log n)^3)$ (Audit & Formalization)
 
+The [unique-cut lemma and its block corollary](054-unique-cut-formalization.md) are formalized in `Rwd.UniqueCut`. The two-thirds assembly still needs independent verification.
+
 **Minimal reading order to audit the full claimed proof:**
 1. [050-two-thirds-handoff.md](050-two-thirds-handoff.md) — final parameter optimization giving $p^*(n) \le C n^{-2/3}(1+\log n)^3$.
 2. [049-two-thirds-bound.md](049-two-thirds-bound.md) — main assembly of the five-term estimate.
@@ -21,7 +23,7 @@
 - [012-first-return-heavy-core.md](012-first-return-heavy-core.md), [011-first-return-audit.md](011-first-return-audit.md), [032-seven-twelfths-bound.md](032-seven-twelfths-bound.md), [046-triple-budget-for-protected-pairs.md](046-triple-budget-for-protected-pairs.md).
 
 **Audit & Lean hotspots:**
-- Check whether the ray-parity argument in `005-cut-without-exposure.md` / `004-cut-and-rank-audit.md` is airtight *and* whether it can be replaced by a pure 1D-IVT / segment-intersection proof (avoiding Jordan Curve Theorem in Lean 4).
+- Use `Rwd.UniqueCut` for the deterministic deletion count. Its proof uses finite-segment parity with a local cancellation at each vertex.
 - Check every conditioning step and boundary-ray convention in `049-two-thirds-bound.md` and `037-sub-sqrt-n-audit.md`.
 - **Next frontier past $2/3$**: [030-separated-return-cuts.md](030-separated-return-cuts.md) (product bound for separated first-return arcs), constrained by [015-joint-flank-obstruction.md](015-joint-flank-obstruction.md) (unseparated two-flank deletions can still co-occur at cost $1/n$).
 

@@ -1379,6 +1379,27 @@ Finally, setting $x := \frac{d^2}{120 n} \ge 0$ and using $e^{2x} \ge (1 + x + \
 Taking the maximum over $s \in \calA_n$ (\cref{prob:rwd}) bounds $p^*(n)$, and $\lim_{n \to \infty} p^*(n) = 0$ follows by the squeeze theorem.
 \end{proof}
 
+The next lemma counts simple reinsertions of a distinguished step using the
+directions of its two neighbors. The cut can lie in the interior of the hull.
+
+\begin{lemma}[Exposure-free unique-cut lemma and block corollary]
+\label{lem:unique-cut}
+\lean{Rwd.InOpenCone, Rwd.insertStepPerm, Rwd.StepList.remPrefix, Rwd.StepList.HasDistinctCutAbscissas, Rwd.StepList.IsGeneralPosition.hasDistinctCutAbscissas, Rwd.StepList.IsGoodPosCut, Rwd.StepList.IsGoodNegCut, Rwd.StepList.IsGoodCut, Rwd.StepList.nonsupporting_cut_abscissa_lt, Rwd.StepList.unique_pos_cut_of_ne_abscissa, Rwd.StepList.unique_pos_cut, Rwd.StepList.card_goodPosCut_le_one, Rwd.StepList.unique_neg_cut_of_ne_abscissa, Rwd.StepList.unique_neg_cut, Rwd.StepList.card_goodNegCut_le_one, Rwd.StepList.card_goodCut_le_two, Rwd.StepList.unique_pos_block_cut, Rwd.StepList.unique_neg_block_cut, Rwd.StepList.card_goodPosBlockCut_le_one, Rwd.StepList.card_goodNegBlockCut_le_one, Rwd.StepList.card_goodBlockCut_le_two}
+\leanok
+\uses{prop:equiv,prop:sym,lem:lowdepth-tools}
+Fix $m \ge 2$, an admissible list $s \in \calA_{m+1}$, a distinguished label $u$, and a cyclic order $r$ of the remaining $m$ labels. For a cut $k \in \mathbb{Z}/m\mathbb{Z}$, let $v := s_{r(k)}$ and $z := s_{r(k-1)}$ be the successor and predecessor of $u$ when $u$ is inserted at $k$, and let $x(k) := \det(s_u, \sum_{j < k} s_{r(j)})$ be the cut abscissa.
+\begin{enumerate}[label=(\arabic*),leftmargin=*,itemsep=2pt]
+  \item \emph{Nonsupporting strict-minimum property (no general position required):} If inserting $u$ at $k$ gives a simple polygon with $\det(s_u, v) > 0$, $-z = a s_u + b v$ for some $a, b > 0$, and $\min_j x(j) < x(k)$, then every other cut $k' \ne k$ yielding a simple polygon satisfies $x(k) < x(k')$.
+  \item \emph{Single-step uniqueness (including supporting cuts):} Assume that for every nonempty subset $A \subseteq [m+1] \setminus \{u\}$ with $A \cup \{u\} \ne [m+1]$ we have $\det(s_u, \sum_{i \in A} s_i) \ne 0$ (which holds under general position, \cref{lem:lowdepth-tools}(2)). Then for each prescribed sign of $\det(s_u, v)$, at most one cut $k$ yields a simple polygon with $-z \in \operatorname{cone}^\circ(s_u, v)$; consequently at most two cuts succeed in total.
+  \item \emph{Polygonal-block corollary:} Given any decomposition of the remaining $m$ labels into $B$ nonempty polygonal blocks with injective start positions along $r$, at most one inter-block cut per prescribed sign of $\det(s_u, v)$ (and at most two in total) yields a simple polygon whose actual individual predecessor and successor flanks satisfy $-z \in \operatorname{cone}^\circ(s_u, v)$, provided distinct block boundaries have distinct cut abscissas.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\leanok
+By $\GL_2(\R)$-invariance (\cref{prop:sym}) and cyclic reindexing of $r$, normalize so that $s_u = (0, -1)$, $x(j)$ is the first coordinate of the partial sum, and $k = 0$. The remaining open period $Q \colon [0, m] \to \R^2$ runs from $(0, 0)$ to $(0, 1)$, is injective on $[0, m]$, avoids the vertical segment $[(0,0), (0,1)]$ on $(0, m)$, and has initial forward and backward vectors $v$ and $-z$ in $\{x > 0\}$ with $\det(-z, v) > 0$. If $Q$ visits $\{x < 0\}$, its forward first return $(0, P)$ and backward last return $(0, H)$ satisfy $P, H \notin [0, 1]$, $P \ne H$, and the two right-half-plane return arcs are disjoint. Using an elementary finite-segment left-ray crossing parity (locally constant off any closed polygonal loop by exact vertex telescoping, without distinct-$y$ hypotheses or the Jordan Curve Theorem), disjointness forces $1 < H < P$ when $P > 1$ and $H < P < 0$ when $H < 0$, while otherwise $P < 0 < 1 < H$. Translating the backward arc down by $(0, 1)$ puts one initial flank on the odd side of the other closed arc and its return on the even side, producing a contact $Q(t_1) = Q(t_2) - (0, 1)$ at positive abscissa with $0 < t_1 < t_2 < m$ and strictly positive abscissas on $(0, t_1) \cup (t_2, m)$. Any cut $k' \ne 0$ outside $(0, t_1) \cup (t_2, m)$ would contain both contact visits in its closed open period $[0, m]$, contradicting simplicity; hence $x(0) < x(k')$. Part~(2) follows by comparing two candidate cuts (distinct cut abscissas rule out two supporting cuts, and reflection $(x, y) \mapsto (x, -y)$ handles $\det(s_u, v) < 0$), and Part~(3) follows directly by restricting to the injective block-start positions.
+\end{proof}
+
 \begin{remark}[Status of the remaining frontier and the $\sqrt{n}$ local-crossing barrier]
 \label{rem:frontier}
 Together, \cref{thm:highdepth,thm:lowdepth,thm:uniform} clarify the exact frontier of the problem:
@@ -1454,7 +1475,8 @@ Paper Item & Module & \footnotesize Main Declaration(s) (under \leancode{Rwd.*})
 \cref{lem:lowdepth-tools} & \leancode{LowDepth} & \leancode{harmonicSum}, \leancode{harmonicSum_nonneg}, \leancode{harmonicSum_mono}, \leancode{harmonicSum_le_one_add_log}, \leancode{StepList.IsGeneralPosition}, \leancode{StepList.exists_perturb_openDepth_generalPosition}, \leancode{StepList.not_isSimpleWalk_of_top_bot_left}, \leancode{StepList.exists_supporting_chord_marked_ends}, \leancode{StepList.exists_supporting_chord_marked_ends_hull} & Verified \\[2pt]
 \cref{lem:gap-swap} & \leancode{LowDepth} & \leancode{prefixSum}, \leancode{card_negative_cyclic_roots_le_one}, \leancode{card_markedEnds_negRoot_le} & Verified \\[2pt]
 \cref{thm:lowdepth} & \leancode{LowDepth} & \leancode{StepList.treatProb_le_of_closedDepth}, \leancode{StepList.treatProb_le_fixedDepth} & Verified \\[2pt]
-\cref{thm:uniform} & \leancode{LowDepth} & \leancode{StepList.treatProb_le_uniform}, \leancode{maxTreatProb_le_uniform}, \leancode{tendsto_maxTreatProb_zero} & Verified \\
+\cref{thm:uniform} & \leancode{LowDepth} & \leancode{StepList.treatProb_le_uniform}, \leancode{maxTreatProb_le_uniform}, \leancode{tendsto_maxTreatProb_zero} & Verified \\[2pt]
+\cref{lem:unique-cut} & \leancode{UniqueCut} & \leancode{InOpenCone}, \leancode{insertStepPerm}, \leancode{StepList.remPrefix}, \leancode{StepList.HasDistinctCutAbscissas}, \leancode{StepList.IsGeneralPosition.hasDistinctCutAbscissas}, \leancode{StepList.IsGoodPosCut}, \leancode{StepList.IsGoodNegCut}, \leancode{StepList.IsGoodCut}, \leancode{StepList.nonsupporting_cut_abscissa_lt}, \leancode{StepList.unique_pos_cut_of_ne_abscissa}, \leancode{StepList.unique_pos_cut}, \leancode{StepList.card_goodPosCut_le_one}, \leancode{StepList.unique_neg_cut_of_ne_abscissa}, \leancode{StepList.unique_neg_cut}, \leancode{StepList.card_goodNegCut_le_one}, \leancode{StepList.card_goodCut_le_two}, \leancode{StepList.unique_pos_block_cut}, \leancode{StepList.unique_neg_block_cut}, \leancode{StepList.card_goodPosBlockCut_le_one}, \leancode{StepList.card_goodNegBlockCut_le_one}, \leancode{StepList.card_goodBlockCut_le_two} & Verified \\
 \end{xltabular}}
 
 \end{document}
