@@ -4,6 +4,7 @@ Entries are newest first. Statuses describe the results at the time of the entry
 
 | Area | Status | Summary |
 | :--- | :--- | :--- |
+| Compensated three-run count | PROVED-INFORMAL | [Audited proof](010-compensated-three-run-count.md) gives the exact bound for other ray populations $3\le a\le b\le7a-2$ and reduces the lopsided range to a pooled count. |
 | Signed merge counts and conical absorption | REVIEW | [Audited reductions](009-intermediate-reductions.md) give signed ear counts, necessary conditions for a smallest counterexample, and a counterexample to absorption on a prescribed ray. |
 | Unconditional two-thirds power | FORMALIZED | [Lean handoff](008-two-thirds-formalization.md) records the all-$n$ bound $C n^{-2/3}(1+\ln n)^3$ and its angular and core–tail estimates. |
 | Merge induction and three-run balance | `REVIEW` | [Observations](007-merge-induction-and-run-balance.md) record the merge correction, a strict-ear frequency counterexample, and the compensated depth-three three-ray target. |
