@@ -114,11 +114,11 @@ prerelease, verifies its SHA-256 checksum, and checks that Lake can use it witho
 a rebuild. If the cache is unavailable or stale, run `lake -q --wfail build`.
 Run the full verification gate after making changes.
 
-To publish a cache for a new baseline, run **Publish Lean cache** from the
-repository's **Actions** tab with `main` selected. Use the run's commit SHA for
-the research checkout. CI builds the pinned sources, checks the Lean declaration
-and axiom audit, and tests restoring the archive in a fresh checkout before
-publishing the prerelease.
+To publish a new baseline from Linux x86-64, run `python3 scripts/check.py`
+in a clean checkout of that commit. Pack the verified build with
+`lake -q pack rwd-build-linux-x86_64.tar.gz`. Publish the archive, its lowercase
+hex digest in `rwd-build-linux-x86_64.tar.gz.sha256`, and the compiled
+`rwd.pdf` as assets of a GitHub prerelease tagged `lean-cache-<full commit SHA>`.
 
 ### LaTeX Paper
 
