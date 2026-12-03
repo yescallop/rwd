@@ -166,6 +166,8 @@ In a uniform weak composition of $m$ into $k$ gaps, the probability that $j$ spe
 
 ### A three-ray target between the two bounds
 
+The [subsequent three-ray proof](005-three-ray-intermediate-scale.md) establishes a finite short-gap estimate and exact bounds on both sides of the remaining intermediate window at the critical depth scale.
+
 Use closing generators $e_A+e_B+e_C=0$ with $m=n-2d$ copies of $e_A$, $d$ copies of $(m/d)e_C$, one step $(1-\delta)m e_B$, and $d-1$ steps $(\delta m/(d-1))e_B$ for $0<\delta<1$. Theorem A applies when $\delta<1/(m+d)$. To see this, choose longitudinal values $x(e_A)=1$, $x(e_C)=a>0$, and $x(e_B)=-1-a$. The two dominance inequalities are $\delta m(1+a)<1$ and $\delta d(1+a)<a$. There is such an $a$ exactly when $\delta(m+d)<1$. The small steps are parallel to the distinguished step, so choose a transverse coordinate annihilating $e_B$. The other two rays have opposite transverse signs and the remaining hypotheses follow.
 
 For larger $\delta$, a possible route is to count short nonempty words of $A$ captured by the small $B$ steps and diffuse $C$ steps. Obtaining the needed lower-tail bound on those word counts is an open obligation in this handoff. A mean count alone does not give the exponential suppression needed for the exact bound.

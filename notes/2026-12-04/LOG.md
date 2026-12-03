@@ -4,6 +4,7 @@ Entries are newest first. Statuses describe the results at the time of the entry
 
 | Area | Status | Summary |
 | :--- | :--- | :--- |
+| Three-ray intermediate scales | `PROVED-INFORMAL` | [Audited handoff](005-three-ray-intermediate-scale.md) gives a finite short-gap transform bound and proves the exact bound below $\delta=1/d$ and above a logarithmic threshold at the critical depth scale. |
 | Two short rises with opposite tails $(1,1)$ | `PROVED-INFORMAL` | [Audited proof](004-two-short-rise-one-one.md) proves the exact bound above an explicit uniform threshold using the paired-cut count and four-rises test. |
 | One short rise with opposite tails $(1,1)$ | PROVED-INFORMAL | [Paired-cut proof](003-one-short-rise-one-one.md) bounds the average short-rise-adjacent surplus by a constant and proves the exact bound for sufficiently large lists. The two-short-rise extension remains draft. |
 | Triple-sparse structure | `PROVED-INFORMAL` | [Audited handoff](002-triple-sparse-structure.md) proves an exact giant-step bound, gives a three-cone gap estimate, and verifies range-retaining contraction. |
