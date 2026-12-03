@@ -109,7 +109,7 @@ lake -q exe cache get
 bash scripts/restore_lean_cache.sh
 ```
 
-The restore script downloads the project build from the `lean-cache-<commit>`
+The restore script downloads the project build from the `snapshot-<commit>`
 prerelease, verifies its SHA-256 checksum, and checks that Lake can use it without
 a rebuild. If the cache is unavailable or stale, run `lake -q --wfail build`.
 Run the full verification gate after making changes.
@@ -118,7 +118,7 @@ To publish a new baseline from Linux x86-64, run `python3 scripts/check.py`
 in a clean checkout of that commit. Pack the verified build with
 `lake -q pack rwd-build-linux-x86_64.tar.gz`. Publish the archive, its lowercase
 hex digest in `rwd-build-linux-x86_64.tar.gz.sha256`, and the compiled
-`rwd.pdf` as assets of a GitHub prerelease tagged `lean-cache-<full commit SHA>`.
+`rwd.pdf` as assets of a GitHub prerelease tagged `snapshot-<full commit SHA>`.
 
 ### LaTeX Paper
 

@@ -9,7 +9,7 @@ fi
 
 revision=$(git rev-parse --verify HEAD)
 archive=rwd-build-linux-x86_64.tar.gz
-url="https://github.com/yescallop/rwd/releases/download/lean-cache-$revision"
+url="https://github.com/yescallop/rwd/releases/download/snapshot-$revision"
 cache_dir=$(mktemp -d)
 trap 'rm -rf -- "$cache_dir"' EXIT
 for file in "$archive.sha256" "$archive"; do
