@@ -26,7 +26,8 @@ Maintain a strict boundary between two zones:
   - `UniqueCut.lean`: Exposure-free unique-cut lemma, nonsupporting strict-minimum theorem, and polygonal-block corollaries.
   - `MinimaxSpitzer.lean`: Finite two-dimensional minimax Spitzer identity and threshold counts for arbitrary planar vectors.
 - `paper/rwd.tex`: Unified companion paper (`leanblueprint` macros `\lean`, `\leanok`, `\uses`; `paper/rwd.pdf` is gitignored and built locally).
-- `notes/FRONTIER.md` & `notes/README.md`: Live open frontier, dead-end memory, and research log.
+- `notes/FRONTIER.md`: Current verified results, prioritized open targets, and barriers to active approaches.
+- `notes/YYYY-MM-DD/LOG.md`: Dated research logs indexed in `notes/README.md`.
 - `scripts/check.py`: Automated verification gate (sync, Lean build, axiom audit, LaTeX build).
 
 ## 3. Build, Verification & Token Hygiene
@@ -60,13 +61,13 @@ Maintain a strict boundary between two zones:
 
 1. **Keep the manuscript unified and concise**: Integrate new verified theorems cleanly into `paper/rwd.tex`, trim or replace superseded bounds rather than bolting addenda onto the end, keep the abstract compact (~150 words), and keep `paper/rwd.tex` 100% pure ASCII (`--`, `---`, no raw Unicode dashes).
 2. **Blueprint synchronization**: Tag every formal statement with `\label{...}`, `\lean{Full.Lean.Name, ...}` (literal underscores, never `\_`), `\leanok` (only if sorry-free; omit on `MainConjecture`), and `\uses{...}`. Keep Table 1 (`\label{tab:leanmap}`) and `README.md` synchronized 1-to-1.
-3. **Handoffs & `notes/`**: Record nontrivial informal proofs, independent reviews, or dead-end analyses concisely under `notes/` (no large data/JSON dumps), and append a one-line entry to `notes/FRONTIER.md`.
+3. **Handoffs & `notes/`**: Record nontrivial informal proofs, independent reviews, or dead-end analyses concisely under `notes/` (no large data/JSON dumps). In that day's `notes/YYYY-MM-DD/LOG.md`, add a one-line entry stating the status and linking to the work. Update the relevant entry in `notes/FRONTIER.md` when the result changes the proved frontier, the priorities, or a barrier to an active approach.
 4. **Integration archives**: After verifying and integrating a handoff ZIP, remove the input archive from the working tree.
 
 ## 7. Git Commit & Attribution Conventions
 
 - Write concise, descriptive commit messages.
-- Credit any AI model that meaningfully assisted a commit via an `Assisted-by` Git trailer (and list new trunk-contributing models concisely in `README.md` Credits):
+- Credit each AI model that meaningfully assisted a commit with a separate `Assisted-by` Git trailer. Use its exact model name, including the version and variant, as recorded in the session metadata. Verify the name before committing. List new trunk-contributing models concisely in `README.md` Credits.
   ```text
   Assisted-by: <Model Name>
   ```

@@ -4,11 +4,18 @@ Non-canonical workspace for informal proofs, proof sketches, independent reviews
 
 ## Conventions
 
-- **Live handoff sheet**: Start by reading [FRONTIER.md](FRONTIER.md) before launching new proof attempts or finite-case searches, and append a one-line log entry there when leaving a handoff.
+- **Live frontier**. Start with [FRONTIER.md](FRONTIER.md) before launching a proof attempt or finite-case search. Revise the relevant entry in place when a result changes the proved bounds, the priorities, or a barrier to an active approach.
+- **Research log**. Record each substantive handoff as a one-line entry with its status and a link to the note or Lean declaration in `notes/YYYY-MM-DD/LOG.md`, newest first. Add a link to the index below when creating a day's log.
 - **Naming**: Add standalone notes as `notes/YYYY-MM-DD/NNN-<slug>.md`. Start at `001` for each date, use the next unused number for a new note, and keep existing numbers stable. Put exploratory scripts in `notes/scripts/`.
-- **Status header**: Start every note with one line: `Status: IDEA | PROVED-INFORMAL | FORMALIZED | DEAD-END | REVIEW` plus the author/model.
+- **Status header**. Start each standalone note with its status and author or model. Use `IDEA`, `UNVERIFIED-DRAFT`, `PARTIAL`, `PROVED-INFORMAL`, `FORMALIZED`, `DEAD-END`, or `REVIEW`.
 - **Keep it lean**:
   - Do **not** duplicate `paper/rwd.tex` or copy full build logs here.
   - Do **not** commit large generated data dumps, JSON fixtures, or binary artifacts.
   - Experimental Lean scratch files belong in a separate branch or `notes/` (never imported by `Rwd.lean`).
-- **Graduation / cleanup**: Once a result is formalized in `Rwd/` and integrated into `paper/rwd.tex`, remove the temporary note (or mark it `FORMALIZED`) and update `FRONTIER.md`.
+- **Formalized results**. Record the verified scope in the dated log and update the relevant frontier entry. Mark the linked note `FORMALIZED` when its claims are covered.
+
+## Research Logs
+
+- [2026-12-03](2026-12-03/LOG.md)
+- [2026-12-02](2026-12-02/LOG.md)
+- [2026-12-01](2026-12-01/LOG.md)
