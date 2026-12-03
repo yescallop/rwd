@@ -45,6 +45,8 @@ Three clean, self-contained exact theorems worth auditing first for potential fo
 
 ## Track C: Depth-3 Individual-Drop ($> \max(\delta_1, \delta_2)$) & Short-Rise Frontier
 
+The [noncentered opposite-tail $(1,1)$ case](055-opposite-tail-one-one-proof.md) is now `PROVED-INFORMAL` for sufficiently large $m$. The other individual-drop branches still need independent audits.
+
 **Active headline results:**
 - [039-three-descents-cubic-error.md](039-three-descents-cubic-error.md): uniform $p(s) \le \frac{2}{n-1} + O(n^{-3})$ (supersedes [040-three-descents-leading-constant.md](040-three-descents-leading-constant.md); sharpness in [041-three-descents-sparse-sharpness.md](041-three-descents-sparse-sharpness.md)).
 - [021-one-one-angular-remainder.md](021-one-one-angular-remainder.md): exact $p(s) \le 2/(n-1)$ for all sufficiently large $m$ **except** possibly opposite secondary tail ranks $(1,1)$.
