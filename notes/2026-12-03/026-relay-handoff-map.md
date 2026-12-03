@@ -58,8 +58,10 @@ It gives the exact bound for sufficiently large lists with two tall rises
 in each outer slope tail and in several other rank regimes. The
 [paired-cut proof](../2026-12-04/003-one-short-rise-one-one.md) also
 settles opposite tall-rise ranks $(1,1),(1,2),(2,1),(1,3),(3,1)$ for
-sufficiently large lists. Other one-short-rise cases and the proposed
-two-short-rise extension remain open.
+sufficiently large lists. The [two-short-rise theorem](../2026-12-04/004-two-short-rise-one-one.md)
+settles opposite tall-rise ranks $(1,1)$ with two short rises for
+sufficiently large lists, including parallel secondaries. Other
+one-short-rise and two-short-rise rank regimes remain open.
 
 **Obstructions to simpler counting arguments:**
 - [013-four-same-sense-cuts.md](013-four-same-sense-cuts.md): at opposite tail ranks $(1,1)$, a single same-gap order can admit 4 same-sense cuts.

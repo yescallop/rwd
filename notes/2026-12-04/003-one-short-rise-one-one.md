@@ -284,6 +284,8 @@ In every case $\mathbb{E}_\pi[\sum_{\text{placements}} (S - 2)] \le 0$ for all $
 
 ## 9. Candidate extension to two short rises
 
+The [subsequent two-short-rise proof](004-two-short-rise-one-one.md) supersedes the draft below and also handles parallel secondaries.
+
 The handoff proposes extending the coupled short-rise argument to two short rises under a nonparallelism hypothesis (needed because when $\sigma(t_1) = \sigma(t_2) = s_0$, two short rises $z_1, z_2$ can join $E_+$ to give $3$ labels with $\ell(v) > 0$, so Lemma 1 no longer forces `HasClosedDepthTwo`).
 
 **UNVERIFIED-DRAFT. Two-short-rise opposite-tail $(1,1)$ extension.**
