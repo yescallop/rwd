@@ -99,6 +99,27 @@ Every formal definition, equivalence, invariance property, lemma, proposition, a
    lake build
    ```
 
+### Reusing a published Lean build
+
+For a new Linux x86-64 research session, check out the exact baseline commit,
+install its pinned toolchain, then run:
+
+```bash
+lake -q exe cache get
+bash scripts/restore_lean_cache.sh
+```
+
+The restore script downloads the project build from the `lean-cache-<commit>`
+prerelease, verifies its SHA-256 checksum, and checks that Lake can use it without
+a rebuild. If the cache is unavailable or stale, run `lake -q --wfail build`.
+Run the full verification gate after making changes.
+
+To publish a cache for a new baseline, run **Publish Lean cache** from the
+repository's **Actions** tab with `main` selected. Use the run's commit SHA for
+the research checkout. CI builds the pinned sources, checks the Lean declaration
+and axiom audit, and tests restoring the archive in a fresh checkout before
+publishing the prerelease.
+
 ### LaTeX Paper
 
 Requires a standard TeX Live installation (`pdflatex` with `amsmath`, `amssymb`, `amsthm`, `mathtools`, `geometry`, `enumitem`, `xcolor`, `booktabs`, `xltabular`, `tikz`, `hyperref`, `cleveref`, `lmodern`, `microtype`):
