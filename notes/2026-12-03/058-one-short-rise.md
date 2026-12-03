@@ -254,7 +254,7 @@ After normalization (with $w > 0$), we have $l = 1$, $h = 3$, $b = 4$. Set $G_1 
 
 ## 7. Remaining Open Regimes & Isolated Missing Counting Inequality
 
-Our proof closes all slope regimes where good-placement saving minus close-placement surplus exceeds the deterministic $4(m - 4)$ budget of Theorem 2 on $\mathcal{A}(\pi)$. The remaining targets include the following low-rank regimes with three descents and one short rise:
+Our proof closes all slope regimes where good-placement saving minus close-placement surplus exceeds the deterministic $4(m - 4)$ budget of Theorem 2 on $\mathcal{A}(\pi)$. At the time of this proof the following low-rank regimes were open. The [subsequent paired-cut proof](../2026-12-04/003-one-short-rise-one-one.md) settles item 1 for sufficiently large lists.
 1. Opposite outer tails $(l, h) \in \{(1, 1), (1, 2), (2, 1)\}$, and non-sign-aligned $(1, 3)$ / $(3, 1)$;
 2. Opposite outer tails $(0, h)$ or $(l, 0)$ with $\max(l, h) \le 3$ (possible when $z$ supplies the missing outer rise so `¬ HasClosedDepthTwo` still holds);
 3. Same-tail bounded ranks with $(L_L, L_U) \in \{(0, 0), (0, 1), (0, 2), (1, 1), (1, 2)\}$ (or its horizontal reflection).
