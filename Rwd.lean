@@ -14,6 +14,7 @@ public import Rwd.DepthTwo
 public import Rwd.SmallCases
 public import Rwd.HighDepth
 public import Rwd.Seven
+public import Rwd.Eight
 public import Rwd.LowDepth
 
 /-!
@@ -39,7 +40,11 @@ Walked Dog*:
   linear-depth exponential decay, and full confirmation of `MainConjecture` for `d ≥ 4 √(n log n)`.
 * `Rwd.Seven`: exact confirmation of `MainConjecture` for `n = 7` (`p*(7) = 1/3`) without turning
   numbers via the monotone bimodal opposite-turn crossing lemma, algebraic `IsAlternatingSeven`
-  uniqueness, and a kernel-verified finite certificate, updating the band reduction to `n ≥ 8`.
+  uniqueness, and a kernel-verified finite certificate, reducing `MainConjecture` to `n ≥ 8`.
+* `Rwd.Eight`: exact confirmation of `MainConjecture` for `n = 8` (`p*(8) = 2/7`) without turning
+  numbers via the 4-step corner-rectangle and 4-extremum monotone 1D-IVT crossing lemmas,
+  algebraic 2-chirotope classification (`IsChirotopeEightA`, `IsChirotopeEightB`), and pure-kernel
+  static witness certificates, updating the intermediate-depth band reduction to `n ≥ 9`.
 * `Rwd.LowDepth`: harmonic sum bound, general-position perturbation, universal extremum-orientation
   obstruction, hull-carrying supporting chord with marked ends, zero-sum cyclic root uniqueness,
   sharp marked-maximum gap-swap inequality (`card_markedEnds_negRoot_le`), linear-in-depth and

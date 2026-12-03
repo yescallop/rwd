@@ -58,7 +58,7 @@ Three clean, self-contained exact theorems worth auditing first for potential fo
 
 ## Track D: Already-Audited `PROVED-INFORMAL` Queue (Ready for Lean Anytime)
 
-- `Rwd/Eight.lean` (`p*(8) = 2/7`) and `Rwd/Nine.lean` (`p*(9) = 1/4`): [exact-n8](2026-12-02-exact-n8-without-turning-number.md), [exact-n9](2026-12-02-exact-n9-exploration.md) (zero turning numbers, zero ray parity; an external `Rwd/Eight.lean` draft may already be incoming).
+- Exact $n=8$ is now formalized in [Rwd.Eight](../Rwd/Eight.lean). The [exact $n=9$ proof](2026-12-02-exact-n9-exploration.md) of $p^*(9)=1/4$ remains in the Lean queue and can reuse the four-extremum and corner-rectangle lemmas.
 - All-$n$ depth-3 bound $(12 + 4\ln 3)/(n-1)$: [depth-three-bounds-and-orbit-obstructions.md](2026-12-02-depth-three-bounds-and-orbit-obstructions.md).
 - Depth-2 strictness for $n \ge 6$: [drift-windows-and-depth-two.md](2026-12-02-drift-windows-and-depth-two.md).
 - $\mathrm{GL}_2(\mathbb{R})$-invariant directional-variance bound: [directional-variance.md](2026-12-01-directional-variance.md).
