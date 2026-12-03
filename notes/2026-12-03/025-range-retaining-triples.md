@@ -1,6 +1,8 @@
 # Keeping the horizontal extrema in triple contraction
 
-**PROVED-INFORMAL.** Let $s$ be any closed planar list of length $n$ and
+Status: PROVED-INFORMAL. See the [independent verification](../2026-12-04/002-triple-sparse-structure.md#proposition-2-independent-audit-of-range-retaining-triple-contraction-025).
+
+ Let $s$ be any closed planar list of length $n$ and
 closed half-plane depth at most $d$, with $d\ge3$. Write $B$ for its
 number of unordered triples strictly enclosing the origin in their
 two-dimensional interior, $q=B/\binom n3$, and $F(d)=d(3+\ln(d(d-1)))$.
