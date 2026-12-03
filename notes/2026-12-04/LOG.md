@@ -4,6 +4,7 @@ Entries are newest first. Statuses describe the results at the time of the entry
 
 | Area | Status | Summary |
 | :--- | :--- | :--- |
+| Range-retaining triple contraction | FORMALIZED | [Lean handoff](011-range-retaining-formalization.md) records the product bound and the exact threshold for triple-rich lists. |
 | Compensated three-run count | PROVED-INFORMAL | [Audited proof](010-compensated-three-run-count.md) gives the exact bound for other ray populations $3\le a\le b\le7a-2$ and reduces the lopsided range to a pooled count. |
 | Signed merge counts and conical absorption | REVIEW | [Audited reductions](009-intermediate-reductions.md) give signed ear counts, necessary conditions for a smallest counterexample, and a counterexample to absorption on a prescribed ray. |
 | Unconditional two-thirds power | FORMALIZED | [Lean handoff](008-two-thirds-formalization.md) records the all-$n$ bound $C n^{-2/3}(1+\ln n)^3$ and its angular and core–tail estimates. |

@@ -1379,6 +1379,59 @@ Finally, setting $x := \frac{d^2}{120 n} \ge 0$ and using $e^{2x} \ge (1 + x + \
 Taking the maximum over $s \in \calA_n$ (\cref{prob:rwd}) bounds $p^*(n)$, and $\lim_{n \to \infty} p^*(n) = 0$ follows by the squeeze theorem.
 \end{proof}
 
+
+Retaining both horizontal extrema as well as the two chord-end steps
+preserves the complementary horizontal mass lower bound after contraction.
+The fixed-depth count can then be combined with the disjoint-triple
+suppression. For this estimate, a triple is strictly origin-enclosing if
+its labels can be ordered as $u,v,w$ with all three determinants
+$\det(s_u,s_v)$, $\det(s_v,s_w)$, and $\det(s_w,s_u)$ positive. These
+determinants give positive coefficients of a zero linear combination of
+the three steps. Conversely, taking determinants of a positive
+barycentric relation for a triangle containing the origin in its
+interior shows that the three determinants have the same nonzero sign.
+
+\begin{theorem}[Range-Retaining Triple Contraction and Triple-Rich Exact Bound]
+\label{thm:range-retaining}
+\lean{Rwd.StepList.IsStrictEnclosingTriple, Rwd.StepList.strictEnclosingTripleCount, Rwd.StepList.HasMarkedSupportingChordMass, Rwd.StepList.card_hasMarkedSupportingChordMass_le, Rwd.StepList.treatProb_le_rangeRetaining, Rwd.StepList.treatProb_le_two_div_of_strictEnclosingTriples}
+\leanok
+\uses{prop:sym, prop:openness, def:tukeydepth, lem:badtriple, thm:highdepth, lem:lowdepth-tools, lem:gap-swap, thm:lowdepth}
+Let $n \ge 3$ and $d \ge 3$, and set $F(d) := d(3 + \ln(d(d - 1)))$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*,itemsep=2pt]
+  \item \textup{(Fixed-Depth Count Without Simplicity)} For any step list $s \in \calA_n$, any marked subset $J \subseteq [n]$ with $|J| \le d$, and any $T > 0$ with $\sum_{i=1}^n |(s_i)_1| \le 2T$, at most
+  \[
+    n!\,\min\!\left(1,\; \frac{2 F(d)}{n - 1}\right)
+  \]
+  permutations $\pi \in S_n$ admit a strictly supporting chord $(p, q)$ whose forward-arc first and last steps belong to $J$ and whose complementary arc has horizontal $\ell^1$ mass at least $T / d$.
+  \item \textup{(Range-Retaining Product Bound)} If $s \in \calA_n$ has closed Tukey depth at most $d$, $B$ counts unordered triples strictly enclosing the origin ($0 \in \operatorname{int}\operatorname{conv}(s_u, s_v, s_w)$), and the integer $t \ge 0$ satisfies $10t < n$ with $N := n - 2t$, then
+  \[
+    p(s) \;\le\; \min\!\left(1,\; \frac{2 F(d)}{N - 1}\right)
+      \cdot \frac{\exp\!\left(-\dfrac{65\, t\, B}{54\, n(n - 1)(n - 2)}\right)}{1 - 10t/n}.
+  \]
+  \item \textup{(Triple-Rich Exact Threshold)} For every $n \ge 24$, if $s \in \calA_n$ has closed Tukey depth at most $d$ and
+  \[
+    \frac{B}{(n - 1)(n - 2)} \;\ge\; 20 \ln\bigl(12 F(d)\bigr),
+  \]
+  then $p(s) \le 2 / (n - 1)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\leanok
+(1)~Relabeling $s$ so that $J = \{1, \dots, |J|\}$ preserves the supporting-chord and complementary-mass tests and total horizontal $\ell^1$ mass. The trivial bound $n!$ handles the $1$ branch of the minimum. For the second branch, the counting argument of \cref{thm:lowdepth}(2) uses only the $(k = 1)$ supporting-chord bound, the gap-swap bound (\cref{lem:gap-swap}(2)), and the three subset-sum bounds with $|J| \le d$ and $\sum_i |(s_i)_1| \le 2T$; it never invokes simplicity or general position of $s$.
+
+(2)~For $t = 0$, the bound reduces to $p(s) \le \min(1, 2 F(d) / (n - 1))$ by \cref{thm:lowdepth}(2). Assume $t \ge 1$ (so $n \ge 11$ and $N \ge 9$). Linear normalization and relabeling preserve $B$, and sufficiently small coordinatewise perturbations preserve the strictly positive determinants of the normalized list, hence preserve all $B$ strictly origin-enclosing triples while achieving general position with $d' \le d$ strictly positive $x$-steps and $n - d'$ strictly negative $x$-steps without decreasing $p(s)$. For each simple walk $\sigma \in S_n$, choose a hull-carrying supporting chord $(p, q)$ with positive ends and global $x$-extrema $k_L, k_R$ on its complementary arc. Under the uniform expansion $\sigma = \pi \cdot \mathrm{permBlock}(g) \cdot \mathrm{layoutBase}(\tau) \cdot \mathrm{addRight}(r)$ over $(\pi, \tau, g, r) \in S_n \times S_N \times S_3^t \times \mathbb{Z}/n\mathbb{Z}$, each of the two chord-end steps lands in a triple for $3t$ shifts $r$, and each of the two extremum vertices is erased (absent from the $N$ unit start positions) for $2t$ shifts $r$, so at least $n - 10t$ shifts retain all four witnesses. For fixed $\sigma$, each choice of $(\tau,g,r)$ determines a unique $\pi$, so the retention count applies before averaging over simple walks.
+
+On the contracted list $s_{\pi}$, the set $J_{\pi}$ of positive-$x$ units has $|J_{\pi}| \le d' \le d$, contains both chord-end singletons, and satisfies $\sum_{u=1}^N |(s_{\pi, u})_1| = 2 T'$ where $T' = \sum_{u \in J_{\pi}} (s_{\pi, u})_1 > 0$. Strict monotonicity of the unit start positions preserves cyclic betweenness, so the retained extrema lie on the complementary arc of the projected supporting chord and force complementary horizontal $\ell^1$ mass at least $T'/d$. Conditional on $\pi$, Part~(1) bounds the surviving unit orders $\tau \in S_N$ by $N! \min(1, 2 F(d)/(N - 1))$, while local bad-triple avoidance (\cref{lem:badtriple}(1)) independently bounds $g \in S_3^t$ by $6^t (2/3)^{X(\pi)}$. Averaging over $\pi$ via \cref{thm:highdepth}(1) (using $B \le |\text{bad triples}|$) and dividing by $1 - 10t/n$ proves~(2).
+
+(3)~For $n \ge 24$, set $t := \lfloor n / 12 \rfloor$, which satisfies $10t < n$, $1 - 10t/n \ge 1/6$, $N - 1 \ge (n - 1)/2$, and $n \le 24t$. Since $65 / (54 \cdot 24) = 65 / 1296 > 1 / 20$, Part~(2) gives
+\[
+  p(s) \;\le\; \frac{24 F(d)}{n - 1}\,\exp\!\left(-\frac{B}{20(n - 1)(n - 2)}\right)
+  \;\le\; \frac{24 F(d)}{n - 1} \cdot \frac{1}{12 F(d)}
+  \;=\; \frac{2}{n - 1}. \qedhere
+\]
+\end{proof}
+
 The next lemma counts simple reinsertions of a distinguished step using the
 directions of its two neighbors. The cut can lie in the interior of the hull.
 
@@ -1557,6 +1610,7 @@ The flagged-flank bound of \cref{prop:two-thirds-tails} costs $O(h/n)$. For the 
 \begin{itemize}[leftmargin=*,itemsep=2pt]
   \item \emph{Unconditional asymptotic decay:} The bound $p^*(n) \le C\,n^{-2/3}(1 + \ln n)^3$ holds for all $n\ge3$ (\cref{thm:two-thirds}), alongside the optimal $O_d(1/n)$ decay rate at every fixed Tukey depth $d$ (\cref{thm:lowdepth}(2)).
   \item \emph{Exact conjecture (\cref{conj:main}):} Confirmed for $d \in \{1, 2\}$ (all $n \ge 3$), for $n \in \{3, 4, 5, 6, 7, 8\}$ (all $d$), and for $d \ge 4\sqrt{n\ln n}$; open in the intermediate band $3 \le d \le \lfloor 4\sqrt{n\ln n}\rfloor$ ($n \ge 9$).
+  \item \emph{Triple-rich lists in the open depth band:} For $n\ge24$ and $d\ge3$, the threshold in \cref{thm:range-retaining}(3) also gives the exact upper bound when the number of strictly origin-enclosing triples is sufficiently large.
   \item \emph{Why $\Theta(\sqrt{n})$ is a genuine barrier for local crossings and single supporting chords:} For $1 \le d \le n/3$ and $M \gg d n$, the multiscale list consisting of $1$ giant vector $(-M, -M)$, $d - 1$ tiny vectors $(-1, -1)$, $d$ giant vectors $((M + d - 1)/d, -M/d)$, and $n - 2d$ medium vectors $(0, (2M + d - 1)/(n - 2d))$ has Tukey depth $d$, yet deleting $(-M, -M)$ leaves an $(n - 1)$-step open chain that is self-avoiding with probability $1 - O(d^2/n)$. Breaking the $1/\sqrt{n}$ power barrier unconditionally therefore requires global obstructions going beyond local $3$-step crossings and a single supporting chord.
 \end{itemize}
 \end{remark}
@@ -1627,6 +1681,7 @@ Paper Item & Module & \footnotesize Main Declaration(s) (under \leancode{Rwd.*})
 \cref{lem:gap-swap} & \leancode{LowDepth} & \leancode{prefixSum}, \leancode{card_negative_cyclic_roots_le_one}, \leancode{card_markedEnds_negRoot_le} & Verified \\[2pt]
 \cref{thm:lowdepth} & \leancode{LowDepth} & \leancode{StepList.treatProb_le_of_closedDepth}, \leancode{StepList.treatProb_le_fixedDepth} & Verified \\[2pt]
 \cref{thm:uniform} & \leancode{LowDepth} & \leancode{StepList.treatProb_le_uniform}, \leancode{maxTreatProb_le_uniform}, \leancode{tendsto_maxTreatProb_zero} & Verified \\[2pt]
+\cref{thm:range-retaining} & \leancode{Range}\allowbreak\leancode{Retaining} & \leancode{StepList.IsStrictEnclosingTriple}, \leancode{StepList.strictEnclosingTripleCount}, \leancode{StepList.HasMarkedSupportingChordMass}, \leancode{StepList.card_hasMarkedSupportingChordMass_le}, \leancode{StepList.treatProb_le_rangeRetaining}, \leancode{StepList.treatProb_le_two_div_of_strictEnclosingTriples} & Verified \\[2pt]
 \cref{lem:unique-cut} & \leancode{UniqueCut} & \leancode{InOpenCone}, \leancode{insertStepPerm}, \leancode{StepList.remPrefix}, \leancode{StepList.HasDistinctCutAbscissas}, \leancode{StepList.IsGeneralPosition.hasDistinctCutAbscissas}, \leancode{StepList.IsGoodPosCut}, \leancode{StepList.IsGoodNegCut}, \leancode{StepList.IsGoodCut}, \leancode{StepList.nonsupporting_cut_abscissa_lt}, \leancode{StepList.unique_pos_cut_of_ne_abscissa}, \leancode{StepList.unique_pos_cut}, \leancode{StepList.card_goodPosCut_le_one}, \leancode{StepList.unique_neg_cut_of_ne_abscissa}, \leancode{StepList.unique_neg_cut}, \leancode{StepList.card_goodNegCut_le_one}, \leancode{StepList.card_goodCut_le_two}, \leancode{StepList.unique_pos_block_cut}, \leancode{StepList.unique_neg_block_cut}, \leancode{StepList.card_goodPosBlockCut_le_one}, \leancode{StepList.card_goodNegBlockCut_le_one}, \leancode{StepList.card_goodBlockCut_le_two} & Verified \\[2pt]
 \cref{thm:minimax-spitzer} & \leancode{MinimaxSpitzer} & \leancode{proj2D}, \leancode{permPrefixSum}, \leancode{wordMaxAt}, \leancode{minimaxWordMax}, \leancode{permCycle}, \leancode{permCycles}, \leancode{cycleSumAt}, \leancode{minimaxCycleSum}, \leancode{minimax_spitzer_multiset}, \leancode{minimax_spitzer_card_le}, \leancode{minimax_spitzer_card_lt} & Verified \\[2pt]
 \cref{thm:centered-bridge} & \leancode{CenteredBridge} & \leancode{empiricalMean}, \leancode{centeredBlockVec}, \leancode{bridgePersistEvent}, \leancode{bridgePersistProb}, \leancode{cycleModelPersistProb}, \leancode{bridgePersistProb_eq_cycleModelPersistProb}, \leancode{bridgePersistProb_le_testedCycleBandProb}, \leancode{adaptive_direction_bound}, \leancode{adaptive_direction_bound_zero}, \leancode{adaptive_direction_bound_envelope}, \leancode{SlotPairing}, \leancode{IsSeparatedCore}, \leancode{single_cycle_coin_band_le}, \leancode{tested_cycles_good_persist_le}, \leancode{goodPair_lower_tail_le}, \leancode{testedCycles}, \leancode{testedTotalLen}, \leancode{expect_exp_testedTotalLen_div_le}, \leancode{expect_choose_testedCount_eq}, \leancode{expect_two_mul_q_pow_testedCount_le}, \leancode{centered_bridge_persistence} & Verified \\[2pt]

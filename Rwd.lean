@@ -16,6 +16,7 @@ public import Rwd.HighDepth
 public import Rwd.Seven
 public import Rwd.Eight
 public import Rwd.LowDepth
+public import Rwd.RangeRetaining
 public import Rwd.UniqueCut
 public import Rwd.MinimaxSpitzer
 public import Rwd.CenteredBridge
@@ -60,6 +61,11 @@ Walked Dog*:
   fixed-depth `O_d(1/n)` bounds (`treatProb_le_of_closedDepth`, `treatProb_le_fixedDepth`), and
   random triple-contraction multiplication giving `maxTreatProb n ≤ 80 (1 + log n) / √n → 0`
   (`treatProb_le_uniform`, `maxTreatProb_le_uniform`, `tendsto_maxTreatProb_zero`).
+* `Rwd.RangeRetaining`: strict origin-enclosing triple count preservation under perturbation,
+  sharp fixed-depth marked supporting chord and complementary horizontal mass count without
+  simplicity (`card_hasMarkedSupportingChordMass_le`), range-retaining triple contraction
+  product bound (`treatProb_le_rangeRetaining`), and exact `2/(n-1)` threshold for triple-rich
+  lists (`treatProb_le_two_div_of_strictEnclosingTriples`).
 * `Rwd.UniqueCut`: exposure-free unique-cut lemma (at most one insertion per sign of
   `det2 u v`, including supporting cuts) via elementary finite-segment ray parity on the
   periodic lift, together with the polygonal-block corollary using actual individual flanks.

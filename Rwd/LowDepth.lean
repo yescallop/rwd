@@ -4463,7 +4463,7 @@ private lemma offDiag_card_eq_mul_pred {α : Type*} (S : Finset α) :
 
 /-- Subset-intersection first moment:
 `∑_{|S|=k} |S ∩ M₀| = |M₀| * C(n - 1, k - 1)`. -/
-private lemma sum_powersetCard_inter_card {n k : ℕ} (hk1 : 1 ≤ k) (M₀ : Finset (Fin n)) :
+lemma sum_powersetCard_inter_card {n k : ℕ} (hk1 : 1 ≤ k) (M₀ : Finset (Fin n)) :
     ∑ S ∈ Finset.powersetCard k (Finset.univ : Finset (Fin n)), (S ∩ M₀).card =
       M₀.card * (n - 1).choose (k - 1) := by
   classical
@@ -4510,7 +4510,7 @@ private lemma sum_powersetCard_inter_card {n k : ℕ} (hk1 : 1 ≤ k) (M₀ : Fi
 
 /-- Subset-intersection falling second moment:
 `∑_{|S|=k} |S ∩ M₀| (|S ∩ M₀| - 1) = |M₀| (|M₀| - 1) C(n - 2, k - 2)`. -/
-private lemma sum_powersetCard_inter_card_falling2 {n k : ℕ} (hk2 : 2 ≤ k) (M₀ : Finset (Fin n)) :
+lemma sum_powersetCard_inter_card_falling2 {n k : ℕ} (hk2 : 2 ≤ k) (M₀ : Finset (Fin n)) :
     ∑ S ∈ Finset.powersetCard k (Finset.univ : Finset (Fin n)),
         (S ∩ M₀).card * ((S ∩ M₀).card - 1) =
       M₀.card * (M₀.card - 1) * (n - 2).choose (k - 2) := by
@@ -4651,7 +4651,7 @@ private lemma sum_Ico_inv_prod_eq_harmonicSum {n : ℕ} (hn : 3 ≤ n) :
   ring
 
 /-- `finRotate n x = x + 1` in `Fin n` for `n ≥ 2`. -/
-private lemma finRotate_eq_add_one {n : ℕ} (hn : 2 ≤ n) (x : Fin n) :
+lemma finRotate_eq_add_one {n : ℕ} (hn : 2 ≤ n) (x : Fin n) :
     finRotate n x = x + ⟨1, by omega⟩ := by
   rcases n with _ | m
   · omega
@@ -4666,7 +4666,7 @@ private lemma finRotate_eq_add_one {n : ℕ} (hn : 2 ≤ n) (x : Fin n) :
       exact (Nat.mod_eq_of_lt (show x.val + 1 < m + 1 by omega)).symm
 
 /-- Shifted waypoint displacement along a cyclically shifted walk. -/
-private lemma waypoint_shift_sub {n : ℕ} [NeZero n] (hn : 2 ≤ n) (s : StepList n)
+lemma waypoint_shift_sub {n : ℕ} [NeZero n] (hn : 2 ≤ n) (s : StepList n)
     (π : Equiv.Perm (Fin n)) (p : Fin n) (j : ℕ) (hj : j < n) :
     s.waypoint π ((p + ⟨j, hj⟩ : Fin n).val) - s.waypoint π p.val =
       s.waypoint (π * Equiv.addRight p) j := by
@@ -4702,7 +4702,7 @@ private lemma waypoint_shift_sub {n : ℕ} [NeZero n] (hn : 2 ≤ n) (s : StepLi
     abel
 
 /-- Supporting chord predicate at start vertex `p`, forward arc shift `k : Fin n`, and side. -/
-private def HasSupportingChordAt {n : ℕ} (s : StepList n) (d' : ℕ) (side : Bool)
+def HasSupportingChordAt {n : ℕ} (s : StepList n) (d' : ℕ) (side : Bool)
     (p k : Fin n) (π : Equiv.Perm (Fin n)) : Prop :=
   (π p).val < d' ∧
   (π ((finRotate n)⁻¹ (p + k))).val < d' ∧
@@ -4712,7 +4712,7 @@ private def HasSupportingChordAt {n : ℕ} (s : StepList n) (d' : ℕ) (side : B
         (s.waypoint π j.val - s.waypoint π p.val) < 0
 
 /-- Cyclic shift invariance of `HasSupportingChordAt` in the starting vertex `p`. -/
-private lemma hasSupportingChordAt_iff_shift {n : ℕ} [NeZero n] (hn : 2 ≤ n) (s : StepList n)
+lemma hasSupportingChordAt_iff_shift {n : ℕ} [NeZero n] (hn : 2 ≤ n) (s : StepList n)
     (d' : ℕ) (side : Bool) (p k : Fin n) (π : Equiv.Perm (Fin n)) :
     HasSupportingChordAt s d' side p k π ↔
       HasSupportingChordAt s d' side 0 k (π * Equiv.addRight p) := by
@@ -4763,7 +4763,7 @@ private lemma hasSupportingChordAt_iff_shift {n : ℕ} [NeZero n] (hn : 2 ≤ n)
 
 open Classical in
 /-- Counting `k = 1` supporting-chord permutations at start vertex `0`. -/
-private lemma card_supportingChord_one_le {n d' : ℕ} [NeZero n] (hn : 3 ≤ n) (s : StepList n)
+lemma card_supportingChord_one_le {n d' : ℕ} [NeZero n] (hn : 3 ≤ n) (s : StepList n)
     (side : Bool) :
     (Finset.univ.filter fun π : Equiv.Perm (Fin n) ↦
       HasSupportingChordAt s d' side 0 ⟨1, by omega⟩ π).card ≤
@@ -4935,7 +4935,7 @@ private lemma card_supportingChord_one_le {n d' : ℕ} [NeZero n] (hn : 3 ≤ n)
 open Classical in
 /-- Counting `2 ≤ k < n` supporting-chord permutations at start vertex `0` with first-arc step
 set `S`: factors into the first-arc marked-ends negative-root count times `(n - k - 1)!`. -/
-private lemma card_supportingChord_subset_le {n : ℕ} (d' : ℕ) [NeZero n] (hn : 3 ≤ n)
+lemma card_supportingChord_subset_le {n : ℕ} (d' : ℕ) [NeZero n] (hn : 3 ≤ n)
     (k : Fin n) (hk2 : 2 ≤ k.val) (s : StepList n) (side : Bool)
     (S : Finset (Fin n)) (hS : S.card = k.val) :
     let e₁ : Fin k.val ≃ S := (Fintype.equivFinOfCardEq (by rw [Fintype.card_coe, hS])).symm
@@ -5675,7 +5675,7 @@ end StepList
 /-! ### Random disjoint triple contraction and the `O((1 + log n) / √n)` uniform bound -/
 
 /-- Cyclic-shift invariance of `IsSimpleWalk` for arbitrary `Equiv.addRight r`. -/
-private lemma isSimpleWalk_comp_addRight {n : ℕ} [NeZero n] (s : StepList n)
+lemma isSimpleWalk_comp_addRight {n : ℕ} [NeZero n] (s : StepList n)
     (π : Equiv.Perm (Fin n)) (r : Fin n) :
     s.IsSimpleWalk (π * Equiv.addRight r) ↔ s.IsSimpleWalk π := by
   have hpow : ∀ m : ℕ,
@@ -6068,7 +6068,7 @@ private lemma exists_generalPosition_exactDepth {n d : ℕ} (hn : 3 ≤ n) (hd1 
 
 /-- Contracted `N = n - 2t` step list obtained from a general-position `StepList n` by summing the
 first `t` disjoint triples of `π` and leaving the remaining `n - 3t` steps as singletons. -/
-private noncomputable def contractStepList {n t : ℕ} (ht : 3 * t ≤ n) (hn4 : 4 ≤ n)
+noncomputable def contractStepList {n t : ℕ} (ht : 3 * t ≤ n) (hn4 : 4 ≤ n)
     (s : StepList n) (hgp : s.IsGeneralPosition) (π : Equiv.Perm (Fin n)) :
     StepList (n - 2 * t) where
   steps u :=
@@ -6191,16 +6191,16 @@ private noncomputable def contractStepList {n t : ℕ} (ht : 3 * t ≤ n) (hn4 :
     rw [← Finset.sum_union hdisj2, ← hpart2, Equiv.sum_comp π s.steps, s.sum_eq_zero]
 
 /-- Unit-width helper: triple units (`u < t`) have width 3, singleton units have width 1. -/
-private def unitWidth (t : ℕ) {N : ℕ} (u : Fin N) : ℕ :=
+def unitWidth (t : ℕ) {N : ℕ} (u : Fin N) : ℕ :=
   if u.val < t then 3 else 1
 
 /-- Starting slot index of unit `j` under contracted ordering `τ : Equiv.Perm (Fin (n - 2 * t))`. -/
-private def unitPos {n t : ℕ} (τ : Equiv.Perm (Fin (n - 2 * t))) (j : ℕ) : ℕ :=
+def unitPos {n t : ℕ} (τ : Equiv.Perm (Fin (n - 2 * t))) (j : ℕ) : ℕ :=
   ∑ i : Fin (n - 2 * t) with i.val < j, unitWidth t (τ i)
 
 /-- Flattened list of `n` slot indices produced by expanding unit ordering `τ` with identity
 internal triple orders. -/
-private def expandListBase {n t : ℕ} (ht : 3 * t ≤ n) (τ : Equiv.Perm (Fin (n - 2 * t))) :
+def expandListBase {n t : ℕ} (ht : 3 * t ≤ n) (τ : Equiv.Perm (Fin (n - 2 * t))) :
     List (Fin n) :=
   (List.finRange (n - 2 * t)).flatMap fun j ↦
     if hj : (τ j).val < t then
@@ -6208,7 +6208,7 @@ private def expandListBase {n t : ℕ} (ht : 3 * t ≤ n) (τ : Equiv.Perm (Fin 
     else
       [⟨2 * t + (τ j).val, by have := (τ j).isLt; omega⟩]
 
-private lemma expandListBase_take_length {n t : ℕ} (ht : 3 * t ≤ n)
+lemma expandListBase_take_length {n t : ℕ} (ht : 3 * t ≤ n)
     (τ : Equiv.Perm (Fin (n - 2 * t))) :
     ∀ m : ℕ, m ≤ n - 2 * t →
       (((List.finRange (n - 2 * t)).take m).flatMap fun j ↦
@@ -6236,7 +6236,7 @@ private lemma expandListBase_take_length {n t : ℕ} (ht : 3 * t ≤ n)
     simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, unitWidth]
     split_ifs <;> simp
 
-private lemma expandListBase_length {n t : ℕ} (ht : 3 * t ≤ n)
+lemma expandListBase_length {n t : ℕ} (ht : 3 * t ≤ n)
     (τ : Equiv.Perm (Fin (n - 2 * t))) :
     (expandListBase ht τ).length = n := by
   have h1 := expandListBase_take_length ht τ (n - 2 * t) le_rfl
@@ -6300,7 +6300,7 @@ private lemma mem_expandListBase {n t : ℕ} (ht : 3 * t ≤ n)
 
 /-- Expansion permutation `layoutBase ht τ : Equiv.Perm (Fin n)` corresponding to contracted
 unit ordering `τ` with identity internal triple orderings. -/
-private noncomputable def layoutBase {n t : ℕ} (ht : 3 * t ≤ n)
+noncomputable def layoutBase {n t : ℕ} (ht : 3 * t ≤ n)
     (τ : Equiv.Perm (Fin (n - 2 * t))) : Equiv.Perm (Fin n) :=
   let L := expandListBase ht τ
   have hlen : L.length = n := expandListBase_length ht τ
@@ -6311,7 +6311,7 @@ private noncomputable def layoutBase {n t : ℕ} (ht : 3 * t ≤ n)
     exact ⟨⟨idx, hidx_n⟩, hx⟩
   Equiv.ofBijective f (Finite.surjective_iff_bijective.mp hf_surj)
 
-private lemma unitPos_succ {n t : ℕ} (τ : Equiv.Perm (Fin (n - 2 * t)))
+lemma unitPos_succ {n t : ℕ} (τ : Equiv.Perm (Fin (n - 2 * t)))
     {m : ℕ} (hm : m < n - 2 * t) :
     unitPos τ (m + 1) = unitPos τ m + unitWidth t (τ ⟨m, hm⟩) := by
   unfold unitPos
@@ -6321,7 +6321,7 @@ private lemma unitPos_succ {n t : ℕ} (τ : Equiv.Perm (Fin (n - 2 * t)))
       Fin.ext_iff]; omega
   rw [hfilt, Finset.sum_insert (by simp), add_comm]
 
-private lemma unitPos_le_n {n t : ℕ} (ht : 3 * t ≤ n)
+lemma unitPos_le_n {n t : ℕ} (ht : 3 * t ≤ n)
     (τ : Equiv.Perm (Fin (n - 2 * t))) {m : ℕ} (hm : m ≤ n - 2 * t) :
     unitPos τ m ≤ n := by
   have h1 := expandListBase_take_length ht τ m hm
@@ -6339,7 +6339,7 @@ private lemma unitPos_le_n {n t : ℕ} (ht : 3 * t ≤ n)
     exact Nat.le_add_right _ _
   omega
 
-private lemma unitPos_strictMono {n t : ℕ} (τ : Equiv.Perm (Fin (n - 2 * t))) :
+lemma unitPos_strictMono {n t : ℕ} (τ : Equiv.Perm (Fin (n - 2 * t))) :
     StrictMono (fun j : Fin (n - 2 * t) ↦ unitPos τ j.val) := by
   intro a b hab
   have hsub : (Finset.univ.filter fun s : Fin (n - 2 * t) ↦ s.val < a.val) ⊂
@@ -6384,12 +6384,12 @@ private lemma expandListBase_split {n t : ℕ} (ht : 3 * t ≤ n)
   conv_lhs => rw [hsplit]
   simp only [List.flatMap_append, List.flatMap_cons, List.flatMap_nil, List.append_nil]
 
-private lemma unitPos_succ_fin {n t : ℕ} (τ : Equiv.Perm (Fin (n - 2 * t)))
+lemma unitPos_succ_fin {n t : ℕ} (τ : Equiv.Perm (Fin (n - 2 * t)))
     (j : Fin (n - 2 * t)) :
     unitPos τ (j.val + 1) = unitPos τ j.val + unitWidth t (τ j) := by
   simpa using unitPos_succ τ j.isLt
 
-private lemma layoutBase_triple {n t : ℕ} (ht : 3 * t ≤ n)
+lemma layoutBase_triple {n t : ℕ} (ht : 3 * t ≤ n)
     (τ : Equiv.Perm (Fin (n - 2 * t))) (j : Fin (n - 2 * t)) (hj : (τ j).val < t) :
     unitPos τ j.val + 2 < n ∧
     layoutBase ht τ ⟨unitPos τ j.val, by
@@ -6426,7 +6426,7 @@ private lemma layoutBase_triple {n t : ℕ} (ht : 3 * t ≤ n)
       List.getElem_append_left (by simp [hj, hpre])]
     simp [hj, hpre]
 
-private lemma layoutBase_singleton {n t : ℕ} (ht : 3 * t ≤ n)
+lemma layoutBase_singleton {n t : ℕ} (ht : 3 * t ≤ n)
     (τ : Equiv.Perm (Fin (n - 2 * t))) (j : Fin (n - 2 * t)) (hj : ¬ (τ j).val < t) :
     unitPos τ j.val < n ∧
     layoutBase ht τ ⟨unitPos τ j.val, by
@@ -6445,7 +6445,7 @@ private lemma layoutBase_singleton {n t : ℕ} (ht : 3 * t ≤ n)
   rw [List.getElem_append_right (by rw [hpre]), List.getElem_append_left (by simp [hj, hpre])]
   simp [hj, hpre]
 
-private lemma layoutBase_singleton_of_ge {n t : ℕ} (ht : 3 * t ≤ n)
+lemma layoutBase_singleton_of_ge {n t : ℕ} (ht : 3 * t ≤ n)
     (τ : Equiv.Perm (Fin (n - 2 * t))) (x : Fin n) (hx : 3 * t ≤ (layoutBase ht τ x).val) :
     ∃ j : Fin (n - 2 * t), ¬ (τ j).val < t ∧ x.val = unitPos τ j.val := by
   let u : Fin (n - 2 * t) := ⟨(layoutBase ht τ x).val - 2 * t, by
@@ -6464,7 +6464,7 @@ private lemma layoutBase_singleton_of_ge {n t : ℕ} (ht : 3 * t ≤ n)
 
 /-- Waypoint correspondence between `π * StepList.permBlock ht g * layoutBase ht τ`
 and the contracted walk `τ` on `contractStepList`. -/
-private lemma waypoint_contract_eq {n t : ℕ} (ht : 3 * t ≤ n) (hn4 : 4 ≤ n)
+lemma waypoint_contract_eq {n t : ℕ} (ht : 3 * t ≤ n) (hn4 : 4 ≤ n)
     (s : StepList n) (hgp : s.IsGeneralPosition)
     (π : Equiv.Perm (Fin n)) (τ : Equiv.Perm (Fin (n - 2 * t)))
     (g : Fin t → Equiv.Perm (Fin 3)) :
@@ -8522,7 +8522,7 @@ private lemma oddLeft_eq_true_of_all_left {m : ℕ} (P : SimplePoly m) {oddLeft 
 
 end SimplePoly
 
-private lemma fin_val_sub_eq_mod {n : ℕ} [NeZero n] (a b : Fin n) :
+lemma fin_val_sub_eq_mod {n : ℕ} [NeZero n] (a b : Fin n) :
     (a - b).val = (a.val + n - b.val) % n := by
   rw [Fin.val_sub]
   congr 1; omega
@@ -8910,11 +8910,15 @@ private lemma exists_supporting_chord_marked_ends_hull_cw {n d : ℕ} (hn : 3 �
               (s.toSimplePoly hn hgp π hsimp).V k) + δ • v) =
           if 0 < det2 ((s.toSimplePoly hn hgp π hsimp).V (k + 1) -
             (s.toSimplePoly hn hgp π hsimp).V k) v then false else true) :
-    ∃ p q : Fin n, p ≠ q ∧ (π p).val < d ∧ (π ((finRotate n)⁻¹ q)).val < d ∧
+    ∃ p q kL kR : Fin n, p ≠ q ∧ (π p).val < d ∧ (π ((finRotate n)⁻¹ q)).val < d ∧
       (s.waypoint π p.val).1 < (s.waypoint π q.val).1 ∧
       (∀ j : Fin n, j ≠ p → j ≠ q →
         det2 (s.waypoint π q.val - s.waypoint π p.val)
           (s.waypoint π j.val - s.waypoint π p.val) < 0) ∧
+      (∀ j : Fin n, (s.waypoint π kL.val).1 ≤ (s.waypoint π j.val).1) ∧
+      (∀ j : Fin n, (s.waypoint π j.val).1 ≤ (s.waypoint π kR.val).1) ∧
+      ((kL - p).val = 0 ∨ (q - p).val ≤ (kL - p).val) ∧
+      ((kR - p).val = 0 ∨ (q - p).val ≤ (kR - p).val) ∧
       (∑ i : Fin n with i.val < d, (s.steps i).1) ≤
         (d : ℝ) * ∑ i : Fin n with (q.val + n - p.val) % n ≤ (i.val + n - p.val) % n,
           |(s.steps (π i)).1| := by
@@ -9082,7 +9086,9 @@ private lemma exists_supporting_chord_marked_ends_hull_cw {n d : ℕ} (hn : 3 �
       simp only [Finset.mem_filter, Finset.mem_univ, true_and]
       rw [fin_val_sub_eq_mod i p, hk_val]; exact hi
     · intro j _; rfl
-  refine ⟨p, q, hpq, hp, hqA.1, hlt_pq, hsupp, ?_⟩
+  refine ⟨p, q, kL, kR, hpq, hp, hqA.1, hlt_pq, hsupp,
+    fun j ↦ hkL_min j (Finset.mem_univ j), fun j ↦ hkR_max j (Finset.mem_univ j),
+    hkL_comp, hkR_comp, ?_⟩
   rw [← hreindex]
   exact le_trans hsum_step (mul_le_mul_of_nonneg_left hspan_le (Nat.cast_nonneg d))
 
@@ -9090,12 +9096,12 @@ private lemma exists_supporting_chord_marked_ends_hull_cw {n d : ℕ} (hn : 3 �
 `x > 0` on `i < d` and `x < 0` on `d ≤ i` has a strictly supporting chord `(p, q)` with marked
 forward-arc ends whose complementary arc carries both `x`-extrema, yielding
 `∑_{i < d} x_i ≤ d * ∑_{comp} |x_i|`. -/
-theorem exists_supporting_chord_marked_ends_hull {n d : ℕ} (hn : 3 ≤ n) (s : StepList n)
+theorem exists_supporting_chord_marked_ends_extrema {n d : ℕ} (hn : 3 ≤ n) (s : StepList n)
     (hgp : s.IsGeneralPosition)
     (hup : ∀ i : Fin n, i.val < d → 0 < (s.steps i).1)
     (hdown : ∀ i : Fin n, d ≤ i.val → (s.steps i).1 < 0)
     (π : Equiv.Perm (Fin n)) (hsimp : s.IsSimpleWalk π) :
-    ∃ p q : Fin n, p ≠ q ∧ (π p).val < d ∧ (π ((finRotate n)⁻¹ q)).val < d ∧
+    ∃ p q kL kR : Fin n, p ≠ q ∧ (π p).val < d ∧ (π ((finRotate n)⁻¹ q)).val < d ∧
       (s.waypoint π p.val).1 < (s.waypoint π q.val).1 ∧
       ((∀ j : Fin n, j ≠ p → j ≠ q →
         det2 (s.waypoint π q.val - s.waypoint π p.val)
@@ -9103,15 +9109,19 @@ theorem exists_supporting_chord_marked_ends_hull {n d : ℕ} (hn : 3 ≤ n) (s :
        (∀ j : Fin n, j ≠ p → j ≠ q →
         0 < det2 (s.waypoint π q.val - s.waypoint π p.val)
           (s.waypoint π j.val - s.waypoint π p.val))) ∧
+      (∀ j : Fin n, (s.waypoint π kL.val).1 ≤ (s.waypoint π j.val).1) ∧
+      (∀ j : Fin n, (s.waypoint π j.val).1 ≤ (s.waypoint π kR.val).1) ∧
+      ((kL - p).val = 0 ∨ (q - p).val ≤ (kL - p).val) ∧
+      ((kR - p).val = 0 ∨ (q - p).val ≤ (kR - p).val) ∧
       (∑ i : Fin n with i.val < d, (s.steps i).1) ≤
         (d : ℝ) * ∑ i : Fin n with (q.val + n - p.val) % n ≤ (i.val + n - p.val) % n,
           |(s.steps (π i)).1| := by
   let P := s.toSimplePoly hn hgp π hsimp
   obtain ⟨oddLeft, hodd⟩ := P.exists_oddLeft
   cases oddLeft
-  · obtain ⟨p, q, hpq, hp, hq, hlt, hsupp, hcomp⟩ :=
+  · obtain ⟨p, q, kL, kR, hpq, hp, hq, hlt, hsupp, hkL_min, hkR_max, hkL_c, hkR_c, hcomp⟩ :=
       exists_supporting_chord_marked_ends_hull_cw hn s hgp hup hdown π hsimp hodd
-    exact ⟨p, q, hpq, hp, hq, hlt, Or.inl hsupp, hcomp⟩
+    exact ⟨p, q, kL, kR, hpq, hp, hq, hlt, Or.inl hsupp, hkL_min, hkR_max, hkL_c, hkR_c, hcomp⟩
   · -- Counter-clockwise (`oddLeft = true`): reflect vertically so the image polygon is clockwise.
     let s' : StepList n := s.mapLinear reflectY
     have hgp' : s'.IsGeneralPosition := isGeneralPosition_reflectY hgp
@@ -9166,9 +9176,9 @@ theorem exists_supporting_chord_marked_ends_hull {n d : ℕ} (hn : 3 ≤ n) (s :
     rw [hodd'_false] at hodd'
     have hup' : ∀ i : Fin n, i.val < d → 0 < (s'.steps i).1 := hup
     have hdown' : ∀ i : Fin n, d ≤ i.val → (s'.steps i).1 < 0 := hdown
-    obtain ⟨p, q, hpq, hp, hq, hlt, hsupp, hcomp⟩ :=
+    obtain ⟨p, q, kL, kR, hpq, hp, hq, hlt, hsupp, hkL_min, hkR_max, hkL_c, hkR_c, hcomp⟩ :=
       exists_supporting_chord_marked_ends_hull_cw hn s' hgp' hup' hdown' π hsimp' hodd'
-    refine ⟨p, q, hpq, hp, hq, ?_, Or.inr ?_, hcomp⟩
+    refine ⟨p, q, kL, kR, hpq, hp, hq, ?_, Or.inr ?_, ?_, ?_, hkL_c, hkR_c, hcomp⟩
     · simpa [hwp, reflectY_apply] using hlt
     · intro j hjp hjq
       have h := hsupp j hjp hjq
@@ -9178,12 +9188,34 @@ theorem exists_supporting_chord_marked_ends_hull {n d : ℕ} (hn : 3 ≤ n) (s :
             (s.waypoint π j.val - s.waypoint π p.val) := by
         rw [hwp, hwp, hwp]; simp [det2, reflectY_apply]; ring
       rw [heq] at h; linarith
+    · intro j; simpa [hwp, reflectY_apply] using hkL_min j
+    · intro j; simpa [hwp, reflectY_apply] using hkR_max j
+
+theorem exists_supporting_chord_marked_ends_hull {n d : ℕ} (hn : 3 ≤ n) (s : StepList n)
+    (hgp : s.IsGeneralPosition)
+    (hup : ∀ i : Fin n, i.val < d → 0 < (s.steps i).1)
+    (hdown : ∀ i : Fin n, d ≤ i.val → (s.steps i).1 < 0)
+    (π : Equiv.Perm (Fin n)) (hsimp : s.IsSimpleWalk π) :
+    ∃ p q : Fin n, p ≠ q ∧ (π p).val < d ∧ (π ((finRotate n)⁻¹ q)).val < d ∧
+      (s.waypoint π p.val).1 < (s.waypoint π q.val).1 ∧
+      ((∀ j : Fin n, j ≠ p → j ≠ q →
+        det2 (s.waypoint π q.val - s.waypoint π p.val)
+          (s.waypoint π j.val - s.waypoint π p.val) < 0) ∨
+       (∀ j : Fin n, j ≠ p → j ≠ q →
+        0 < det2 (s.waypoint π q.val - s.waypoint π p.val)
+          (s.waypoint π j.val - s.waypoint π p.val))) ∧
+      (∑ i : Fin n with i.val < d, (s.steps i).1) ≤
+        (d : ℝ) * ∑ i : Fin n with (q.val + n - p.val) % n ≤ (i.val + n - p.val) % n,
+          |(s.steps (π i)).1| := by
+  obtain ⟨p, q, _, _, hpq, hp, hq, hlt, hsupp, _, _, _, _, hcomp⟩ :=
+    exists_supporting_chord_marked_ends_extrema hn s hgp hup hdown π hsimp
+  exact ⟨p, q, hpq, hp, hq, hlt, hsupp, hcomp⟩
 
 /-! ### Fixed-Depth `O_d(1 / n)` Upper Bound -/
 
 /-- Elementary truncated-harmonic bound: for `1 ≤ m` and `1 ≤ c`,
 `∑_{i=1}^{m-1} min (1 / i, c / m) ≤ 1 + log c`. -/
-private lemma sum_Ico_min_inv_le {m : ℕ} (hm : 1 ≤ m) {c : ℝ} (hc : 1 ≤ c) :
+lemma sum_Ico_min_inv_le {m : ℕ} (hm : 1 ≤ m) {c : ℝ} (hc : 1 ≤ c) :
     ∑ i ∈ Finset.Ico 1 m, min ((1 : ℝ) / (i : ℝ)) (c / (m : ℝ)) ≤ 1 + Real.log c := by
   have hc_pos : 0 < c := by linarith
   have hlogc_nonneg : 0 ≤ Real.log c := Real.log_nonneg hc
@@ -9349,7 +9381,7 @@ private lemma sum_Ico_min_inv_le {m : ℕ} (hm : 1 ≤ m) {c : ℝ} (hc : 1 ≤ 
 
 /-- Four-case mediant inequality: for positive reals `r, j, c₁, c₂`,
 `min (1/r + 1/j, c₁/j, c₂/r) ≤ min (1/r, c₁/(r+j)) + min (1/j, c₂/(r+j))`. -/
-private lemma min_three_le_add_min {r j c₁ c₂ : ℝ}
+lemma min_three_le_add_min {r j c₁ c₂ : ℝ}
     (hr : 0 < r) (hj : 0 < j) :
     min (1 / r + 1 / j) (min (c₁ / j) (c₂ / r)) ≤
       min (1 / r) (c₁ / (r + j)) + min (1 / j) (c₂ / (r + j)) := by
@@ -9392,7 +9424,7 @@ private lemma min_three_le_add_min {r j c₁ c₂ : ℝ}
       · exact le_trans (le_trans (min_le_right _ _) (min_le_right _ _)) hb
 
 /-- Number of `k`-element subsets of `Fin n` containing `a` and omitting `b` (`a ≠ b`). -/
-private lemma card_powersetCard_mem_notMem {n k : ℕ} (hk1 : 1 ≤ k) {a b : Fin n} (hab : a ≠ b) :
+lemma card_powersetCard_mem_notMem {n k : ℕ} (hk1 : 1 ≤ k) {a b : Fin n} (hab : a ≠ b) :
     ((Finset.powersetCard k (Finset.univ : Finset (Fin n))).filter
       fun S ↦ a ∈ S ∧ b ∉ S).card = (n - 2).choose (k - 1) := by
   classical
