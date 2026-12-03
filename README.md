@@ -123,4 +123,4 @@ For ongoing mathematical exploration, open targets, and known barriers/dead ends
 
 ## Credits
 
-The Lean 4 formalization, mathematical proofs, and companion LaTeX paper in this repository were developed with the assistance of **Gemini 4 Neon**, **OpenAI GPT-6.2 Astra**, and **OpenAI GPT-6.1 Sol**.
+The Lean 4 formalization, mathematical proofs, and companion LaTeX paper in this repository were developed with the assistance of **Gemini 4 Neon**, **OpenAI GPT-6.2 Astra**, **OpenAI GPT-6.2 Sol**, and **OpenAI GPT-6.1 Sol**.
