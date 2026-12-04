@@ -42,6 +42,11 @@ The proofs use the [eleven-step certificate](2026-12-04/012-eleven-step-pooled-c
 and the [four-run certificate](2026-12-04/024-four-run-count-certificate.md),
 respectively.
 
+The [all-population giant-$C$ result](2026-12-04/030-giant-c-and-circle-count.md)
+gives both bounds for every $(3,a,b)$ list with
+$\max C>1-\max(\min A,\min B)$ after normalizing the three ray totals.
+It also gives a circle-count proof of the two-label orbit bound.
+
 **Open.** For $a\ge5$, the total bound remains open beyond $b=7a-2$,
 and the separated bound beyond $b=7a-6$. Proving $M_k\le4$ for all
 $k\ge5$ on reduced populations $(3,k,k+2)$ would close both ranges.
@@ -51,9 +56,8 @@ transfers this mean to pairs of interior gaps on the larger ray,
 which is all the [compensation argument](2026-12-04/010-compensated-three-run-count.md)
 needs. The first unresolved reduced count is $M_5$ on $(3,5,7)$. The
 [five-run audit](2026-12-04/026-five-run-pooled-count.md) certifies a
-descending fixed cyclic-order cone with $c_0>1/2$, proves a uniform
-one-sided giant-$C$ case, and verifies that the unrestricted $M_5$
-bound would settle all $(3,5,b)$ lists. Other cyclic orders and the
+descending fixed cyclic-order cone with $c_0>1/2$ and verifies that the
+unrestricted $M_5$ bound would settle all $(3,5,b)$ lists. Other cyclic orders and the
 general no-giant regime remain open.
 For an all-$k$ proof, the
 [extended forward-return count](2026-12-04/017-four-run-homotopy-and-branching.md)
@@ -63,6 +67,11 @@ an exact cumulative formula and pays for all jumps when the small
 $B$ tail is shorter than every $C$ step and $b_1+b_2$ is shorter
 than every three-step $C$ interval. The general charging bound remains
 open.
+
+The [forward-only crossing count](2026-12-04/030-giant-c-and-circle-count.md)
+gives another sufficient orbit bound. It has an analytic proof with
+two labels on one ray, and remains open for unrestricted three-label
+orbits.
 
 ### Arbitrary lists at depth three
 

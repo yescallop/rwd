@@ -4,6 +4,7 @@ Entries are newest first. Statuses describe the results at the time of the entry
 
 | Area | Status | Summary |
 | :--- | :--- | :--- |
+| Giant-$C$ and circle count | REVIEW | [Independent audit](030-giant-c-and-circle-count.md) proves both probability bounds in the all-population giant-$C$ regime and the two-label forward-only count. |
 | All-$k$ return drops | REVIEW | [Two-large-$B$ audit](029-all-k-return-drops.md) gives the cumulative formula and an injective charge in the single-step return-drop regime. |
 | Marked-ray union | REVIEW | [Exact counterexamples](028-marked-ray-union.md) disprove averaging over the marked union and selecting by minimum coefficient sum. The best marked move remains open. |
 | Pooled marked-ray absorption | REVIEW | [Exact counterexamples](027-pooled-marked-ray-absorption.md) disprove averaging within every minimum marking. A winning marked move exists in both fixtures. |
