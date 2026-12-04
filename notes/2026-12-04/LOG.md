@@ -4,6 +4,7 @@ Entries are newest first. Statuses describe the results at the time of the entry
 
 | Area | Status | Summary |
 | :--- | :--- | :--- |
+| Forward-return orbit transitions | REVIEW | [Audited transitions](014-forward-return-orbit-transitions.md) prove $M_2\le4$, refute the original orbit relaxation at $k=3,4,5$, and give an extended necessary condition. |
 | Pooled count beyond three runs | REVIEW | [Audited reductions](013-pooled-count-beyond-three-runs.md) give the marked-word collapse, a forward-return orbit criterion, and exact mean four with one dominant $B$ step. |
 | Eleven-step pooled count | PROVED-INFORMAL | [Audited certificate and reduction](012-eleven-step-pooled-count.md) give the exact total and separated three-run bounds on the full $(3,3,b)$ family. |
 | Range-retaining triple contraction | FORMALIZED | [Lean handoff](011-range-retaining-formalization.md) records the product bound and the exact threshold for triple-rich lists. |
