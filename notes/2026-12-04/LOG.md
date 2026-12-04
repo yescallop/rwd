@@ -4,6 +4,7 @@ Entries are newest first. Statuses describe the results at the time of the entry
 
 | Area | Status | Summary |
 | :--- | :--- | :--- |
+| Three-ray giant-step window | PROVED-INFORMAL | [Joint count](022-three-ray-giant-step-joint-count.md) repairs the missing immediate-gap condition and proves the exact bound across all scales of the one-giant parameter at critical depth. |
 | Singleton deformation | REVIEW | [Exact counterexamples](023-singleton-deformation-loss.md) rule out requiring a middle ray of a minimum depth-three marking. The full singleton reduction remains open. |
 | Singleton absorption | REVIEW | [Endpoint audit](021-singleton-conical-absorption.md) proves the short-step exact bound on an open depth-three family and reproduces finite singleton tests. The general singleton reduction remains open. |
 | Separated first returns | REVIEW | [Separator audit](020-separated-return-audit.md) proves the fiber-wise product bound and gives a clustered-witness obstruction to universal averaging. The unconditional power is unchanged. |

@@ -1,6 +1,9 @@
 # Intermediate-Scale Exact Bounds for the Three-Ray Giant-Step Family
 
 Status: PROVED-INFORMAL (Gemini 4 Neon handoff, independently checked and corrected in this repository).
+
+**Correction:** The forbidden-gap step in Theorem 3 below requires the gap immediately after the internal C-step to be empty. The [joint-count audit](022-three-ray-giant-step-joint-count.md) gives an exact witness, replaces that proof, and closes the entire window at the critical depth scale. Theorems 1 and 2 below are used in that audit. Theorem 3 and the window discussion are retained for context.
+
 **Base commit**: `74b213e7cdd7cd99630180762cc77b73ee8014c2` (`yescallop/rwd`).
 See the [three-ray target in the preceding note](002-triple-sparse-structure.md#a-three-ray-target-between-the-two-bounds).
 
