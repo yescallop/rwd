@@ -1,58 +1,185 @@
 # Research Frontier
 
-Live status sheet for **The Problem of the Randomly Walked Dog** (`Rwd.MainConjecture`: $p^*(n) = 2/(n-1)$ for all $n \ge 3$). All results in the first table are machine-checked without `sorry` in `Rwd/`. The 55 notes imported in `5cfef79` retain `UNVERIFIED-DRAFT` status here, including notes whose original headers say `PROVED-INFORMAL` or `AUDIT`.
+`Rwd.MainConjecture` asks whether $p^*(n)=2/(n-1)$ for every $n\ge3$.
+The Lean reduction leaves $n\ge9$ and closed Tukey depth
+$3\le d\le\lfloor4\sqrt{n\ln n}\rfloor$.
+[Verified reduction](../Rwd/Eight.lean#L13671)
 
-For the chronology of results and reviews, see the [dated research logs](README.md#research-logs).
+This page tracks established bounds, the next proof obligations, and
+obstructions that affect current work. See the [dated logs](README.md#research-logs)
+for chronology and the [relay map](2026-12-03/026-relay-handoff-map.md) for
+older proof dependencies. Claims in the 55-note Astra archive from
+`5cfef79` have draft status until a later audit or Lean result establishes
+their scope.
 
 ## 1. Current Verified Frontier
 
-| Regime | Proved Result | Module |
-| :--- | :--- | :--- |
-| Lower bound (all $n \ge 3$) | $p^*(n) \ge 2/(n-1)$, open cone of maximizers around $s^{(n)}$ | `Conjecture`, `HalfPlane` |
-| Small $n$ | Exact $p^*(n) = 2/(n-1)$ for $n \in \{3, 4, 5, 6, 7, 8\}$; depth-$2$ maximizer at $n = 5$ | `SmallCases`, `Seven`, `Eight` |
-| Closed Tukey depth $d \le 2$ | Exact $p(s) \le 2/(n-1)$ for all $n \ge 3$ | `HalfPlane`, `DepthTwo` |
-| High depth $d \ge 4\sqrt{n\ln n}$ | Exact $p(s) \le 2/(n-1)$ via size-bias swap coupling $p(s) \le \exp(-\frac{65}{972}\frac{d(d+1)}{n-1})$ | `HighDepth` |
-| Low depth (all $n \ge 3$) | $p(s) \le (2d + 4d H_{n-2})/(n-1)$ ($d \ge 1$) and fixed-depth $O_d(1/n)$: $p(s) \le 2d(3 + \ln(d(d-1)))/(n-1)$ ($d \ge 3$) | `LowDepth` |
-| Triple-rich lists ($n\ge24$, depth at most $d$, $d\ge3$) | Exact $p(s)\le 2/(n-1)$ when $B/((n-1)(n-2))\ge20\ln(12d(3+\ln(d(d-1))))$, where $B$ counts strictly origin-enclosing triples | [RangeRetaining](../Rwd/RangeRetaining.lean#L1982) |
-| Three rays with populations $(3,a,b)$, $3\le a\le b\le7a-2$ | Exact $p(s)\le2/(n-1)$, including ties. For $b\le7a-6$, also $q_3\le b_3$. | [ThreeRayBound](../Rwd/ThreeRayBound.lean#L748) |
-| Unconditional asymptotic | $p^*(n) \le C n^{-2/3}(1+\ln n)^3$ for all $n\ge3$, with an absolute constant $C$ | [`TwoThirds`](../Rwd/TwoThirds.lean#L1069) |
-| Centered planar bridges | Adaptive-direction persistence at most $C(B_0,c_0,\gamma)(1+\ln K)^4/g$ under separated core labels | [`CenteredBridge`](../Rwd/CenteredBridge.lean#L3940) |
-| Reduction of `MainConjecture` | It suffices to prove $p(s) \le 2/(n-1)$ for $n \ge 9$ and $3 \le d \le \lfloor 4\sqrt{n\ln n}\rfloor$ | [`Eight`](../Rwd/Eight.lean#L13671) |
+| Regime | Lean-verified result | Source |
+| --- | --- | --- |
+| All $n\ge3$ | $p^*(n)\ge2/(n-1)$, with an open family attaining $2/(n-1)$ | [Lower bound](../Rwd/Conjecture.lean#L436), [open half-plane family](../Rwd/HalfPlane.lean#L732) |
+| $3\le n\le8$ | $p^*(n)=2/(n-1)$ | [SmallCases](../Rwd/SmallCases.lean), [Seven](../Rwd/Seven.lean#L2545), [Eight](../Rwd/Eight.lean#L13640) |
+| Closed depth at most two | $p(s)\le2/(n-1)$ | [DepthTwo](../Rwd/DepthTwo.lean#L3849) |
+| Closed depth $d\ge4\sqrt{n\ln n}$ | $p(s)\le2/(n-1)$ for $n\ge4$ | [HighDepth](../Rwd/HighDepth.lean#L1718) |
+| Closed depth at most $d$ | $p(s)\le(2d+4dH_{n-2})/(n-1)$ for $d\ge1$. Also $p(s)\le2F(d)/(n-1)$ for $d\ge3$, where $F(d)=d(3+\ln(d(d-1)))$. | [LowDepth](../Rwd/LowDepth.lean#L5618), [fixed-depth bound](../Rwd/LowDepth.lean#L9472) |
+| Triple-rich lists, $n\ge24$, depth at most $d$, $d\ge3$ | $p(s)\le2/(n-1)$ when the strict enclosing-triple count $B$ satisfies $B/((n-1)(n-2))\ge20\ln(12F(d))$ | [RangeRetaining](../Rwd/RangeRetaining.lean#L1982) |
+| Three rays, populations $(3,a,b)$, $3\le a\le b$ | Exact upper bound for $b\le7a-2$. On normalized lists the separated three-run bound also holds for $b\le7a-6$. Both include tied lengths. | [Total bound](../Rwd/ThreeRayBound.lean#L748), [separated bound](../Rwd/ThreeRayBound.lean#L619) |
+| Unconditional upper bound | $p^*(n)\le Cn^{-2/3}(1+\ln n)^3$ for all $n\ge3$ | [TwoThirds](../Rwd/TwoThirds.lean#L1069) |
+
+The [centered-bridge persistence theorem](../Rwd/CenteredBridge.lean#L3940)
+bounds adaptive-direction persistence by
+$C(B_0,c_0,\gamma)(1+\ln K)^4/|G|$ for disjoint core sets $G,D$
+satisfying the separation hypothesis and $|D|\ge c_0K$. It is one
+input to the verified two-thirds bound.
 
 ## 2. Open Targets (Prioritized)
 
-> **Quickstart for incoming sessions**: See [026-relay-handoff-map.md](2026-12-03/026-relay-handoff-map.md) for the 4-track dependency map separating active flagship chains from superseded stepping stones across the 55 archived Astra Windows B–F notes.
+### Three-ray lists at depth three
 
-1. **Exact count on the depth-three three-ray slice.** The [eleven-step certificate](2026-12-04/012-eleven-step-pooled-count.md) and five-word collapse prove both $p(s)\le2/(n-1)$ and $q_3\le b_3$ on all $(3,3,b)$ lists with $b\ge3$, including ties (PROVED-INFORMAL). The [formalized compensated count](2026-12-04/016-three-ray-bound-formalization.md) proves the exact total bound for $(3,a,b)$ with $3\le a\le b\le7a-2$ and the separated bound for $b\le7a-6$. The [four-run certificate](2026-12-04/024-four-run-count-certificate.md) proves both bounds for every $(3,4,b)$ list with $b\ge4$, including ties (PROVED-INFORMAL). The remaining lopsided regime for $a\ge5$ reduces to the [pooled count on $(3,k,k+2)$](2026-12-04/013-pooled-count-beyond-three-runs.md). The [transition audit](2026-12-04/014-forward-return-orbit-transitions.md) proves $M_2\le4$ but falsifies the old forward-return orbit criterion at $k=3,4,5$. The [four-run homotopy audit](2026-12-04/017-four-run-homotopy-and-branching.md) proves the extended criterion under explicit arc inequalities and localizes possible positive jumps to two return-drop types. The unrestricted criterion remains open. The [literature audit](2026-12-04/018-literature-bridges.md#switching-and-cyclic-rooting-in-the-three-ray-model) gives exact obstructions to uniform cyclic-root allocation and path switching within this stratum. The case with one dominant $B$ step and all other $B$ steps shorter than every $C$ step attains mean four at generic lengths (PROVED-INFORMAL).
-2. **Exact bounds in the intermediate-depth band**
-   - **Depth-three families (`UNVERIFIED-DRAFT`)**. Start with [tall rises](2026-12-03/042-three-descents-tall-rises.md), where each rise exceeds the sum of the two secondary drops. The [run-reversal audit](2026-12-03/027-run-reversal-audit.md) exhibits three simple preimages on one residual cycle, so the count requires averaging. The [six-variable-drop family](2026-12-03/034-six-variable-drops.md) has three right and three left steps of common horizontal width and at least three vertical rises.
-   - **Individual-drop theorem (`PROVED-INFORMAL`)**. If a height coordinate gives exactly three descending labels and every rise exceeds the larger of the two specified secondary drops, the exact bound holds for $m\ge261{,}800{,}000{,}005{,}768$ rising labels. The proof covers centered and noncentered cases, parallel descents, and slope ties. For sublinear numbers of short rises the [draft bound](2026-12-03/035-sparse-short-rises-leading-constant.md) retains the leading constant $2$. Smaller sizes in the individual-drop regime and the general short-rise case remain open in this approach. [Unified individual-drop theorem](2026-12-03/056-individual-drop-theorem.md)
-   - **One short rise (`PROVED-INFORMAL`)**. The exact bound holds for sufficiently large lists with exactly three descents, one rise at or below the larger secondary drop, and at least two tall rises in each outer slope tail. The proof also covers several additional rank regimes. The [paired-cut proof](2026-12-04/003-one-short-rise-one-one.md) also settles opposite tall-rise tail ranks $(1,1)$ and the cases $(1,2),(2,1),(1,3),(3,1)$ for sufficiently large lists. The unrestricted one-short-rise case remains open.
-   - **Two short rises (`PROVED-INFORMAL`)**. The [two-short-rise theorem](2026-12-04/004-two-short-rise-one-one.md) gives the exact bound for three descents and opposite tall-rise tail ranks $(1,1)$ when $m\ge261{,}800{,}000{,}000{,}011{,}690$, including parallel secondaries by perturbation.
-   - **Triple-sparse structure (PROVED-INFORMAL)**. The exact bound holds for cone-dominated giant-step lists, including the multiscale example and nearby nonparallel lists. Balanced three-ray lists show why sparse enclosing triples alone cannot force a small span-carrying set. A gap-capture bound covers diffuse flanks in a stated range, leaving intermediate-scale and multi-giant cases open. [Triple-sparse structure and contraction audit](2026-12-04/002-triple-sparse-structure.md)
-   - **Three-ray intermediate scales (PROVED-INFORMAL)**. The [giant-step joint count](2026-12-04/022-three-ray-giant-step-joint-count.md) proves the exact bound for every $0<\delta<1$ in the equal-step one-giant family at $d\asymp\sqrt n$ for sufficiently large $n$. It corrects the earlier forbidden-gap argument by accounting for small steps immediately after a C-step. Unequal lengths, multiple giant steps and nonparallel extensions remain open.
-   - **Contraction conjectures and separated three-ray runs.** The [audited report](2026-12-04/006-intermediate-conjectures.md) gives exact reductions from merge inequalities and proves the same-ray adjacency identity. The merge inequalities and the unrestricted separated-run bound at $r=3$ remain open. The [merge and run-balance note](2026-12-04/007-merge-induction-and-run-balance.md) gives an exact compensated three-run target and an obstruction to a strict-ear frequency criterion. A fixed residual order can exceed the three-run target, so the count needs an average across those orders. The [signed merge count](2026-12-04/009-intermediate-reductions.md) gives ear-frequency ceilings for a smallest counterexample. The [absorption audit](2026-12-04/019-conical-absorption-depth-three.md) rules out existential absorption on populated rays at exact depth three. The [singleton endpoint identity](2026-12-04/021-singleton-conical-absorption.md) gives a nonnegative final normalization jump and the exact bound on an open short-step depth-three family for all $n\ge9$ (PROVED-INFORMAL). The [deformation audit](2026-12-04/023-singleton-deformation-loss.md) rules out requiring a middle ray of a minimum-depth marking, at $n=9,10$. The unrestricted all-singleton and combined absorption-or-merge reductions remain open.
-3. **Beyond the unconditional two-thirds power (OPEN)**. The [verified assembly](2026-12-04/008-two-thirds-formalization.md) balances a marked-chord term against two protected-corner contributions. The [separated-return audit](2026-12-04/020-separated-return-audit.md) proves the product estimate for disjoint witnesses, including arbitrary supporting edges. The strengthened separator count handles separated flagged pairs. A restricted joint-flank family with probability of order $1/n$ has only two cone-test cuts, whose long witnesses overlap. Clustered returns and the marked-chord versus adjacent-empty-gap balance still need sharper bounds. The [literature audit](2026-12-04/018-literature-bridges.md) proves a product bound for fixed arcs in one direction and gives exact counterexamples for two directions and return-constrained arcs. The known joint-hull formula applies to unbuffered exchangeable bridges.
-4. **Lean formalization queue (`PROVED-INFORMAL`)**
-   - **Exact $n = 9$ ($p^*(9) = 1/4$)**. The nine chirotopes can reuse the corner-rectangle and four-extremum lemmas proved in `Rwd.Eight`. [Exact nine-step proof](2026-12-02/011-exact-n9-exploration.md)
-   - **Sharpened depth-three bound $(12 + 4\ln 3)/(n-1)$** for $n\ge4$ and closed depth at most three. The note also gives a refinement at general fixed depth. [Depth-three chord bounds](2026-12-02/006-depth-three-bounds-and-orbit-obstructions.md)
-   - **Strictness at exact closed depth two** for $n\ge6$, with $p(s)\le \frac{2}{n-1}-\frac{1}{(n-1)(n-2)(n-3)(n-4)}$. Strictness at larger depths is still a separate question. [Depth-two strictness](2026-12-02/008-drift-windows-and-depth-two.md)
-   - **Directional variance for spanning lists**. The bound $p(s)\le 32e^{-cK}$ uses $K=1/\max_i s_i^TQ^{-1}s_i$ and includes a deletion form. Collinear lists are covered by the existing $p(s)=0$ result. [Directional variance](2026-12-01/002-directional-variance.md)
+**Proved informally.** Both the total bound $p(s)\le2/(n-1)$ and
+the separated bound $q_3(s)\le b_3=2(m-3)/(m(m-1))$, where $m=a+b$,
+hold for the entire $(3,3,b)$ and $(3,4,b)$ families, including ties.
+The proofs use the [eleven-step certificate](2026-12-04/012-eleven-step-pooled-count.md)
+and the [four-run certificate](2026-12-04/024-four-run-count-certificate.md),
+respectively.
+
+**Open.** For $a\ge5$, the total bound remains open beyond $b=7a-2$,
+and the separated bound beyond $b=7a-6$. Proving $M_k\le4$ for all
+$k\ge5$ on reduced populations $(3,k,k+2)$ would close both ranges.
+Here $M_k$ is the pooled mean number of simple placements over the
+residual orders with isolated $B$ steps. The [marked-word collapse](2026-12-04/013-pooled-count-beyond-three-runs.md)
+transfers this mean to pairs of interior gaps on the larger ray,
+which is all the [compensation argument](2026-12-04/010-compensated-three-run-count.md)
+needs. The first unresolved reduced count is $M_5$ on $(3,5,7)$.
+The four-run proof suggests a partial-order certificate as a finite
+test for $k=5$. For an all-$k$ proof, the
+[extended forward-return count](2026-12-04/017-four-run-homotopy-and-branching.md)
+has only two types of possible positive jumps in the total count.
+Their cumulative effect remains open.
+
+### Arbitrary lists at depth three
+
+**Reduction to depth two.** The [singleton endpoint identity](2026-12-04/021-singleton-conical-absorption.md)
+proves the exact bound on an open short-step family for every $n\ge9$.
+Absorbing any eligible ray of a minimum-depth marking drops the depth
+to at most two. The question is whether some such choice preserves
+or increases $(n-1)p(s)$. Testing the eligible outer rays is a direct
+next step after the two [middle-ray counterexamples](2026-12-04/023-singleton-deformation-loss.md).
+Singleton absorption over all eligible rays and the combined
+[absorption-or-same-ray-merge reduction](2026-12-04/019-conical-absorption-depth-three.md)
+also remain open.
+
+**Direct counting with three descents.** Audited results cover
+sufficiently large lists under the [individual-drop hypothesis](2026-12-03/056-individual-drop-theorem.md),
+[one short rise with two tall rises in each outer tail](2026-12-03/058-one-short-rise.md),
+[one short rise at ranks $(1,1)$ or $(1,j),(j,1)$ for $j=2,3$](2026-12-04/003-one-short-rise-one-one.md), and
+[two short rises at ranks $(1,1)$](2026-12-04/004-two-short-rise-one-one.md).
+The remaining targets are smaller lengths under these hypotheses and
+unrestricted short rises. The [tall-rise](2026-12-03/042-three-descents-tall-rises.md)
+and [common-width six-drop](2026-12-03/034-six-variable-drops.md)
+arguments remain drafts, as does the
+[leading-constant bound for sublinearly many short rises](2026-12-03/035-sparse-short-rises-leading-constant.md). The [run-reversal audit](2026-12-03/027-run-reversal-audit.md)
+identifies a fiber whose surplus needs an averaged count.
+
+### Intermediate depth and the unconditional exponent
+
+**Exact bounds at critical depth.** The audited
+[equal-step one-giant family](2026-12-04/022-three-ray-giant-step-joint-count.md)
+satisfies the exact bound for the full parameter range $0<\delta<1$
+when $d\asymp\sqrt n$ and $n$ is sufficiently large. The proof handles
+small steps immediately following a $C$-step and then counts the
+possible slots for the giant step. Extend that count to unequal
+lengths, multiple giant steps, or nonparallel families beyond the
+already [covered cone-dominated cases](2026-12-04/002-triple-sparse-structure.md).
+That note also supplies a gap-capture estimate for diffuse flanks.
+
+**Improve the two-thirds power.** With $L=1+\ln n$ and core size $k$,
+the marked-chord and adjacent-empty-gap terms in the
+[verified assembly](2026-12-04/008-two-thirds-formalization.md)
+are $L^2/k$ and $(k/n)^2L^5$. Improving the flagged-flank term alone
+leaves this balance. A power gain needs a sharper bound on the chord
+or empty-gap contribution, or a count that treats them jointly. The
+[audited separator estimate](2026-12-04/020-separated-return-audit.md)
+gives a product bound for disjoint first-return witnesses. The remaining
+count must also control clustered, overlapping, or long witnesses.
+The [literature audit](2026-12-04/018-literature-bridges.md) gives an
+additional product bound for fixed arcs with a common ordering of
+their projected labels.
 
 ## 3. Known Barriers & Dead Ends
 
-Do not spend cycles rediscovering these obstructions without a genuinely new mechanism:
+- **Fiberwise depth-three charging.** A single downward orbit can
+  exceed the target even at exact depth three. The excess can persist
+  in every fixed-radius adjacent-transposition ball as $n$ grows.
+  Fiberwise insertion and unweighted symmetric move graphs also have
+  exact counterexamples. [Orbit obstructions](2026-12-02/006-depth-three-bounds-and-orbit-obstructions.md)
+  · [Finite recheck](2026-12-03/053-frontier-cross-check.md)
+- **Overly strong three-ray counts.** The original forward-return
+  orbit bound fails at $k=3,4,5$. Uniform allocation to cyclic root
+  records and path switching within the isolated-ray stratum also
+  fail. The extended forward-return relaxation remains open outside
+  its proved region. [Transition audit](2026-12-04/014-forward-return-orbit-transitions.md)
+  · [Rooting and switching](2026-12-04/018-literature-bridges.md#switching-and-cyclic-rooting-in-the-three-ray-model)
+- **Prescribed absorption moves.** All eligible moves can decrease the
+  normalized count on [populated rays at exact depth three](2026-12-04/019-conical-absorption-depth-three.md).
+  Even with singleton rays, the unique [middle ray can lose](2026-12-04/023-singleton-deformation-loss.md)
+  at $n=9,10$.
+- **Local and hull-only tests at $d\asymp\sqrt n$.** After deleting
+  one giant step, the [multiscale list](../paper/rwd.tex#L1740)
+  has an almost always simple open chain when $d=o(\sqrt n)$.
+  Combining bounded windows and turning, a marked supporting chord,
+  or even several supporting edges can still leave too many candidates
+  at critical depth. [Local tests](2026-12-01/001-barriers-and-finite-exploration.md)
+  · [Single chord](2026-12-02/007-disjoint-triples-and-supporting-chords.md)
+  · [Chord and bad triples](2026-12-02/020-marked-maximum-gap-swap.md)
+  · [Three supporting edges](2026-12-02/026-three-supporting-edges.md)
+- **Separating two returns.** A restricted subevent of probability
+  $\Theta(1/n)$ has exactly two cone-test cuts, adjacent and with
+  overlapping long return arcs. Thus averaging their separated gap
+  product over candidate pairs can give zero. The obstruction has
+  bounded macroscopic flanks, leaving rank-dependent aggregate
+  estimates open. [Audited obstruction](2026-12-04/020-separated-return-audit.md#3-an-obstruction-to-universal-averaging-of-cone-test-cuts)
+- **Projection and peeling limits.** The isolated one-dimensional
+  marked-seam bound $(u-1)/(k-1)$ is attained. Sparse seam graphs
+  can still have a dominant hub. Leverage or drift peeling can leave
+  every spanning remainder difficult in the multiscale and
+  strip-collapse examples. [Sharp seam count](2026-12-02/020-marked-maximum-gap-swap.md)
+  · [Sparse seams](2026-12-02/024-sparse-seams-at-an-extremum.md)
+  · [Drift](2026-12-02/008-drift-windows-and-depth-two.md)
+  · [Strip collapse](2026-12-02/019-lacunary-crossings.md)
+- **Short-rise draft warnings.** Review the archived examples before
+  using unequal-width slices, cap-area flux, or uniform same-gap
+  capacity. [Unequal widths](2026-12-03/051-unequal-width-slice-obstruction.md)
+  · [Cap area](2026-12-02/003-cap-occupation-obstruction.md)
+  · [Four same-sense cuts](2026-12-03/013-four-same-sense-cuts.md)
+  · [Opposite-tail drift](2026-12-03/023-opposite-tail-drift-obstruction.md)
 
-- **Pure fiberwise downward-orbit, local Cayley-ball, and unweighted symmetric move-graph charging fail at depth $3$**. The $42/120$ witness at $n=7$ comes from a depth-$2$ list evaluated with a $3$-up/$4$-down functional. At $n=8$, an exact depth-$3$ witness gives $64/210>60/210$. A unique-marking depth-$3$ family violates the single-orbit bound for every $n\ge9$ and gives fixed-radius adjacent-transposition ball averages at least $3/(n-1)-O_k(n^{-2})$ for sufficiently large $n$ at each fixed radius $k$. Fiberwise insertion and unweighted symmetric move graphs also have finite counterexamples. [Orbit obstructions](2026-12-02/006-depth-three-bounds-and-orbit-obstructions.md) · [Finite orbit count recheck](2026-12-03/053-frontier-cross-check.md)
-- **Scale-invariant local open-subchain crossings stall at $\Theta(\sqrt{n})$**: The multiscale zero-sum list in the paper’s remark on the [remaining frontier](../paper/rwd.tex#L1740) has Tukey depth $d$, yet deleting one giant step leaves an $(n-1)$-step open chain that is self-avoiding with probability $1 - O(d^2/n)$. Any bound beating $\sqrt{n}$ must use global closure.
-- **Purely topological turning-number / bounded-window / chord tests stall at $\Theta(1/\sqrt{n})$–$\Theta((\ln n)/\sqrt{n})$**:
-  - Bounded-window + turning-number tests leave $\liminf > 0$ at $d \asymp \sqrt{n}$ ([barriers note](2026-12-01/001-barriers-and-finite-exploration.md)).
-  - Even combining a strictly supporting marked *edge*, turning number $+1$, a simple complementary open chain, and simple cyclic windows up to length $o(n^{1/2+\delta})$ still allows $\Omega(n^{-1/2})$ nonsimple orders with only two distant crossings ([007-disjoint-triples-and-supporting-chords.md](2026-12-02/007-disjoint-triples-and-supporting-chords.md) §3).
-  - Combining a marked supporting chord with avoidance of all bad $3$-step triples still has probability $\Omega((\ln n)/\sqrt{n})$ at $d \asymp \sqrt{n}$ ([020-marked-maximum-gap-swap.md](2026-12-02/020-marked-maximum-gap-swap.md) §5).
-  - Even requiring **three positively spanning strictly supporting edges** (two consecutive, belonging to disjoint minimum-depth markings and simultaneously witnessing *every* half-plane marking), turning number $+1$, simple cyclic windows of any fixed length $b$, and $K_R < 3$ on every spanning subset still admits $\Omega(n^{-1/2})$ nonsimple orders, matching the $20/\sqrt{n}$ upper bound ([026-three-supporting-edges.md](2026-12-02/026-three-supporting-edges.md)).
-- **Isolated 1D marked-seam counting is sharp at $(u-1)/(k-1)$**: Attained by a ternary 1D witness ([barriers note](2026-12-01/001-barriers-and-finite-exploration.md)) and proved exact by gap swapping ([020-marked-maximum-gap-swap.md](2026-12-02/020-marked-maximum-gap-swap.md) §1). Even the full planar marked-supporting-edge event has probability $\Omega(d/n)$ at $d \asymp \sqrt{n}$ ([002-directional-variance.md](2026-12-01/002-directional-variance.md) §2). For sparse bipartite seam graphs ($m = O(k)$), a single hub ($H = k-1$) still gives probability $1$ in 1D, whereas bounded max degree $H \le k^{1-\varepsilon}$ gains a power $O(H^{1/32}m^{31/32}/(k-1))$ ([024-sparse-seams-at-an-extremum.md](2026-12-02/024-sparse-seams-at-an-extremum.md)).
-- **Adaptive leverage/drift peeling stalls on multiscale & strip-collapse lists**: Explicit $d \asymp \sqrt{n}$ families keep $K_R < 4$ and $M_R^2 = O(1)$ on *every* spanning subset ([008-drift-windows-and-depth-two.md](2026-12-02/008-drift-windows-and-depth-two.md) §3; comparable-length strip-collapse test in [019-lacunary-crossings.md](2026-12-02/019-lacunary-crossings.md) §4).
-- **Brute-force finite-case enumeration ($n \ge 10$)**: While $n = 7,8$ are `FORMALIZED` (`Rwd.Seven`, `Rwd.Eight`) and $n = 9$ is `PROVED-INFORMAL` *without* turning numbers or ray parity via 1D-IVT bimodal + 4-extremum monotone classification + corner-rectangle + bad triples + Plücker pruning ([exact-n8](2026-12-02/010-exact-n8-without-turning-number.md), [exact-n9](2026-12-02/011-exact-n9-exploration.md)), finite chirotope enumeration grows rapidly for $n \ge 10$ and does not scale to general $n$.
-- **Unverified-draft obstructions archived in Astra Windows B–F** (audit before relying on them, but heed as warnings): unseparated two-flank deletion can succeed jointly at cost $1/n$ ([015-joint-flank-obstruction.md](2026-12-03/015-joint-flank-obstruction.md)); vertical-slice counting fails for unequal widths at depth $3$ ([051-unequal-width-slice-obstruction.md](2026-12-03/051-unequal-width-slice-obstruction.md)); averaged vertical cap-area flux exceeds $1/(n-1)$ ([003-cap-occupation-obstruction.md](2026-12-02/003-cap-occupation-obstruction.md)); at depth $3$ under the individual-drop threshold with opposite tail ranks $(1,1)$, a single same-gap order can admit $4$ same-sense cuts ([013-four-same-sense-cuts.md](2026-12-03/013-four-same-sense-cuts.md)) and two rare rises can span the entire transverse range ([023-opposite-tail-drift-obstruction.md](2026-12-03/023-opposite-tail-drift-obstruction.md)).
-- **Empty endpoint words in the alternating-chord proof**. Cases 2 and 4 of the original [heavy-core bound](2026-12-02/016-heavy-core-suppression.md) use an invalid strict test at an empty endpoint. The [relay audit](2026-12-03/001-alternating-endpoint-audit.md) proposes a harmonic coefficient of $56$ in place of $16$. The formalized two-thirds proof uses exact tagged-word averaging.
-- **Superseded $O(d^3 \ln n / n)$ cyclic-shift argmax bound**: Strictly dominated by the supporting-chord + barrier/gap-swap bounds.
+## 4. Lean Formalization Queue
+
+1. **Three-ray collapse and certificates.** Formalize the shared
+   collinear word-collapse and compensation layer first. Then verify
+   the $(3,3,5)$ and $(3,4,6)$ certificates in the kernel to obtain
+   both all-$b$ theorems. The verifiers use different finite proof
+   formats. Coordinate the definitions with
+   [ThreeRayBound](../Rwd/ThreeRayBound.lean).
+   [Three-run handoff](2026-12-04/012-eleven-step-pooled-count.md)
+   · [Four-run handoff](2026-12-04/024-four-run-count-certificate.md)
+2. **Exact $n=9$.** The [nine-chirotope note](2026-12-02/011-exact-n9-exploration.md)
+   reports an independently checked C bound of $1/4$. Recover or
+   regenerate the finite checker for replay, and reuse the
+   [Eight](../Rwd/Eight.lean) geometry for the Lean proof. The
+   nine-step certificate would raise the verified cutoff by one.
+3. **Reusable analytic lemmas.** The
+   [separated-return product](2026-12-04/020-separated-return-audit.md)
+   extends [UniqueCut](../Rwd/UniqueCut.lean) with a finite separator
+   count. For the [giant-step bound](2026-12-04/022-three-ray-giant-step-joint-count.md),
+   start with the affine crossing dichotomy and exact occupancy
+   identities. These are useful components for extending their
+   respective methods.
+4. **Other proved informal results.** The
+   [sharper depth-three bound](2026-12-02/006-depth-three-bounds-and-orbit-obstructions.md)
+   is $(12+4\ln3)/(n-1)$. The
+   [depth-two strictness theorem](2026-12-02/008-drift-windows-and-depth-two.md)
+   gives an explicit gap for $n\ge6$. The
+   [directional-variance estimate](2026-12-01/002-directional-variance.md)
+   gives $p(s)\le32e^{-cK}$ for spanning lists with effective
+   leverage parameter $K$.
