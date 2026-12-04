@@ -4,6 +4,7 @@ Entries are newest first. Statuses describe the results at the time of the entry
 
 | Area | Status | Summary |
 | :--- | :--- | :--- |
+| Compensated three-ray formalization | FORMALIZED | [Lean handoff](016-three-ray-bound-formalization.md) records the exact and separated three-run bounds for comparable ray populations. |
 | Four-run pooled count | REVIEW | [Audited reductions](015-four-run-pooled-count.md) give the 720-word relaxation, dominance cases, and a conditional all-length bound on $(3,4,b)$. |
 | Forward-return orbit transitions | REVIEW | [Audited transitions](014-forward-return-orbit-transitions.md) prove $M_2\le4$, refute the original orbit relaxation at $k=3,4,5$, and give an extended necessary condition. |
 | Pooled count beyond three runs | REVIEW | [Audited reductions](013-pooled-count-beyond-three-runs.md) give the marked-word collapse, a forward-return orbit criterion, and exact mean four with one dominant $B$ step. |

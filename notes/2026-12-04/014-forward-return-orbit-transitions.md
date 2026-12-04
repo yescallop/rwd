@@ -141,7 +141,7 @@ The forward-return relaxation $\sum_{\sigma \in \mathcal{O}(B, C)} N_{\mathrm{fw
 | $4$ | $120$ | $A=[55259364, 9555699, 35184937]$, $B=[94971751, 4938020, 45111, 45118]$, $C=[4510424, 5365617, 7414715, 5697543, 6989309, 70022392]$ | **$124$** ($> 120$) | $118$ | $116$ | $92$ | $52/15 = 3.4667$ |
 | $5$ | $210$ | $A=[28369228, 27683819, 43946953]$, $B=[90904316, 8866829, 76278, 76285, 76292]$, $C=[7627185, 14632287, 12240732, 10253039, 10106474, 14658814, 30481469]$ | **$214$** ($> 210$) | $200$ | $190$ | $190$ | — |
 
-**What these counterexamples rule out**: They rule out proving $\sum_{\mathcal{O}} c_{\mathrm{CCW}} \le 2|\mathcal{O}|$ via the 3-inequality forward-return relaxation $N_{\mathrm{fwd}}$ for any $k \ge 3$. They do **not** refute $\sum_{\mathcal{O}} c_{\mathrm{CCW}} \le 2|\mathcal{O}|$ or $M_k \le 4$: on all three witnesses, the false positives on the gain cycles fail simplicity because $b_0$ (inside $\gamma_3$) rises above $v(g_1)$ and intersects $A_1$.
+**What these counterexamples rule out**: They rule out proving $\sum_{\mathcal{O}} c_{\mathrm{CCW}} \le 2|\mathcal{O}|$ via the 3-inequality forward-return relaxation $N_{\mathrm{fwd}}$ at $k=3,4,5$. They do **not** refute $\sum_{\mathcal{O}} c_{\mathrm{CCW}} \le 2|\mathcal{O}|$ or $M_k \le 4$: on all three witnesses, the false positives on the gain cycles fail simplicity because $b_0$ (inside $\gamma_3$) rises above $v(g_1)$ and intersects $A_1$.
 
 ---
 

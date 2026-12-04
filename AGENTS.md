@@ -30,6 +30,7 @@ Maintain a strict boundary between two zones:
   - `ProtectedCorner.lean`, `TwoThirdsAssembly.lean`, `TwoThirdsTails.lean` — Pinned core–tail assignments, exposure-to-persistence bounds, affine corner capture, and empty-gap and flagged-flank counts.
   - `AngularAlternative.lean`, `CoreTailDisintegration.lean` — Angular sweep, slope trimming, and exact weak-composition averaging for the protected-corner estimate.
   - `TwoThirds.lean` — Unconditional upper bound `maxTreatProb n ≤ C n^(-2/3) (1 + ln n)^3` for all `n ≥ 3`.
+  - The ThreeRay and ThreeRunExclusion modules prove the paired insertion bounds, run counts, and exact bound for three-ray lists with comparable populations. PolygonTurning, PolygonUmlaufsatz, and the Umlaufsatz modules supply the signed total turning theorem.
 - `paper/rwd.tex`: Unified companion paper (`leanblueprint` macros `\lean`, `\leanok`, `\uses`; `paper/rwd.pdf` is gitignored and built locally).
 - `notes/FRONTIER.md`: Current verified results, prioritized open targets, and barriers to active approaches.
 - `notes/YYYY-MM-DD/LOG.md`: Dated research logs indexed in `notes/README.md`.

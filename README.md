@@ -51,7 +51,23 @@ The repository is structured as a Lean 4 / Lake project at the root (for first-c
 │   ├── TwoThirdsTails.lean    # Flagged-flank O(h/n) bound, empty-gap tail, and size-bias 2-swap coupling
 │   ├── AngularAlternative.lean # Disjoint-triple bound, k = d + 2t slope partition, angular-sweep dichotomy
 │   ├── CoreTailDisintegration.lean # Cyclic/weak-composition disintegration and retained-multiset corner bound
-│   └── TwoThirds.lean     # Unconditional O(n^(-2/3) (1 + log n)^3) upper bound for all n ≥ 3
+│   ├── TwoThirds.lean     # Unconditional O(n^(-2/3) (1 + log n)^3) upper bound for all n ≥ 3
+│   ├── ThreeRunExclusion.lean # Three-run geometric exclusion and swap-involution per-fiber bound
+│   ├── ThreeRayCombinatorics.lean # Run-count moments, quadratic negativity, fixed-ray perturbation
+│   ├── ThreeRayTwoRun.lean    # Two-run paired exclusion and per-fiber count (Theorem B)
+│   ├── ThreeRayUnimodal.lean  # Unimodal per-pair bound and same-ray 3-rotation identity (Theorem D)
+│   ├── PolygonTurning.lean    # Simple polygon turning angles and signed turning sum
+│   ├── PolygonUmlaufsatz.lean # Base triangle Umlaufsatz and polygon splitting setup
+│   ├── UmlaufsatzEarCut.lean  # Ear-cut diagonal splitting for simple polygons
+│   ├── UmlaufsatzDiagSplit.lean # Lex-min chord diagonal splitting for simple polygons
+│   ├── UmlaufsatzInduction.lean # Strong induction step for discrete Hopf Umlaufsatz
+│   ├── UmlaufsatzMain.lean    # Discrete Hopf Umlaufsatz (turningSum = ±2π)
+│   ├── ThreeRayTheoremA.lean  # Three-ray extremum and turning-parity filter (Theorem A)
+│   ├── ThreeRayFiber.lean     # Three-ray step list, rooting identity, gaps, and Theorem A lift
+│   ├── ThreeRayFiberBounds.lean # Fiber partition and per-fiber bounds for r = 1, 2
+│   ├── ThreeRayFiberThreeRun.lean # Per-fiber three-run bound (Theorem C on fibers)
+│   ├── ThreeRayUnimodalFiber.lean # Unimodal k = 1 fiber sum bound (Theorem D on fibers)
+│   └── ThreeRayBound.lean     # Exact bounds for three-ray lists with comparable populations
 ├── paper/
 │   └── rwd.tex            # Formalization paper with Lean blueprint-style references (PDF built locally)
 ├── notes/
@@ -64,7 +80,7 @@ The repository is structured as a Lean 4 / Lake project at the root (for first-c
 
 ## Formalization Status
 
-Every formal definition, equivalence, invariance property, lemma, proposition, and theorem proved in `paper/rwd.tex` (Sections 2–6, along with speed invariance in Remark 2.4, the backtracking obstruction of Remark 2.6, the `n ∈ {1, 2}` cases of Remark 3.2, and the `GL₂(ℝ)`-orbit of Remark 4.3) is machine-checked in Lean 4 with **zero `sorry`s**, **zero custom axioms**, and **zero warnings** under Mathlib's standard linter set (`weak.linter.mathlibStandardSet = true`). The open conjecture itself is stated as the `Prop` `Rwd.MainConjecture` and formally reduced to the intermediate Tukey-depth band `n ≥ 9` with `3 ≤ d ≤ ⌊4 √(n ln n)⌋`. At fixed depth the upper bound is `p(s) ≤ 2 d (3 + ln(d(d-1))) / (n-1)` for `d ≥ 3`. The range-retaining product bound also gives the exact upper bound on the triple-rich regime of Theorem 6.12. The verified unconditional bound in `Rwd.TwoThirds` is `maxTreatProb n ≤ C n^(-2/3) (1 + ln n)^3` for all `n ≥ 3`.
+Every formal definition, equivalence, invariance property, lemma, proposition, and theorem proved in `paper/rwd.tex` (Sections 2–6, along with speed invariance in Remark 2.4, the backtracking obstruction of Remark 2.6, the `n ∈ {1, 2}` cases of Remark 3.2, and the `GL₂(ℝ)`-orbit of Remark 4.3) is machine-checked in Lean 4 with **zero `sorry`s**, **zero custom axioms**, and **zero warnings** under Mathlib's standard linter set (`weak.linter.mathlibStandardSet = true`). The open conjecture itself is stated as the `Prop` `Rwd.MainConjecture` and formally reduced to the intermediate Tukey-depth band `n ≥ 9` with `3 ≤ d ≤ ⌊4 √(n ln n)⌋`. At fixed depth the upper bound is `p(s) ≤ 2 d (3 + ln(d(d-1))) / (n-1)` for `d ≥ 3`. The range-retaining product bound also gives the exact upper bound on the triple-rich regime of Theorem 6.12. Theorem 6.29 gives the exact bound for three-ray lists with comparable populations. The verified unconditional bound in `Rwd.TwoThirds` is `maxTreatProb n ≤ C n^(-2/3) (1 + ln n)^3` for all `n ≥ 3`.
 
 | Module | Key Declarations (under `Rwd.*`) | Paper Reference | Status |
 | :--- | :--- | :--- | :--- |
@@ -90,6 +106,14 @@ Every formal definition, equivalence, invariance property, lemma, proposition, a
 | `Rwd.AngularAlternative` | `StepList.badTripleCount`, `StepList.treatProb_le_exp_badTriples`, `StepList.card_badTriples_le_of_treatProb_gt_inv`, `StepList.negSlope`, `StepList.negRank`, `StepList.botTrim`, `StepList.tailSet`, `StepList.topTrim`, `StepList.coreSet`, `StepList.card_botTrim`, `StepList.card_topTrim`, `StepList.card_coreSet`, `StepList.exists_tailInterval_and_marked_triple_bound`, `StepList.IsProtectedExposedCorner`, `StepList.exists_markedSupportingChord_or_protectedCorner_of_ccw`, `StepList.exists_markedSupportingChord_or_protectedCorner`, `StepList.treatProb_le_supportingChord_add_two_protectedCorner` | Proposition 6.19 | Verified |
 | `Rwd.CoreTailDisintegration` | `card_filter_mul_eq_of_cyclic_inv`, `compPrefix`, `taggedWordsOfComp`, `emptyTags_card_taggedWordsOfComp`, `sum_comp_tail_assemblePerm_eq`, `taggedMeanCaptures`, `card_simple_assemblePerm_le_exp`, `card_isPinned_and_isExposedAfter_eq`, `projRank`, `projTopSet`, `flaggedCoreSet`, `card_flaggedCoreSet_le`, `card_unflaggedProtected_assemblePerm_le` | Proposition 6.20 | Verified |
 | `Rwd.TwoThirds` | `maxTreatProb_le_two_thirds`, `StepList.treatProb_le_two_thirds` | Theorem 6.21 | Verified |
+| `Rwd.ThreeRunExclusion` | `gapHeight`, `threeInsertStepList`, `threeInsertPerm`, `not_both_isSimpleWalk_threeInsert_order1`, `reflectV`, `shiftResidual`, `revReflectResidual`, `isSimpleWalk_threeInsert_shift`, `isSimpleWalk_threeInsert_revReflect`, `not_both_isSimpleWalk_threeInsert`, `IsSimpleThreeInsertAssignment`, `card_simple_threeInsert_pair_le_six`, `sum_card_simple_threeInsert_le` | Theorem 6.22 | Verified |
+| `Rwd.ThreeRayCombinatorics` | `runCount`, `sum_runCount_eq`, `sum_runCount_mul_sub_one_eq`, `card_runCount_eq_one`, `compensatedQuad_neg`, `compensatedQuad_3_19_corrected`, `separatedQuad_neg`, `interleaving_sum_eq_twelve`, `IsGenericThreeRay`, `exists_generic_threeRay_close` | Proposition 6.23 | Verified |
+| `Rwd.ThreeRayTwoRun` | `twoInsertStepList`, `twoInsertPerm`, `IsSimpleTwoInsert`, `sum_card_simple_twoInsert_le` | Theorem 6.24 | Verified |
+| `Rwd.ThreeRayUnimodal` | `IsUnimodalResidual`, `unimodalPairBound`, `card_simple_threeInsert_pair_le_unimodal`, `interiorCutPairs`, `rayPrefixSum`, `sum_unimodalPairBound_sameRay` | Theorem 6.25 | Verified |
+| `Rwd.PolygonTurning`, `Rwd.UmlaufsatzMain` | `SimplePoly.turningSum`, `SimplePoly.turningSum_eq_pm_two_pi` | Theorem 6.26 | Verified |
+| `Rwd.ThreeRayTheoremA` | `OnThreeRay`, `transCount`, `threeRay_theoremA` | Theorem 6.27 | Verified |
+| `Rwd.ThreeRayFiber`, `Rwd.ThreeRayFiberBounds`, `Rwd.ThreeRayFiberThreeRun`, `Rwd.ThreeRayUnimodalFiber` | `threeRayStepList`, `card_simple_mul_eq_rooted`, `fiberR`, `card_rooted_eq_sum_fibers`, `card_fiberR1_le`, `card_fiberR2_le`, `card_fiberR3_le`, `sum_card_fiberR3_unimodal_le` | Proposition 6.28 | Verified |
+| `Rwd.ThreeRayBound` | `threeRay_treatProb_le_generic`, `threeRay_treatProb_le`, `threeRayThreeRunProb`, `threeRay_threeRunProb_le_generic`, `threeRay_threeRunProb_le`, `threeRay_stepList_treatProb_le` | Theorem 6.29 | Verified |
 
 ### Lean–LaTeX Cross-Referencing
 

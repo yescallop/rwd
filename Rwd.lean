@@ -26,6 +26,22 @@ public import Rwd.TwoThirdsTails
 public import Rwd.AngularAlternative
 public import Rwd.CoreTailDisintegration
 public import Rwd.TwoThirds
+public import Rwd.ThreeRunExclusion
+public import Rwd.ThreeRayCombinatorics
+public import Rwd.ThreeRayTwoRun
+public import Rwd.ThreeRayUnimodal
+public import Rwd.PolygonTurning
+public import Rwd.PolygonUmlaufsatz
+public import Rwd.UmlaufsatzEarCut
+public import Rwd.UmlaufsatzDiagSplit
+public import Rwd.UmlaufsatzInduction
+public import Rwd.UmlaufsatzMain
+public import Rwd.ThreeRayTheoremA
+public import Rwd.ThreeRayFiber
+public import Rwd.ThreeRayFiberBounds
+public import Rwd.ThreeRayFiberThreeRun
+public import Rwd.ThreeRayUnimodalFiber
+public import Rwd.ThreeRayBound
 
 /-!
 # The Problem of the Randomly Walked Dog
@@ -96,4 +112,31 @@ Walked Dog*:
   retained-multiset conditional protected-corner bound (`card_unflaggedProtected_assemblePerm_le`).
 * `Rwd.TwoThirds`: unconditional `O(n^(-2/3) (1 + log n)^3)` upper bound for all `n ≥ 3`
   (`maxTreatProb_le_two_thirds`, `StepList.treatProb_le_two_thirds`).
+* `Rwd.ThreeRunExclusion`: normalized three-insertion geometric exclusion via 1D-IVT
+  first- and last-height crossings, cyclic shift and traversal-reversal/reflection
+  invariance (`not_both_isSimpleWalk_threeInsert`), and the swap-involution per-pair and
+  per-fiber three-run bounds (`card_simple_threeInsert_pair_le_six`,
+  `sum_card_simple_threeInsert_le`).
+* `Rwd.ThreeRayCombinatorics`: exact cyclic run-count moments (`sum_runCount_eq`,
+  `sum_runCount_mul_sub_one_eq`, `card_runCount_eq_one`), compensated and separated quadratic
+  negativity (`compensatedQuad_neg`, `compensatedQuad_3_19_corrected`, `separatedQuad_neg`),
+  interleaving sum identity, and fixed-ray generic perturbation (`exists_generic_threeRay_close`).
+* `Rwd.ThreeRayTwoRun`: two-run paired geometric exclusion and per-fiber two-run bound
+  (`sum_card_simple_twoInsert_le`, Theorem B).
+* `Rwd.ThreeRayUnimodal`: unimodal per-pair bound (`card_simple_threeInsert_pair_le_unimodal`)
+  and same-ray 3-rotation identity (`sum_unimodalPairBound_sameRay`, Theorem D).
+* `Rwd.PolygonTurning`, `Rwd.PolygonUmlaufsatz`, `Rwd.UmlaufsatzEarCut`,
+  `Rwd.UmlaufsatzDiagSplit`, `Rwd.UmlaufsatzInduction`, `Rwd.UmlaufsatzMain`: elementary discrete
+  Hopf Umlaufsatz (`SimplePoly.turningSum_eq_pm_two_pi`).
+* `Rwd.ThreeRayTheoremA`: three-ray extremum and turning-parity theorem (`threeRay_theoremA`,
+  Theorem A).
+* `Rwd.ThreeRayFiber`, `Rwd.ThreeRayFiberBounds`, `Rwd.ThreeRayFiberThreeRun`,
+  `Rwd.ThreeRayUnimodalFiber`: rooting identity (`card_simple_mul_eq_rooted`), fiber partition
+  (`card_rooted_eq_sum_fibers`), per-fiber bounds for `r = 1, 2, 3` (`card_fiberR1_le`,
+  `card_fiberR2_le`, `card_fiberR3_le`), and the `k = 1` unimodal fiber sum bound
+  (`sum_card_fiberR3_unimodal_le`).
+* `Rwd.ThreeRayBound`: full Theorem E(1) (`threeRay_treatProb_le`, `threeRay_stepList_treatProb_le`)
+  for all three-ray populations `(3, nB, nC)` with `3 ≤ min nB nC` and
+  `max nB nC ≤ 7 * min nB nC - 2` (including `(3, 19)` and arbitrary positive step lengths with
+  ties), and Theorem E(2) (`threeRay_threeRunProb_le`) for `3 ≤ nB ≤ nC ≤ 7 * nB - 6`.
 -/

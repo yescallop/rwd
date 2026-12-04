@@ -1604,6 +1604,138 @@ Write $L=1+\ln n$. For sufficiently large $n$ set $t=\lceil n^{2/3}/L\rceil$ and
 The flagged-flank bound of \cref{prop:two-thirds-tails} costs $O(h/n)$. For the other protected corners, average over the weak compositions and tail permutations of \cref{prop:core-tail-disintegration}. The empty-gap tail excludes compositions with more than $O(k^2/n)$ empty tags at cost $O(1/n^2)$. On the part with $D(W)>16L$, the nonempty-capture estimate contributes at most $e^{-2L}$. Over the remaining compositions the conditional protected-corner bound contributes $O((k/n)^2L^5+(k/n)L^5/h)$. This gives the five terms of \cref{prop:two-thirds-assembly}. Optimizing with the chosen $t,h$ yields the claimed rate. The trivial bound $p(s)\le1$ covers bounded $n$ after increasing the absolute constant.
 \end{proof}
 
+\subsection{Exact Bounds for Three-Ray Lists}
+
+For three-ray configurations with three runs of a single ray $A$, normalizing the residual $B,C$ chain into $(u,v)$-coordinates produces a strictly $u$-monotone chain $r_0, \dots, r_{m-1} \in \R^2$ with $(r_i)_u > 0$, $\sum_i (r_i)_u = 2$, and $\sum_i (r_i)_v = 0$, together with three leftward horizontal insertions $(-2w_0, 0), (-2w_1, 0), (-2w_2, 0)$ of positive weights summing to $1$. Each gap $g \in \mathbb{Z}/m\mathbb{Z}$ before step $r_g$ has height $h(g) = \sum_{i < g} (r_i)_v$.
+
+\begin{theorem}[Three-run compensated geometric exclusion and per-fiber bound]
+\label{thm:three-run-exclusion}
+\lean{Rwd.gapHeight,Rwd.threeInsertStepList,Rwd.threeInsertPerm,Rwd.not_both_isSimpleWalk_threeInsert_order1,Rwd.reflectV,Rwd.shiftResidual,Rwd.revReflectResidual,Rwd.isSimpleWalk_threeInsert_shift,Rwd.isSimpleWalk_threeInsert_revReflect,Rwd.not_both_isSimpleWalk_threeInsert,Rwd.IsSimpleThreeInsertAssignment,Rwd.card_simple_threeInsert_pair_le_six,Rwd.sum_card_simple_threeInsert_le}
+\leanok
+\uses{prop:equiv,prop:sym}
+Let $m \ge 4$, let $r_0, \dots, r_{m-1} \in \R^2$ satisfy $(r_i)_u > 0$, $\sum_i (r_i)_u = 2$, $\sum_i (r_i)_v = 0$, and suppose the gap heights $g \mapsto h(g)$ are injective with unique global maximum $g_{\max}$ and unique global minimum $g_{\min}$. Let $x, y, z > 0$ satisfy $x + y + z = 1$, and let $g_1, g_2 \in \mathbb{Z}/m\mathbb{Z}$ be distinct gaps disjoint from $\{g_{\max}, g_{\min}\}$ with $h(g_1) < h(g_2)$.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \emph{Paired geometric exclusion:} The two $(m+3)$-step closed walks obtained by inserting $(-2x,0)$ at $g_{\max}$, $(-2y,0)$ at $g_1$, $(-2z,0)$ at $g_2$ and by inserting $(-2y,0)$ at $g_{\min}$, $(-2x,0)$ at $g_1$, $(-2z,0)$ at $g_2$ cannot both be simple (\leancode{Rwd.not_both_isSimpleWalk_threeInsert}).
+  \item \emph{Per-pair and per-fiber three-run bounds:} Across the $12$ labeled assignments placing the three weights at $\{g_{\max}, g_1, g_2\}$ or $\{g_{\min}, g_1, g_2\}$, the involution swapping the first two labels pairs every max-gap placement with a min-gap placement, so at most $6$ of the $12$ assignments yield a simple walk (\leancode{Rwd.card_simple_threeInsert_pair_le_six}). Summing over any finite family $P$ of eligible height-ordered pairs $(g_1, g_2)$ yields at most $6|P|$ simple labeled placements (\leancode{Rwd.sum_card_simple_threeInsert_le}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\leanok
+By cyclic shift invariance (\leancode{Rwd.isSimpleWalk_threeInsert_shift}) we may reindex so that $g_1 = 0$. If $g_{\max} < g_{\min}$ (Order~1), the first- and last-height crossings of the continuous piecewise-linear residual curve $\gamma_r$ at heights $h(g_1)$ and $h(g_2)$ separate into two cases depending on whether $g_2$ is before or after the first return to height $h(g_1)$ on the arc from $g_{\max}$ to $g_{\min}$, measured forward from $g_1$ (\leancode{Rwd.not_both_isSimpleWalk_threeInsert_order1}): in each case, assuming both paired walks are simple forces the gap-free $u$-monotone branches of the two walks to compare oppositely at their endpoints, so the one-dimensional intermediate value theorem produces a self-intersection. If instead $g_{\min} < g_{\max}$ (Order~2), reversing the walk and applying the vertical reflection $(u,v) \mapsto (u,-v)$ (\leancode{Rwd.reflectV}, \leancode{Rwd.isSimpleWalk_threeInsert_revReflect}) preserves strict $u$-monotonicity, fixes the leftward horizontal insertions, preserves gap heights under $g \mapsto -g$, and maps Order~2 to Order~1. For~(2), for each $\sigma \in S_3$, the exclusion in~(1) applies to weights $(w_{\sigma(0)}, w_{\sigma(1)}, w_{\sigma(2)})$ and shows that the max-gap placement for $\sigma$ and the min-gap placement for $\sigma \circ (0\;1)$ cannot both be simple; summing over the $6$ elements of $S_3$ gives at most $6$ simple placements per pair $(g_1, g_2)$ and hence at most $6|P|$ over $P$.
+\end{proof}
+
+\begin{proposition}[Run-count moments, quadratic negativity, and fixed-ray perturbation]
+\label{prop:three-ray-combinatorics}
+\lean{Rwd.runCount,Rwd.sum_runCount_eq,Rwd.sum_runCount_mul_sub_one_eq,Rwd.card_runCount_eq_one,Rwd.compensatedQuad_neg,Rwd.compensatedQuad_3_19_corrected,Rwd.separatedQuad_neg,Rwd.interleaving_sum_eq_twelve,Rwd.IsGenericThreeRay,Rwd.exists_generic_threeRay_close}
+\leanok
+Let $n_B, n_C \ge 2$ and $m = n_B + n_C$. Over all $\sigma \in S_m$, the cyclic $B \to C$ run count $k(\sigma)$ (\leancode{Rwd.runCount}) satisfies $\sum_{\sigma} k(\sigma) = m\,n_B n_C (m-2)!$, $\sum_{\sigma} k(\sigma)(k(\sigma)-1) = m(m-3)n_B(n_B-1)n_C(n_C-1)(m-4)!$, and $|\{\sigma : k(\sigma)=1\}| = m\,n_B!\,n_C!$. Writing $t = n_B n_C$, the compensated numerator quadratic $Q(m,t) = 24t^2 - 12(m^2+2m-6)t + (m-1)(m-2)(m^2+7m+30)$ is strictly negative for all $3 \le n_B \le n_C \le 7n_B - 2$ except $(3,19)$, where $Q(22,57) - 6(2\cdot 1 + 18\cdot 17) = -360 < 0$; the separated numerator quadratic $Q_{\mathrm{sep}}(m,t) = 24t^2 - 12(m^2-2)t + (m-1)(m-2)(m^2+7m+6)$ is strictly negative for all $3 \le n_B \le n_C \le 7n_B - 6$. Moreover, arbitrarily close to any positive normalized three-ray weight tuple $(a,b,c)$ there exists a generic tuple satisfying \leancode{Rwd.IsGenericThreeRay}.
+\end{proposition}
+
+\begin{proof}
+\leanok
+The first two factorial moments follow by linearity of expectation over ordered positions and ordered non-adjacent pairs in $\mathbb{Z}/m\mathbb{Z}$, and $k(\sigma)=1$ holds if and only if $\sigma^{-1}(B)$ is a cyclic interval of length $n_B$. Quadratic negativity follows by convexity in $t \in [t_{\min}, m^2/4]$ together with finite verification for small $m$. Generic perturbation adds small zero-sum polynomial tangent steps in disjoint powers of $t$ and avoids finitely many nonzero real polynomial roots.
+\end{proof}
+
+\begin{theorem}[Two-run paired exclusion and per-fiber count]
+\label{thm:three-ray-two-run}
+\lean{Rwd.twoInsertStepList,Rwd.twoInsertPerm,Rwd.IsSimpleTwoInsert,Rwd.sum_card_simple_twoInsert_le}
+\leanok
+\uses{prop:equiv,prop:sym}
+In a normalized residual chain $r_0, \dots, r_{m-1}$ ($m \ge 3$) with injective gap heights and unique extrema $g_{\max}, g_{\min}$, for any two positive weights $x, y > 0$ summing to $1$ and any non-extremal gap $g_1$, the paired two-insert walks placing $(x,y)$ at $(g_{\max}, g_1)$ and $(y,x)$ at $(g_{\min}, g_1)$ cannot both be simple. Consequently, across any finite set $S$ of non-extremal gaps and the three choices of singleton label on ray $A$, at most $6|S|$ two-run placements are simple, treating the two labels in the paired run as one step (\leancode{Rwd.sum_card_simple_twoInsert_le}).
+\end{theorem}
+
+\begin{proof}
+\leanok
+Cyclic shift and reversal-reflection reduce to the canonical order $g_1 = 0 < g_{\max} < g_{\min}$, where a one-dimensional intermediate value argument on the two monotone branches yields a crossing whenever both paired walks are simple.
+\end{proof}
+
+\begin{theorem}[Unimodal three-run bound and same-ray rotation identity]
+\label{thm:three-ray-unimodal}
+\lean{Rwd.IsUnimodalResidual,Rwd.unimodalPairBound,Rwd.card_simple_threeInsert_pair_le_unimodal,Rwd.interiorCutPairs,Rwd.rayPrefixSum,Rwd.sum_unimodalPairBound_sameRay}
+\leanok
+\uses{thm:three-run-exclusion,prop:three-ray-combinatorics}
+For a unimodal ($k=1$) residual chain (\leancode{Rwd.IsUnimodalResidual}) and any two interior gaps $g_1, g_2$ with heights $0 < h_1 < h_2 < 1$, the number of simple labeled three-run assignments on $\{g_1, g_2\}$ is at most \leancode{Rwd.unimodalPairBound}~$a\,h_1\,h_2$. For generic normalized weights, summing this bound over all permutations $\sigma \in S_n$ ($n \ge 3$) of a single ray and all interior cut pairs $0 < p < q < n$ yields identically $2\,n!\,(n-1)(n-2)$, an average of $4$ per pair rather than $6$.
+\end{theorem}
+
+\begin{proof}
+\leanok
+In a unimodal chain, simplicity of a $g_{\max}$-anchored placement forces $y < h_1$ and $1 - h_2 < x$ (and symmetrically for $g_{\min}$-anchored placements), establishing \leancode{Rwd.card_simple_threeInsert_pair_le_unimodal}. Grouping same-ray permutations and cut pairs into $3$-cycles via the cyclic block rotation on the three sub-intervals gives $12$ per orbit by \leancode{Rwd.interleaving_sum_eq_twelve}, proving \leancode{Rwd.sum_unimodalPairBound_sameRay}.
+\end{proof}
+
+\begin{theorem}[Discrete Hopf Umlaufsatz for simple polygons]
+\label{thm:discrete-umlaufsatz}
+\lean{Rwd.SimplePoly.turningSum,Rwd.SimplePoly.turningSum_eq_pm_two_pi}
+\leanok
+For every simple $K$-gon $P$ in $\R^2$ ($K \ge 3$), the sum of exterior turning angles $\sum_{i \in \mathbb{Z}/K\mathbb{Z}} \theta_i(P)$ equals $\pm 2\pi$ (\leancode{Rwd.SimplePoly.turningSum_eq_pm_two_pi}).
+\end{theorem}
+
+\begin{proof}
+\leanok
+Strong induction on $K \ge 3$: the base case $K=3$ is the triangle exterior-angle identity, and for $K \ge 4$ splitting $P$ along an internal diagonal (either an ear cut or a chord from a lexicographically minimal vertex to a farthest interior vertex) decomposes $P$ into two strictly smaller simple polygons whose turning sums add to $\theta(P) \pm 2\pi$.
+\end{proof}
+
+\begin{theorem}[Three-ray extremum and turning-parity filter]
+\label{thm:three-ray-theorem-a}
+\lean{Rwd.OnThreeRay,Rwd.transCount,Rwd.threeRay_theoremA}
+\leanok
+\uses{thm:discrete-umlaufsatz}
+Let $P$ be a simple polygon with edges on the three rays with directions
+$A=(-2,0)$, $B=(1,1)$, and $C=(1,-1)$ in $(u,v)$-coordinates.
+There are a maximum-height vertex and a minimum-height vertex whose
+outgoing and incoming edges, respectively, have type $C$.
+Write $D=N_{C\to B}-N_{B\to C}$ for the difference of the cyclic
+transition counts. Either $D=1$, with an incoming $A$-edge at the
+selected maximum and an outgoing $B$-edge at the selected minimum,
+or $D=-1$, with an incoming $B$-edge at the selected maximum
+and an outgoing $A$-edge at the selected minimum.
+\end{theorem}
+
+\begin{proof}
+\leanok
+The signed turning angles are $0$ on same-ray transitions,
+$\pm3\pi/4$ on the $A,B$ and $A,C$ transitions, and $\pm\pi/2$ on
+the $B,C$ transitions. Balancing the numbers of entries and exits at
+each ray makes the total turn $2\pi D$. The total-turn theorem and
+the local turns at the extrema give the two cases.
+\end{proof}
+
+\begin{proposition}[Three-ray rooting, fiber partition, and per-fiber bounds]
+\label{prop:three-ray-fibers}
+\lean{Rwd.threeRayStepList,Rwd.card_simple_mul_eq_rooted,Rwd.fiberR,Rwd.card_rooted_eq_sum_fibers,Rwd.card_fiberR1_le,Rwd.card_fiberR2_le,Rwd.card_fiberR3_le,Rwd.sum_card_fiberR3_unimodal_le}
+\leanok
+\uses{thm:three-run-exclusion,thm:three-ray-two-run,thm:three-ray-unimodal,thm:three-ray-theorem-a}
+For a generic normalized three-ray step list $s$ with $m = n_B + n_C$ residual steps, cyclic rooting gives $m\,|\{\pi : s\text{ simple at }\pi\}| = (m+3)\sum_{\sigma \in S_m} (|F_1(\sigma)| + |F_2(\sigma)| + |F_3(\sigma)|)$, where $F_r(\sigma) = \text{\leancode{Rwd.fiberR}}\,s\,\sigma\,r$ counts rooted simple walks with residual order $\sigma$ and $r \in \{1,2,3\}$ distinct $A$-runs. With $k = k(\sigma)$:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item $|F_1(\sigma)| \le 12$ (\leancode{Rwd.card_fiberR1_le});
+  \item $|F_2(\sigma)| \le 12(m - 2k)$ (\leancode{Rwd.card_fiberR2_le});
+  \item $2|F_3(\sigma)| \le 6\bigl((m - 2k)(m - 2k - 1) + (2k - 2)(2k - 3)\bigr)$ (\leancode{Rwd.card_fiberR3_le});
+  \item summing over all unimodal fibers $k(\sigma) = 1$ ($n_B, n_C \ge 3$) gives $\sum_{k(\sigma)=1} |F_3(\sigma)| \le m\,n_B!\,n_C!\,\bigl(2(n_B-1)(n_B-2) + 2(n_C-1)(n_C-2) + 6(n_B-1)(n_C-1)\bigr)$ (\leancode{Rwd.sum_card_fiberR3_unimodal_le}).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\leanok
+Every rooted simple walk has its $A$-runs filtered by \cref{thm:three-ray-theorem-a}. For $r=1$, only the two extremum gaps can host the run, with at most $3!$ assignments at each. For $r=2$, merging adjacent $A$-steps reduces to \cref{thm:three-ray-two-run} across the $m-2k$ non-transition gaps and the three possible singleton labels, allowing both orders of the other two labels in the paired run. For $r=3$, \cref{thm:three-run-exclusion} bounds each height-ordered pair of non-transition gaps or non-extremal transition gaps by $6$. On the $k=1$ fibers, cyclic shift invariance reduces to the canonical unimodal residual chain and \cref{thm:three-ray-unimodal} saves $(n_B-1)(n_B-2) + (n_C-1)(n_C-2)$ per unimodal fiber on average.
+\end{proof}
+
+\begin{theorem}[Compensated three-ray conjecture bound and separated three-run bound]
+\label{thm:three-ray-bound}
+\lean{Rwd.threeRay_treatProb_le_generic,Rwd.threeRay_treatProb_le,Rwd.threeRayThreeRunProb,Rwd.threeRay_threeRunProb_le_generic,Rwd.threeRay_threeRunProb_le,Rwd.threeRay_stepList_treatProb_le}
+\leanok
+\uses{prop:sym,prop:openness,prop:three-ray-combinatorics,prop:three-ray-fibers}
+Let $n_B, n_C \ge 3$ and $n = n_B + n_C + 3$.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \emph{Three-ray conjecture bound:} Every zero-sum three-ray step list $s$ with ray populations $(3, n_B, n_C)$ satisfying $3 \le \min(n_B, n_C)$ and $\max(n_B, n_C) \le 7\min(n_B, n_C) - 2$, and arbitrary positive step lengths (including repeated lengths and tied transverse heights), satisfies $p(s) \le 2/(n-1)$ (\leancode{Rwd.threeRay_treatProb_le}, \leancode{Rwd.threeRay_stepList_treatProb_le}).
+  \item \emph{Separated three-run bound:} For every normalized three-ray step list with $3 \le n_B \le n_C \le 7n_B - 6$ and arbitrary positive step lengths, the separated three-run simplicity fraction satisfies $q_3(s) \le 2(m-3)/(m(m-1))$ where $m = n_B + n_C$ (\leancode{Rwd.threeRay_threeRunProb_le}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\leanok
+For generic normalized tuples, summing the per-fiber bounds of \cref{prop:three-ray-fibers} via the exact run-count moments of \cref{prop:three-ray-combinatorics} reduces $p(s) \le 2/(n-1)$ to $Q(m,t) \le 0$ for $(n_B, n_C) \neq (3,19)$, to $Q(22,57) - 6(2\cdot 1 + 18\cdot 17) = -360 < 0$ for $(3,19)$ via the $k=1$ unimodal subtraction, and reduces $q_3(s) \le 2(m-3)/(m(m-1))$ to $Q_{\mathrm{sep}}(m,t) < 0$. Openness of walk simplicity (\cref{prop:openness}) together with fixed-ray generic perturbation (\cref{prop:three-ray-combinatorics}) transfers both bounds to arbitrary positive step lengths with ties. Finally, $\mathrm{GL}_2(\R)$ invariance and vertical reflection (\cref{prop:sym}) reduce any general zero-sum three-ray step list to the normalized case with $n_B \le n_C$.
+\end{proof}
+
 \begin{remark}[Status of the remaining frontier and the $\sqrt{n}$ local-crossing barrier]
 \label{rem:frontier}
 \Cref{thm:highdepth,thm:lowdepth,thm:two-thirds} give the following bounds and reductions.
@@ -1611,6 +1743,7 @@ The flagged-flank bound of \cref{prop:two-thirds-tails} costs $O(h/n)$. For the 
   \item \emph{Unconditional asymptotic decay:} The bound $p^*(n) \le C\,n^{-2/3}(1 + \ln n)^3$ holds for all $n\ge3$ (\cref{thm:two-thirds}), alongside the optimal $O_d(1/n)$ decay rate at every fixed Tukey depth $d$ (\cref{thm:lowdepth}(2)).
   \item \emph{Exact conjecture (\cref{conj:main}):} Confirmed for $d \in \{1, 2\}$ (all $n \ge 3$), for $n \in \{3, 4, 5, 6, 7, 8\}$ (all $d$), and for $d \ge 4\sqrt{n\ln n}$; open in the intermediate band $3 \le d \le \lfloor 4\sqrt{n\ln n}\rfloor$ ($n \ge 9$).
   \item \emph{Triple-rich lists in the open depth band:} For $n\ge24$ and $d\ge3$, the threshold in \cref{thm:range-retaining}(3) also gives the exact upper bound when the number of strictly origin-enclosing triples is sufficiently large.
+  \item \emph{Three-ray lists in the intermediate band:} The exact upper bound holds for populations $(3,n_B,n_C)$ with $\max(n_B,n_C)\le 7\min(n_B,n_C)-2$ and $\min(n_B,n_C)\ge3$, including ties (\cref{thm:three-ray-bound}).
   \item \emph{Why $\Theta(\sqrt{n})$ is a genuine barrier for local crossings and single supporting chords:} For $1 \le d \le n/3$ and $M \gg d n$, the multiscale list consisting of $1$ giant vector $(-M, -M)$, $d - 1$ tiny vectors $(-1, -1)$, $d$ giant vectors $((M + d - 1)/d, -M/d)$, and $n - 2d$ medium vectors $(0, (2M + d - 1)/(n - 2d))$ has Tukey depth $d$, yet deleting $(-M, -M)$ leaves an $(n - 1)$-step open chain that is self-avoiding with probability $1 - O(d^2/n)$. Breaking the $1/\sqrt{n}$ power barrier unconditionally therefore requires global obstructions going beyond local $3$-step crossings and a single supporting chord.
 \end{itemize}
 \end{remark}
@@ -1690,7 +1823,15 @@ Paper Item & Module & \footnotesize Main Declaration(s) (under \leancode{Rwd.*})
 \cref{prop:two-thirds-tails} & \leancode{TwoThirdsTails} & \leancode{StepList.IsFlaggedIncomingCorner}, \leancode{StepList.IsFlaggedOutgoingCorner}, \leancode{StepList.card_flaggedIncomingCorner_le}, \leancode{StepList.card_flaggedOutgoingCorner_le}, \leancode{StepList.card_flaggedFlank_le}, \leancode{weakComp}, \leancode{zeroCount}, \leancode{card_weakComp}, \leancode{card_weakComp_many_zeros_le}, \leancode{weakComp_many_zeros_prob_le_inv_sq}, \leancode{not_isSimpleWalk_of_captured_nonempty_between}, \leancode{adjHitCount}, \leancode{adjMeanHits}, \leancode{prob_zero_hits_le_exp} & Verified \\[2pt]
 \cref{prop:angular-alternative} & \leancode{Angular}\allowbreak\leancode{Alternative} & \leancode{StepList.badTripleCount}, \leancode{StepList.treatProb_le_exp_badTriples}, \leancode{StepList.card_badTriples_le_of_treatProb_gt_inv}, \leancode{StepList.negSlope}, \leancode{StepList.negRank}, \leancode{StepList.botTrim}, \leancode{StepList.tailSet}, \leancode{StepList.topTrim}, \leancode{StepList.coreSet}, \leancode{StepList.card_botTrim}, \leancode{StepList.card_topTrim}, \leancode{StepList.card_coreSet}, \leancode{StepList.exists_tailInterval_and_marked_triple_bound}, \leancode{StepList.IsProtectedExposedCorner}, \leancode{StepList.exists_markedSupportingChord_or_protectedCorner_of_ccw}, \leancode{StepList.exists_markedSupportingChord_or_protectedCorner}, \leancode{StepList.treatProb_le_supportingChord_add_two_protectedCorner} & Verified \\[2pt]
 \cref{prop:core-tail-disintegration} & \leancode{CoreTail}\allowbreak\leancode{Disintegration} & \leancode{card_filter_mul_eq_of_cyclic_inv}, \leancode{compPrefix}, \leancode{taggedWordsOfComp}, \leancode{emptyTags_card_taggedWordsOfComp}, \leancode{sum_comp_tail_assemblePerm_eq}, \leancode{taggedMeanCaptures}, \leancode{card_simple_assemblePerm_le_exp}, \leancode{card_isPinned_and_isExposedAfter_eq}, \leancode{projRank}, \leancode{projTopSet}, \leancode{flaggedCoreSet}, \leancode{card_flaggedCoreSet_le}, \leancode{card_unflaggedProtected_assemblePerm_le} & Verified \\[2pt]
-\cref{thm:two-thirds} & \leancode{TwoThirds} & \leancode{maxTreatProb_le_two_thirds}, \leancode{StepList.treatProb_le_two_thirds} & Verified \\
+\cref{thm:two-thirds} & \leancode{TwoThirds} & \leancode{maxTreatProb_le_two_thirds}, \leancode{StepList.treatProb_le_two_thirds} & Verified \\[2pt]
+\cref{thm:three-run-exclusion} & \leancode{ThreeRun}\allowbreak\leancode{Exclusion} & \leancode{gapHeight}, \leancode{threeInsertStepList}, \leancode{threeInsertPerm}, \leancode{not_both_isSimpleWalk_threeInsert_order1}, \leancode{reflectV}, \leancode{shiftResidual}, \leancode{revReflectResidual}, \leancode{isSimpleWalk_threeInsert_shift}, \leancode{isSimpleWalk_threeInsert_revReflect}, \leancode{not_both_isSimpleWalk_threeInsert}, \leancode{IsSimpleThreeInsertAssignment}, \leancode{card_simple_threeInsert_pair_le_six}, \leancode{sum_card_simple_threeInsert_le} & Verified \\[2pt]
+\cref{prop:three-ray-combinatorics} & \leancode{ThreeRay}\allowbreak\leancode{Combinatorics} & \leancode{runCount}, \leancode{sum_runCount_eq}, \leancode{sum_runCount_mul_sub_one_eq}, \leancode{card_runCount_eq_one}, \leancode{compensatedQuad_neg}, \leancode{compensatedQuad_3_19_corrected}, \leancode{separatedQuad_neg}, \leancode{interleaving_sum_eq_twelve}, \leancode{IsGenericThreeRay}, \leancode{exists_generic_threeRay_close} & Verified \\[2pt]
+\cref{thm:three-ray-two-run} & \leancode{ThreeRay}\allowbreak\leancode{TwoRun} & \leancode{twoInsertStepList}, \leancode{twoInsertPerm}, \leancode{IsSimpleTwoInsert}, \leancode{sum_card_simple_twoInsert_le} & Verified \\[2pt]
+\cref{thm:three-ray-unimodal} & \leancode{ThreeRay}\allowbreak\leancode{Unimodal} & \leancode{IsUnimodalResidual}, \leancode{unimodalPairBound}, \leancode{card_simple_threeInsert_pair_le_unimodal}, \leancode{interiorCutPairs}, \leancode{rayPrefixSum}, \leancode{sum_unimodalPairBound_sameRay} & Verified \\[2pt]
+\cref{thm:discrete-umlaufsatz} & \leancode{Polygon}\allowbreak\leancode{Turning}, \leancode{Umlaufsatz}\allowbreak\leancode{Main} & \leancode{SimplePoly.turningSum}, \leancode{SimplePoly.turningSum_eq_pm_two_pi} & Verified \\[2pt]
+\cref{thm:three-ray-theorem-a} & \leancode{ThreeRay}\allowbreak\leancode{TheoremA} & \leancode{OnThreeRay}, \leancode{transCount}, \leancode{threeRay_theoremA} & Verified \\[2pt]
+\cref{prop:three-ray-fibers} & \leancode{ThreeRay}\allowbreak\leancode{Fiber}, \leancode{ThreeRay}\allowbreak\leancode{FiberBounds}, \leancode{ThreeRay}\allowbreak\leancode{FiberThreeRun}, \leancode{ThreeRay}\allowbreak\leancode{UnimodalFiber} & \leancode{threeRayStepList}, \leancode{card_simple_mul_eq_rooted}, \leancode{fiberR}, \leancode{card_rooted_eq_sum_fibers}, \leancode{card_fiberR1_le}, \leancode{card_fiberR2_le}, \leancode{card_fiberR3_le}, \leancode{sum_card_fiberR3_unimodal_le} & Verified \\[2pt]
+\cref{thm:three-ray-bound} & \leancode{ThreeRay}\allowbreak\leancode{Bound} & \leancode{threeRay_treatProb_le_generic}, \leancode{threeRay_treatProb_le}, \leancode{threeRayThreeRunProb}, \leancode{threeRay_threeRunProb_le_generic}, \leancode{threeRay_threeRunProb_le}, \leancode{threeRay_stepList_treatProb_le} & Verified \\
 \end{xltabular}}
 
 \end{document}
