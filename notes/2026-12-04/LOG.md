@@ -4,6 +4,7 @@ Entries are newest first. Statuses describe the results at the time of the entry
 
 | Area | Status | Summary |
 | :--- | :--- | :--- |
+| Separated first returns | REVIEW | [Separator audit](020-separated-return-audit.md) proves the fiber-wise product bound and gives a clustered-witness obstruction to universal averaging. The unconditional power is unchanged. |
 | Conical absorption | REVIEW | [Exact counterexamples](019-conical-absorption-depth-three.md) rule out existential absorption on populated rays at exact depth three. The singleton and combined-move versions remain open. |
 | Literature bridges | REVIEW | [Joint persistence and path switching](018-literature-bridges.md) prove a same-direction product bound and give exact limits on hull, rooting, and switching transfers. |
 | Four-run homotopy | REVIEW | [Audited transitions](017-four-run-homotopy-and-branching.md) localize positive jumps and prove the pooled bound under explicit sorted-length inequalities. The unrestricted bound remains open. |
