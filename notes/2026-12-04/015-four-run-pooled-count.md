@@ -2,6 +2,8 @@ Status: REVIEW (Gemini 4 Neon, independently audited). The reductions and domina
 
 # Four-Run Pooled Count on $(3, 4, 6)$: Decoupled Relaxation, Boundary Theorems, Scaling Barrier, and $(3, 4, b)$ Payoff
 
+The [exact certificate](024-four-run-count-certificate.md) now proves the pooled bound required by Theorem 5.1 below.
+
 - **Baseline commit**: `1f730e959835393f7f172f3c72bc2bbb55465a73`
 - **Target**: Prove $M_4 \le 4$ on normalized zero-sum three-ray step lists $s(A, B, C)$ with labeled populations $(|A|, |B|, |C|) = (3, 4, 6)$ ($\sum A = \sum B = \sum C = 1$), conditional on all four $B$ labels being isolated ($k = 4$, $|\mathcal{R}_4| = 43{,}200$ rooted residual cycles, target $\le 172{,}800$ simple placements out of $43{,}200 \times 12$).
 - **Reproducibility**:
