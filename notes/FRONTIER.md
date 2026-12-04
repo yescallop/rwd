@@ -58,12 +58,15 @@ Their cumulative effect remains open.
 
 ### Arbitrary lists at depth three
 
-**Reduction to depth two.** The [singleton endpoint identity](2026-12-04/021-singleton-conical-absorption.md)
-proves the exact bound on an open short-step family for every $n\ge9$.
-Absorbing any eligible ray of a minimum-depth marking drops the depth
-to at most two. The question is whether some such choice preserves
-or increases $(n-1)p(s)$. Testing the eligible outer rays is a direct
-next step after the two [middle-ray counterexamples](2026-12-04/023-singleton-deformation-loss.md).
+**Reduction to depth two.** The [marked-ray audit](2026-12-04/025-marked-ray-absorption.md)
+shows that all three rays in any minimum marking of a singleton list
+are eligible and each absorption drops the depth to at most two.
+The endpoint identity gives the exact bound when any marked step is
+sufficiently short relative to its target, including outer steps.
+The two [middle-ray counterexamples](2026-12-04/023-singleton-deformation-loss.md)
+leave open whether some marked choice always preserves or increases
+$(n-1)p(s)$. Exact scans also find swaps of simple orders with zero net
+count change.
 Singleton absorption over all eligible rays and the combined
 [absorption-or-same-ray-merge reduction](2026-12-04/019-conical-absorption-depth-three.md)
 also remain open.
