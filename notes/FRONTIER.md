@@ -58,7 +58,11 @@ general no-giant regime remain open.
 For an all-$k$ proof, the
 [extended forward-return count](2026-12-04/017-four-run-homotopy-and-branching.md)
 has only two types of possible positive jumps in the total count.
-Their cumulative effect remains open.
+The [two-large-$B$ audit](2026-12-04/029-all-k-return-drops.md) gives
+an exact cumulative formula and pays for all jumps when the small
+$B$ tail is shorter than every $C$ step and $b_1+b_2$ is shorter
+than every three-step $C$ interval. The general charging bound remains
+open.
 
 ### Arbitrary lists at depth three
 
