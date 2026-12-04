@@ -4,6 +4,7 @@ Entries are newest first. Statuses describe the results at the time of the entry
 
 | Area | Status | Summary |
 | :--- | :--- | :--- |
+| Pooled marked-ray absorption | REVIEW | [Exact counterexamples](027-pooled-marked-ray-absorption.md) disprove averaging within every minimum marking. A winning marked move exists in both fixtures. |
 | Five-run pooled count | REVIEW | [Five-run audit](026-five-run-pooled-count.md) certifies a fixed-order cone, proves analytic dominance cases, and gives the conditional payoff for all $(3,5,b)$. |
 | Marked-ray absorption | REVIEW | [Marked-ray audit](025-marked-ray-absorption.md) proves universal eligibility and the short outer-ray case, and verifies three zero-net swaps of simple orders. |
 | Four-run pooled certificate | PROVED-INFORMAL | [Exact certificate](024-four-run-count-certificate.md) proves the pooled bound on $(3,4,6)$ and both probability bounds on all $(3,4,b)$ lists. |

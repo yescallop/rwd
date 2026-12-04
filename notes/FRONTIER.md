@@ -69,8 +69,10 @@ The endpoint identity gives the exact bound when any marked step is
 sufficiently short relative to its target, including outer steps.
 The two [middle-ray counterexamples](2026-12-04/023-singleton-deformation-loss.md)
 leave open whether some marked choice always preserves or increases
-$(n-1)p(s)$. Exact scans also find swaps of simple orders with zero net
-count change.
+$(n-1)p(s)$. The [pooled counterexamples](2026-12-04/027-pooled-marked-ray-absorption.md)
+rule out averaging the three moves within every minimum marking at
+$n=9,10$. Pooling over the union of marked rays and existence of a winning
+marked move remain open.
 Singleton absorption over all eligible rays and the combined
 [absorption-or-same-ray-merge reduction](2026-12-04/019-conical-absorption-depth-three.md)
 also remain open.
@@ -129,7 +131,8 @@ their projected labels.
 - **Prescribed absorption moves.** All eligible moves can decrease the
   normalized count on [populated rays at exact depth three](2026-12-04/019-conical-absorption-depth-three.md).
   Even with singleton rays, the unique [middle ray can lose](2026-12-04/023-singleton-deformation-loss.md)
-  at $n=9,10$.
+  at $n=9,10$. The [per-marking average can also lose](2026-12-04/027-pooled-marked-ray-absorption.md)
+  at both lengths even when that marking contains a winning ray.
 - **Local and hull-only tests at $d\asymp\sqrt n$.** After deleting
   one giant step, the [multiscale list](../paper/rwd.tex#L1740)
   has an almost always simple open chain when $d=o(\sqrt n)$.
