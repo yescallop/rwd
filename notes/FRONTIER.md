@@ -71,8 +71,10 @@ The two [middle-ray counterexamples](2026-12-04/023-singleton-deformation-loss.m
 leave open whether some marked choice always preserves or increases
 $(n-1)p(s)$. The [pooled counterexamples](2026-12-04/027-pooled-marked-ray-absorption.md)
 rule out averaging the three moves within every minimum marking at
-$n=9,10$. Pooling over the union of marked rays and existence of a winning
-marked move remain open.
+$n=9,10$. The [union audit](2026-12-04/028-marked-ray-union.md)
+also refutes averaging over distinct marked rays and selecting the ray
+with the smallest sum of absorption coefficients. The multiplicity-weighted
+average and existence of a winning marked move remain open.
 Singleton absorption over all eligible rays and the combined
 [absorption-or-same-ray-merge reduction](2026-12-04/019-conical-absorption-depth-three.md)
 also remain open.
@@ -132,7 +134,8 @@ their projected labels.
   normalized count on [populated rays at exact depth three](2026-12-04/019-conical-absorption-depth-three.md).
   Even with singleton rays, the unique [middle ray can lose](2026-12-04/023-singleton-deformation-loss.md)
   at $n=9,10$. The [per-marking average can also lose](2026-12-04/027-pooled-marked-ray-absorption.md)
-  at both lengths even when that marking contains a winning ray.
+  at both lengths even when that marking contains a winning ray. The
+  [union average and minimum-coefficient rule can also lose](2026-12-04/028-marked-ray-union.md).
 - **Local and hull-only tests at $d\asymp\sqrt n$.** After deleting
   one giant step, the [multiscale list](../paper/rwd.tex#L1740)
   has an almost always simple open chain when $d=o(\sqrt n)$.
