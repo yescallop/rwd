@@ -49,9 +49,13 @@ Here $M_k$ is the pooled mean number of simple placements over the
 residual orders with isolated $B$ steps. The [marked-word collapse](2026-12-04/013-pooled-count-beyond-three-runs.md)
 transfers this mean to pairs of interior gaps on the larger ray,
 which is all the [compensation argument](2026-12-04/010-compensated-three-run-count.md)
-needs. The first unresolved reduced count is $M_5$ on $(3,5,7)$.
-The four-run proof suggests a partial-order certificate as a finite
-test for $k=5$. For an all-$k$ proof, the
+needs. The first unresolved reduced count is $M_5$ on $(3,5,7)$. The
+[five-run audit](2026-12-04/026-five-run-pooled-count.md) certifies a
+descending fixed cyclic-order cone with $c_0>1/2$, proves a uniform
+one-sided giant-$C$ case, and verifies that the unrestricted $M_5$
+bound would settle all $(3,5,b)$ lists. Other cyclic orders and the
+general no-giant regime remain open.
+For an all-$k$ proof, the
 [extended forward-return count](2026-12-04/017-four-run-homotopy-and-branching.md)
 has only two types of possible positive jumps in the total count.
 Their cumulative effect remains open.
