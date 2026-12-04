@@ -4,6 +4,7 @@ Entries are newest first. Statuses describe the results at the time of the entry
 
 | Area | Status | Summary |
 | :--- | :--- | :--- |
+| Pooled count beyond three runs | REVIEW | [Audited reductions](013-pooled-count-beyond-three-runs.md) give the marked-word collapse, a forward-return orbit criterion, and exact mean four with one dominant $B$ step. |
 | Eleven-step pooled count | PROVED-INFORMAL | [Audited certificate and reduction](012-eleven-step-pooled-count.md) give the exact total and separated three-run bounds on the full $(3,3,b)$ family. |
 | Range-retaining triple contraction | FORMALIZED | [Lean handoff](011-range-retaining-formalization.md) records the product bound and the exact threshold for triple-rich lists. |
 | Compensated three-run count | PROVED-INFORMAL | [Audited proof](010-compensated-three-run-count.md) gives the exact bound for other ray populations $3\le a\le b\le7a-2$ and reduces the lopsided range to a pooled count. |
