@@ -189,7 +189,7 @@ def check_axioms() -> list[str]:
     return errors
 
 
-def check_paper() -> list[str]:
+def check_paper(output: pathlib.Path | None = None) -> list[str]:
     if not shutil.which("pdflatex"):
         return ["pdflatex not found on PATH"]
     errors: list[str] = []
@@ -225,6 +225,8 @@ def check_paper() -> list[str]:
             ):
                 if re.search(r"Warning|Overfull|Missing character|^!", line):
                     errors.append(f"rwd.log:{lineno}: {line.strip()}")
+        if not errors and output is not None:
+            shutil.copyfile(pathlib.Path(tmpdir) / "rwd.pdf", output)
     if not errors:
         print(f"[OK] paper (cold pdflatex x{passes} clean, zero warnings/overfull boxes)")
     return errors
@@ -236,9 +238,12 @@ def main() -> int:
     parser.add_argument("--lean", action="store_true", help="Run `lake -q --wfail build`")
     parser.add_argument("--axioms", action="store_true", help="Audit axioms of all paper decls")
     parser.add_argument("--paper", action="store_true", help="Compile paper/rwd.tex and check log")
+    parser.add_argument("--paper-output", type=pathlib.Path, help="Save the PDF if its checks pass")
     args = parser.parse_args()
 
     run_all = not (args.sync or args.lean or args.axioms or args.paper)
+    if args.paper_output is not None and not (run_all or args.paper):
+        parser.error("--paper-output requires the paper check")
     all_errors: list[str] = []
 
     if run_all or args.sync:
@@ -248,7 +253,7 @@ def main() -> int:
     if run_all or args.axioms:
         all_errors.extend(check_axioms())
     if run_all or args.paper:
-        all_errors.extend(check_paper())
+        all_errors.extend(check_paper(args.paper_output))
 
     if all_errors:
         print("\nFAILED:", file=sys.stderr)

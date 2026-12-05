@@ -158,11 +158,19 @@ prerelease, verifies its SHA-256 checksum, and checks that Lake can use it witho
 a rebuild. If the cache is unavailable or stale, run `lake -q --wfail build`.
 Run the full verification gate after making changes.
 
-To publish a new baseline from Linux x86-64, run `python3 scripts/check.py`
-in a clean checkout of that commit. Pack the verified build with
-`lake -q pack rwd-build-linux-x86_64.tar.gz`. Publish the archive, its lowercase
-hex digest in `rwd-build-linux-x86_64.tar.gz.sha256`, and the compiled
-`rwd.pdf` as assets of a GitHub prerelease tagged `snapshot-<full commit SHA>`.
+To prepare or publish a snapshot from a current local Linux x86-64 build,
+run one of the following commands:
+
+```bash
+bash scripts/publish_snapshot.sh --prepare /tmp/rwd-snapshot
+bash scripts/publish_snapshot.sh --publish
+```
+
+Both commands run the full verification gate. The archive includes build
+artifacts for tracked Lean modules, and the PDF comes from the paper check.
+For `--publish`, first push the commit and authenticate with GitHub CLI
+and Git. The script publishes the archive, its SHA-256 digest, and
+`rwd.pdf` as a prerelease tagged `snapshot-<full commit SHA>`.
 
 ### LaTeX Paper
 
