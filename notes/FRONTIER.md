@@ -42,6 +42,10 @@ The proofs use the [eleven-step certificate](2026-12-04/012-eleven-step-pooled-c
 and the [four-run certificate](2026-12-04/024-four-run-count-certificate.md),
 respectively.
 
+The [three-run Lean handoff](2026-12-05/001-three-three-ray-formalization.md)
+is archived in exploration. Its local build was stopped during certificate
+evaluation after an overlong, memory-intensive verification attempt.
+
 The [all-population giant-$C$ result](2026-12-04/030-giant-c-and-circle-count.md)
 gives both bounds for every $(3,a,b)$ list with
 $\max C>1-\max(\min A,\min B)$ after normalizing the three ray totals.
