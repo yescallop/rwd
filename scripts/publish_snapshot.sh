@@ -60,7 +60,16 @@ if [[ "$mode" == --publish ]]; then
     die "Push $revision to $repo before publishing."
 fi
 
-lake -q --no-build --wfail build ||
+if command -v lake >/dev/null 2>&1; then
+  lake=$(command -v lake)
+elif [[ -x "$HOME/.elan/bin/lake" ]]; then
+  lake="$HOME/.elan/bin/lake"
+  export PATH="$HOME/.elan/bin:$PATH"
+else
+  die 'lake not found on PATH or at ~/.elan/bin/lake.'
+fi
+
+"$lake" -q --no-build --wfail build ||
   die 'A current local Lean build is required. Fetch the Mathlib cache and build the project first.'
 
 scratch=$(mktemp -d)

@@ -7,6 +7,16 @@ if [[ "$(uname -s)" != Linux || "$(uname -m)" != x86_64 ]]; then
   exit 1
 fi
 
+if command -v lake >/dev/null 2>&1; then
+  lake=$(command -v lake)
+elif [[ -x "$HOME/.elan/bin/lake" ]]; then
+  lake="$HOME/.elan/bin/lake"
+  export PATH="$HOME/.elan/bin:$PATH"
+else
+  echo 'lake not found on PATH or at ~/.elan/bin/lake.' >&2
+  exit 1
+fi
+
 revision=$(git rev-parse --verify HEAD)
 archive=rwd-build-linux-x86_64.tar.gz
 url="https://github.com/yescallop/rwd/releases/download/snapshot-$revision"
@@ -27,6 +37,6 @@ if [[ ! "$digest" =~ ^[a-f0-9]{64}$ ]] ||
   exit 1
 fi
 
-lake -q unpack "$cache_dir/$archive"
-lake -q --no-build --wfail build
+"$lake" -q unpack "$cache_dir/$archive"
+"$lake" -q --no-build --wfail build
 echo "Restored the Lean cache for $revision."
