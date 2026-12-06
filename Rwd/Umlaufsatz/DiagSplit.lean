@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Randomly Walked Dog contributors
 -/
 module
-public import Rwd.UmlaufsatzEarCut
+public import Rwd.Umlaufsatz.EarCut
 
 /-!
 # Diagonal-Split Step and Discrete Hopf Umlaufsatz

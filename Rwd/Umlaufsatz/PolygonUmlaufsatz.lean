@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Randomly Walked Dog contributors
 -/
 module
-public import Rwd.PolygonTurning
+public import Rwd.Umlaufsatz.PolygonTurning
 
 /-!
 # Discrete Hopf Umlaufsatz and Three-Ray Structural Theorem (Theorem A)

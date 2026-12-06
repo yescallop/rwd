@@ -5,7 +5,7 @@ Authors: Randomly Walked Dog contributors
 -/
 module
 
-public import Rwd.ProtectedCorner
+public import Rwd.TwoThirds.ProtectedCorner
 public import Rwd.LowDepth
 
 /-!

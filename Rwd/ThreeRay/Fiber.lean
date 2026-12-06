@@ -5,11 +5,11 @@ Authors: Randomly Walked Dog contributors
 -/
 module
 
-public import Rwd.ThreeRayTheoremA
-public import Rwd.ThreeRayTwoRun
-public import Rwd.ThreeRunExclusion
-public import Rwd.ThreeRayUnimodal
-public import Rwd.ThreeRayCombinatorics
+public import Rwd.ThreeRay.TheoremA
+public import Rwd.ThreeRay.TwoRun
+public import Rwd.ThreeRay.ThreeRunExclusion
+public import Rwd.ThreeRay.Unimodal
+public import Rwd.ThreeRay.Combinatorics
 
 /-!
 # Three-Ray Fiber Decomposition and Fiberwise Bounds

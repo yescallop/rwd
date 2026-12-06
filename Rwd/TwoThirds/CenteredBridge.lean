@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Rwd.MinimaxSpitzer
+public import Rwd.TwoThirds.MinimaxSpitzer
 
 /-!
 # Persistence for an Exchangeable Centered Planar Bridge

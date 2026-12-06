@@ -5,10 +5,10 @@ Authors: Randomly Walked Dog contributors
 -/
 module
 
-public import Rwd.ProtectedCorner
-public import Rwd.TwoThirdsAssembly
-public import Rwd.TwoThirdsTails
-public import Rwd.AngularAlternative
+public import Rwd.TwoThirds.ProtectedCorner
+public import Rwd.TwoThirds.Assembly
+public import Rwd.TwoThirds.Tails
+public import Rwd.TwoThirds.AngularAlternative
 
 /-!
 # Core/Tail Disintegration and Conditional Protected-Corner Assembly

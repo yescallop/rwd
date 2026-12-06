@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Randomly Walked Dog contributors
 -/
 module
-public import Rwd.UmlaufsatzMain
+public import Rwd.Umlaufsatz.Main
 
 /-!
 # Ear-Cut Step for the Discrete Hopf Umlaufsatz

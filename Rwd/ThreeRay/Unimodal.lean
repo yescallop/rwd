@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Randomly Walked Dog contributors
 -/
 module
-public import Rwd.ThreeRunExclusion
-public import Rwd.ThreeRayCombinatorics
+public import Rwd.ThreeRay.ThreeRunExclusion
+public import Rwd.ThreeRay.Combinatorics
 
 /-!
 # Unimodal Three-Run Bound and Same-Ray Rotation Identity (Theorem D)

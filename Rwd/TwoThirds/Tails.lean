@@ -6,8 +6,8 @@ Authors: Randomly Walked Dog contributors
 module
 
 public import Rwd.UniqueCut
-public import Rwd.ProtectedCorner
-public import Rwd.TwoThirdsAssembly
+public import Rwd.TwoThirds.ProtectedCorner
+public import Rwd.TwoThirds.Assembly
 public import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!

@@ -5,7 +5,7 @@ Authors: Randomly Walked Dog contributors
 -/
 module
 
-public import Rwd.ThreeRayFiberBounds
+public import Rwd.ThreeRay.FiberBounds
 
 /-!
 # Three-Run Fiber Bounds (Theorems C and D)

@@ -5,7 +5,7 @@ Authors: Randomly Walked Dog contributors
 -/
 module
 
-public import Rwd.ThreeRayFiber
+public import Rwd.ThreeRay.Fiber
 
 /-!
 # Fiberwise Simple-Walk Bounds for Three-Ray Step Lists

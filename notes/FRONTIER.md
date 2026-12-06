@@ -22,10 +22,10 @@ their scope.
 | Closed depth $d\ge4\sqrt{n\ln n}$ | $p(s)\le2/(n-1)$ for $n\ge4$ | [HighDepth](../Rwd/HighDepth.lean#L1718) |
 | Closed depth at most $d$ | $p(s)\le(2d+4dH_{n-2})/(n-1)$ for $d\ge1$. Also $p(s)\le2F(d)/(n-1)$ for $d\ge3$, where $F(d)=d(3+\ln(d(d-1)))$. | [LowDepth](../Rwd/LowDepth.lean#L5618), [fixed-depth bound](../Rwd/LowDepth.lean#L9472) |
 | Triple-rich lists, $n\ge24$, depth at most $d$, $d\ge3$ | $p(s)\le2/(n-1)$ when the strict enclosing-triple count $B$ satisfies $B/((n-1)(n-2))\ge20\ln(12F(d))$ | [RangeRetaining](../Rwd/RangeRetaining.lean#L1982) |
-| Three rays, populations $(3,a,b)$, $3\le a\le b$ | Exact upper bound for $b\le7a-2$. On normalized lists the separated three-run bound also holds for $b\le7a-6$. Both include tied lengths. | [Total bound](../Rwd/ThreeRayBound.lean#L748), [separated bound](../Rwd/ThreeRayBound.lean#L619) |
-| Unconditional upper bound | $p^*(n)\le Cn^{-2/3}(1+\ln n)^3$ for all $n\ge3$ | [TwoThirds](../Rwd/TwoThirds.lean#L1069) |
+| Three rays, populations $(3,a,b)$, $3\le a\le b$ | Exact upper bound for $b\le7a-2$. On normalized lists the separated three-run bound also holds for $b\le7a-6$. Both include tied lengths. | [Total bound](../Rwd/ThreeRay/Bound.lean#L748), [separated bound](../Rwd/ThreeRay/Bound.lean#L619) |
+| Unconditional upper bound | $p^*(n)\le Cn^{-2/3}(1+\ln n)^3$ for all $n\ge3$ | [TwoThirds](../Rwd/TwoThirds/Main.lean#L1069) |
 
-The [centered-bridge persistence theorem](../Rwd/CenteredBridge.lean#L3940)
+The [centered-bridge persistence theorem](../Rwd/TwoThirds/CenteredBridge.lean#L3940)
 bounds adaptive-direction persistence by
 $C(B_0,c_0,\gamma)(1+\ln K)^4/|G|$ for disjoint core sets $G,D$
 satisfying the separation hypothesis and $|D|\ge c_0K$. It is one
@@ -190,7 +190,7 @@ their projected labels.
    the $(3,3,5)$ and $(3,4,6)$ certificates in the kernel to obtain
    both all-$b$ theorems. The verifiers use different finite proof
    formats. Coordinate the definitions with
-   [ThreeRayBound](../Rwd/ThreeRayBound.lean).
+   [ThreeRay/Bound](../Rwd/ThreeRay/Bound.lean).
    [Three-run handoff](2026-12-04/012-eleven-step-pooled-count.md)
    · [Four-run handoff](2026-12-04/024-four-run-count-certificate.md)
 2. **Exact $n=9$.** The [nine-chirotope note](2026-12-02/011-exact-n9-exploration.md)

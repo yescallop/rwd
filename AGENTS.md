@@ -25,12 +25,9 @@ Maintain a strict boundary between two zones:
   - `LowDepth.lean`: General-position perturbation, ray-crossing obstruction, supporting chords with marked ends & hull-carrying complementary arcs, cyclic-root uniqueness, sharp scalar marked-maximum gap-swap lemma (`card_markedEnds_negRoot_le`), linear-in-depth bound `(2d + 4d H_{n-2})/(n-1)`, fixed-depth `O_d(1/n)` bound `2d(3 + ln(d(d-1)))/(n-1)` (`treatProb_le_fixedDepth`), random disjoint triple-contraction multiplication giving `maxTreatProb n ≤ 80(1 + ln n)/√n → 0`.
   - `RangeRetaining.lean`: Marked supporting-chord mass count, range-retaining triple-contraction product bound, and an exact bound for triple-rich lists.
   - `UniqueCut.lean`: Exposure-free unique-cut lemma, nonsupporting strict-minimum theorem, and polygonal-block corollaries.
-  - `MinimaxSpitzer.lean`: Finite two-dimensional minimax Spitzer identity and threshold counts for arbitrary planar vectors.
-  - `CenteredBridge.lean`: Centered planar bridge persistence, adaptive-direction bounds, and finite permutation cycle estimates.
-  - `ProtectedCorner.lean`, `TwoThirdsAssembly.lean`, `TwoThirdsTails.lean` — Pinned core–tail assignments, exposure-to-persistence bounds, affine corner capture, and empty-gap and flagged-flank counts.
-  - `AngularAlternative.lean`, `CoreTailDisintegration.lean` — Angular sweep, slope trimming, and exact weak-composition averaging for the protected-corner estimate.
-  - `TwoThirds.lean` — Unconditional upper bound `maxTreatProb n ≤ C n^(-2/3) (1 + ln n)^3` for all `n ≥ 3`.
-  - The ThreeRay and ThreeRunExclusion modules prove the paired insertion bounds, run counts, and exact bound for three-ray lists with comparable populations. PolygonTurning, PolygonUmlaufsatz, and the Umlaufsatz modules supply the signed total turning theorem.
+  - `TwoThirds/`: Finite 2D minimax Spitzer identity, centered planar bridge persistence, protected-corner assignments, angular sweep, core–tail disintegration, and unconditional upper bound `maxTreatProb n ≤ C n^(-2/3) (1 + ln n)^3` for all `n ≥ 3`.
+  - `Umlaufsatz/`: Simple polygon turning angles, ear-cut and lex-min chord splitting, and the discrete Hopf Umlaufsatz (`turningSum = ±2π`).
+  - `ThreeRay/`: Paired insertion bounds, run counts, fiber bounds, and exact bounds for three-ray lists.
 - `paper/rwd.tex`: Unified companion paper (`leanblueprint` macros `\lean`, `\leanok`, `\uses`; `paper/rwd.pdf` is gitignored and built locally).
 - `notes/FRONTIER.md`: Current verified results, prioritized open targets, and barriers to active approaches.
 - `notes/YYYY-MM-DD/LOG.md`: Dated research logs indexed in `notes/README.md`.

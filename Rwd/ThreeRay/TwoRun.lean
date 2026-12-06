@@ -5,7 +5,7 @@ Authors: Randomly Walked Dog contributors
 -/
 module
 
-public import Rwd.ThreeRunExclusion
+public import Rwd.ThreeRay.ThreeRunExclusion
 
 /-!
 # Two-Run Geometric Exclusion and Fiberwise Bound (Theorem B)

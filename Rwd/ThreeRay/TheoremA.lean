@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Randomly Walked Dog contributors
 -/
 module
-public import Rwd.UmlaufsatzDiagSplit
+public import Rwd.Umlaufsatz.DiagSplit
 
 /-!
 # Theorem A: Extremum Dichotomy and Turning-Number Parity for Three-Ray Simple Walks

@@ -52,7 +52,7 @@ def extract_lean_tags(tex: str) -> list[str]:
 
 def check_sync() -> list[str]:
     errors: list[str] = []
-    lean_files = [RWD_LEAN] + sorted(RWD_DIR.glob("*.lean"))
+    lean_files = [RWD_LEAN] + sorted(RWD_DIR.rglob("*.lean"))
 
     # 1. Line length <= 100 and no `sorry` / `axiom` keywords in Lean files
     for path in lean_files:
@@ -64,10 +64,11 @@ def check_sync() -> list[str]:
             if re.search(r"\b(sorry|axiom)\b", code):
                 errors.append(f"{rel}:{lineno}: forbidden keyword in `{code.strip()}`")
 
-    # 2. Every Rwd/*.lean module is publicly imported in Rwd.lean
+    # 2. Every Rwd/**/*.lean module is publicly imported in Rwd.lean
     root_src = RWD_LEAN.read_text(encoding="utf-8")
-    for mod_path in sorted(RWD_DIR.glob("*.lean")):
-        mod_name = f"Rwd.{mod_path.stem}"
+    for mod_path in sorted(RWD_DIR.rglob("*.lean")):
+        rel_parts = mod_path.relative_to(RWD_DIR).with_suffix("").parts
+        mod_name = "Rwd." + ".".join(rel_parts)
         if not re.search(rf"^\s*public\s+import\s+{re.escape(mod_name)}\b", root_src, re.M):
             errors.append(f"Rwd.lean: missing `public import {mod_name}`")
 
@@ -119,7 +120,7 @@ def check_sync() -> list[str]:
         if diff:
             errors.append(f"sync mismatch ({label}): {sorted(diff)}")
 
-    lean_src = "\n".join(p.read_text(encoding="utf-8") for p in sorted(RWD_DIR.glob("*.lean")))
+    lean_src = "\n".join(p.read_text(encoding="utf-8") for p in sorted(RWD_DIR.rglob("*.lean")))
     missing_src = [
         d for d in sorted(s_tags)
         if not re.search(

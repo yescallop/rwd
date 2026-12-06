@@ -5,12 +5,12 @@ Authors: Randomly Walked Dog contributors
 -/
 module
 
-public import Rwd.CoreTailDisintegration
-public import Rwd.AngularAlternative
+public import Rwd.TwoThirds.CoreTailDisintegration
+public import Rwd.TwoThirds.AngularAlternative
 public import Rwd.HighDepth
 public import Rwd.LowDepth
-public import Rwd.TwoThirdsAssembly
-public import Rwd.TwoThirdsTails
+public import Rwd.TwoThirds.Assembly
+public import Rwd.TwoThirds.Tails
 
 /-!
 # Unconditional `O(n^(-2/3) (1 + log n)^3)` Bound for the Randomly Walked Dog

@@ -5,7 +5,7 @@ Authors: Randomly Walked Dog contributors
 -/
 module
 public import Rwd.DepthTwo
-public import Rwd.ThreeRayUnimodalFiber
+public import Rwd.ThreeRay.UnimodalFiber
 
 /-!
 # Three-Ray Compensated and Separated Probability Bounds (Theorem E)

@@ -5,7 +5,7 @@ Authors: Randomly Walked Dog contributors
 -/
 module
 
-public import Rwd.CenteredBridge
+public import Rwd.TwoThirds.CenteredBridge
 public import Rwd.Symmetries
 
 /-!

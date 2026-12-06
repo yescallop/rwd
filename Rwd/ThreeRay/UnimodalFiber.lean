@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Randomly Walked Dog contributors
 -/
 module
-public import Rwd.ThreeRayFiberThreeRun
-public import Rwd.ThreeRayUnimodal
+public import Rwd.ThreeRay.FiberThreeRun
+public import Rwd.ThreeRay.Unimodal
 
 /-!
 # Unimodal Fiber Sum Bound (Theorem D on `k = 1` Fibers)
