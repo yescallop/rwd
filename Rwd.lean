@@ -42,6 +42,24 @@ public import Rwd.ThreeRay.FiberBounds
 public import Rwd.ThreeRay.FiberThreeRun
 public import Rwd.ThreeRay.UnimodalFiber
 public import Rwd.ThreeRay.Bound
+public import Rwd.Umlaufsatz.TurningClique
+public import Rwd.DepthThree.ParallelU
+public import Rwd.DepthThree.ParallelUGeneral
+public import Rwd.ThreeRay.HullSpitzer
+public import Rwd.ThreeRay.Unbalanced
+public import Rwd.ThreeRay.GeneralK
+public import Rwd.ThreeRay.GeneralKPoly
+public import Rwd.ThreeRay.TripleSparsity
+public import Rwd.ThreeRay.DominantPair
+public import Rwd.ThreeRay.DominantPairGeneral
+public import Rwd.ThreeRay.ConeDominantPair
+public import Rwd.ThreeRay.MultiTinyCComb
+public import Rwd.ThreeRay.MultiTinyC
+public import Rwd.ThreeRay.MultiTinyCGeneral
+public import Rwd.ThreeRay.Synthesis
+public import Rwd.ThreeRay.HexOrder
+public import Rwd.ThreeRay.CircleCount
+public import Rwd.ThreeRay.GiantCTournament
 
 /-!
 # The Problem of the Randomly Walked Dog
