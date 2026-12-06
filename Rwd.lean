@@ -146,58 +146,35 @@ Walked Dog*:
 * `Rwd.UniqueCut`: exposure-free unique-cut lemma (at most one insertion per sign of
   `det2 u v`, including supporting cuts) via elementary finite-segment ray parity on the
   periodic lift, together with the polygonal-block corollary using actual individual flanks.
-* `Rwd.MinimaxSpitzer`: finite two-dimensional minimax Spitzer identity (multiset and
-  threshold-count forms) for arbitrary labeled vectors in `ℝ²`, via upper concave hull cycle
-  decomposition at the leftmost minimizing direction and Lipschitz continuity transfer.
-* `Rwd.CenteredBridge`: centered-bridge persistence estimate `C(B₀, c₀, γ) (1 + log K)^4 / |G|`
-  via minimax Spitzer transfer to the independent cycle model, leftmost-feasible adaptive-direction
-  bound, deterministic slot-swap Littlewood--Offord anti-concentration, size-biased good-pair lower
-  tail, and finite cycle MGF / exact factorial-moment Bonferroni truncation.
-* `Rwd.ProtectedCorner`: tagged word assembly with exact `e!` fibers, uniform independent
-  residual assignment law (`1 / (k (k - 1)^2)`), exposure-to-persistence reduction for the
-  centered, negated residual bridge, and conditional `O((1 + log k)^4 / r)` bounds on each half
-  and the full cone (including `r = 1`).
-* `Rwd.TwoThirdsAssembly`: five-term optimization to `O(n^{-2/3} (1 + log n)^3)`, harmonic
-  pair-rank summation for the adjacent-empty and unflagged two-nonempty-neighbor branches, and
-  affine-coordinate 1D-IVT corner-rectangle capture.
-* `Rwd.TwoThirdsTails`: flagged-flank `O(h/n)` bound via `UniqueCut`, stars-and-bars empty-gap
-  `1/n^2` tail bound, captured nonempty-word obstruction, and size-bias 2-swap coupling
-  `P(X = 0) ≤ exp(-D/8)`.
-* `Rwd.AngularAlternative`: direct disjoint-triple bound (`B ≤ 3 n^2 log n` when `p(s) > 1/n`),
-  `k = d + 2t` core/tail slope partition, boundary rays `b₀, b₁`, and marked-interval triple bound
-  `|J| * t * (n - d - t) ≤ B`, and the angular-sweep supporting-chord vs. protected-corner
-  dichotomy (`treatProb_le_supportingChord_add_two_protectedCorner`).
-* `Rwd.CoreTailDisintegration`: exact cyclic-shift and `β`-averaged weak-composition
-  disintegration (`sum_comp_tail_assemblePerm_eq`), size-bias nonempty-capture bound
-  (`card_simple_assemblePerm_le_exp`), projection-rank flagging (`flaggedCoreSet`), and the
-  retained-multiset conditional protected-corner bound (`card_unflaggedProtected_assemblePerm_le`).
-* `Rwd.TwoThirds`: unconditional `O(n^(-2/3) (1 + log n)^3)` upper bound for all `n ≥ 3`
-  (`maxTreatProb_le_two_thirds`, `StepList.treatProb_le_two_thirds`).
-* `Rwd.ThreeRunExclusion`: normalized three-insertion geometric exclusion via 1D-IVT
-  first- and last-height crossings, cyclic shift and traversal-reversal/reflection
-  invariance (`not_both_isSimpleWalk_threeInsert`), and the swap-involution per-pair and
-  per-fiber three-run bounds (`card_simple_threeInsert_pair_le_six`,
-  `sum_card_simple_threeInsert_le`).
-* `Rwd.ThreeRayCombinatorics`: exact cyclic run-count moments (`sum_runCount_eq`,
-  `sum_runCount_mul_sub_one_eq`, `card_runCount_eq_one`), compensated and separated quadratic
-  negativity (`compensatedQuad_neg`, `compensatedQuad_3_19_corrected`, `separatedQuad_neg`),
-  interleaving sum identity, and fixed-ray generic perturbation (`exists_generic_threeRay_close`).
-* `Rwd.ThreeRayTwoRun`: two-run paired geometric exclusion and per-fiber two-run bound
-  (`sum_card_simple_twoInsert_le`, Theorem B).
-* `Rwd.ThreeRayUnimodal`: unimodal per-pair bound (`card_simple_threeInsert_pair_le_unimodal`)
-  and same-ray 3-rotation identity (`sum_unimodalPairBound_sameRay`, Theorem D).
-* `Rwd.PolygonTurning`, `Rwd.PolygonUmlaufsatz`, `Rwd.UmlaufsatzEarCut`,
-  `Rwd.UmlaufsatzDiagSplit`, `Rwd.UmlaufsatzInduction`, `Rwd.UmlaufsatzMain`: elementary discrete
-  Hopf Umlaufsatz (`SimplePoly.turningSum_eq_pm_two_pi`).
-* `Rwd.ThreeRayTheoremA`: three-ray extremum and turning-parity theorem (`threeRay_theoremA`,
-  Theorem A).
-* `Rwd.ThreeRayFiber`, `Rwd.ThreeRayFiberBounds`, `Rwd.ThreeRayFiberThreeRun`,
-  `Rwd.ThreeRayUnimodalFiber`: rooting identity (`card_simple_mul_eq_rooted`), fiber partition
-  (`card_rooted_eq_sum_fibers`), per-fiber bounds for `r = 1, 2, 3` (`card_fiberR1_le`,
-  `card_fiberR2_le`, `card_fiberR3_le`), and the `k = 1` unimodal fiber sum bound
-  (`sum_card_fiberR3_unimodal_le`).
-* `Rwd.ThreeRayBound`: full Theorem E(1) (`threeRay_treatProb_le`, `threeRay_stepList_treatProb_le`)
-  for all three-ray populations `(3, nB, nC)` with `3 ≤ min nB nC` and
-  `max nB nC ≤ 7 * min nB nC - 2` (including `(3, 19)` and arbitrary positive step lengths with
-  ties), and Theorem E(2) (`threeRay_threeRunProb_le`) for `3 ≤ nB ≤ nC ≤ 7 * nB - 6`.
+* `Rwd.TwoThirds.*`: finite 2D minimax Spitzer identity (`MinimaxSpitzer`), centered planar bridge
+  persistence (`CenteredBridge`), protected-corner assignments (`ProtectedCorner`), five-term
+  optimization and affine corner capture (`Assembly`), flagged-flank and empty-gap tails (`Tails`),
+  angular sweep (`AngularAlternative`), weak-composition disintegration (`CoreTailDisintegration`),
+  and the unconditional `O(n^(-2/3) (1 + log n)^3)` upper bound (`Main`).
+* `Rwd.Umlaufsatz.*`: simple polygon turning angles (`PolygonTurning`), ear-cut and lex-min chord
+  splitting (`PolygonUmlaufsatz`, `EarCut`, `DiagSplit`, `Induction`), the discrete Hopf Umlaufsatz
+  (`Main`: `SimplePoly.turningSum_eq_pm_two_pi`), and the universal turning-number clique dichotomy
+  (`TurningClique`).
+* `Rwd.DepthThree.*`: unconditional exact `2/(n-1)` confirmation for all `(n - 3)`-parallel step
+  lists (`ParallelU`, `ParallelUGeneral`, all `n ≥ 4` with `3` arbitrary remaining planar steps).
+* `Rwd.ThreeRay.*`: compensated paired insertion and fiber bounds (`ThreeRunExclusion`..`Bound`),
+  exact convex-hull Spitzer law (`HullSpitzer`), complete unconditional depth-`≤ 3` three-ray
+  closure (`Unbalanced`), polynomial unbalanced general-`k` closure (`GeneralK`, `GeneralKPoly`),
+  triple sparsity (`TripleSparsity`), dominant-pair and multi-tiny-`C` exact closures
+  (`DominantPair*`, `ConeDominantPair`, `MultiTinyC*`), unified master closure (`Synthesis`),
+  `K`-free `n^{1/3} (log n)^{2/3}` closure (`UpperBoundedPolyBand`), hexagonal order (`HexOrder`),
+  circular arc duality (`CircleCount`), and discrete Karamata / giant-`C` tournament
+  (`GiantCTournament`).
+* `Rwd.ConicalTail.*`: subpermutation disintegration, cut-and-insert size-bias coupling, heavy-core
+  robust-triple closure (`DeterministicMarkovCore*`, `ThreeConeHeavyCore`), cone-gap and
+  cone-complement multi-gap/sub-gap bounds (`ConeGap*`, `ConeComplement*`), exact `x`-separated
+  triple decomposition and sparse-cone dichotomy (`PosStepRank*`, `StrictTripleExactDecomp`,
+  `SparseConeDichotomy`, `XSparseConeFilteredTail`), parameter-free linear-`K` conical-tail closure
+  (`GeneralConicalTailLinear`), and `K`-free lower-bound-free `n^{1/3} (log n)^{2/3}` upper-bounded
+  and outlier-tolerant 3-cone closures (`ThreeConeUpperBoundedLinear`, `ThreeConeOutlierLinear`).
+* `Rwd.GiantStep.*`: general-weight giant-step 3-ray crossing dichotomy, small-`δ` involution,
+  First-Gap Non-Empty IVT linear end-spill (`PolylogBand`), and unconditional all-depth full-`δ`
+  closure for all `3 ≤ d ≤ n / 3` and bounded-spread weights (`AllDepth`).
+* `Rwd.MainConjectureReduction`: consolidated `x`-separated general-position structural reduction
+  of `MainConjecture` (`mainConjecture_iff_gp_xsep_no_sharp_conicalTail`).
 -/

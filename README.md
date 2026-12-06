@@ -44,9 +44,13 @@ The repository is structured as a Lean 4 / Lake project at the root (for first-c
 │   ├── LowDepth.lean      # Supporting chords, gap-swap, O_d(1/n), triple contraction, 80(1+ln n)/√n
 │   ├── RangeRetaining.lean # Range-retaining triple contraction & triple-rich exact 2/(n-1) threshold
 │   ├── UniqueCut.lean     # Exposure-free unique-cut lemma & polygonal-block corollary
+│   ├── MainConjectureReduction.lean # Consolidated x-separated general-position structural reduction
 │   ├── TwoThirds/         # Unconditional O(n^(-2/3) (1 + log n)^3) upper bound (8 modules)
-│   ├── Umlaufsatz/        # Discrete Hopf Umlaufsatz (signed total turning = ±2π, 6 modules)
-│   └── ThreeRay/          # Three-ray paired insertion, run counts, and exact bounds (10 modules)
+│   ├── Umlaufsatz/        # Discrete Hopf Umlaufsatz & turning-number clique dichotomy (7 modules)
+│   ├── DepthThree/        # Exact 2/(n-1) bound for all (n - 3)-parallel step lists (2 modules)
+│   ├── ThreeRay/          # Complete depth-≤3, unbalanced, dominant-pair, & polyband 3-ray closures (26 modules)
+│   ├── ConicalTail/       # Heavy-core, linear-K conical-tail, & K-free n^(1/3) 3-cone closures (29 modules)
+│   └── GiantStep/         # All-depth full-δ closure for bounded-spread giant-step 3-ray lists (12 modules)
 ├── paper/
 │   └── rwd.tex            # Formalization paper with Lean blueprint-style references (PDF built locally)
 ├── notes/
@@ -59,7 +63,7 @@ The repository is structured as a Lean 4 / Lake project at the root (for first-c
 
 ## Formalization Status
 
-Every formal definition, equivalence, invariance property, lemma, proposition, and theorem proved in `paper/rwd.tex` (Sections 2–6, along with speed invariance in Remark 2.4, the backtracking obstruction of Remark 2.6, the `n ∈ {1, 2}` cases of Remark 3.2, and the `GL₂(ℝ)`-orbit of Remark 4.3) is machine-checked in Lean 4 with **zero `sorry`s**, **zero custom axioms**, and **zero warnings** under Mathlib's standard linter set (`weak.linter.mathlibStandardSet = true`). The open conjecture itself is stated as the `Prop` `Rwd.MainConjecture` and formally reduced to the intermediate Tukey-depth band `n ≥ 9` with `3 ≤ d ≤ ⌊4 √(n ln n)⌋`. At fixed depth the upper bound is `p(s) ≤ 2 d (3 + ln(d(d-1))) / (n-1)` for `d ≥ 3`. The range-retaining product bound also gives the exact upper bound on the triple-rich regime of Theorem 6.12. Theorem 6.29 gives the exact bound for three-ray lists with comparable populations. The verified unconditional bound in `Rwd.TwoThirds.Main` is `maxTreatProb n ≤ C n^(-2/3) (1 + ln n)^3` for all `n ≥ 3`.
+Every formal definition, equivalence, invariance property, lemma, proposition, and theorem proved in `paper/rwd.tex` (Sections 2–6, along with speed invariance in Remark 2.4, the backtracking obstruction of Remark 2.6, the `n ∈ {1, 2}` cases of Remark 3.2, and the `GL₂(ℝ)`-orbit of Remark 4.3) is machine-checked in Lean 4 with **zero `sorry`s**, **zero custom axioms**, and **zero warnings** under Mathlib's standard linter set (`weak.linter.mathlibStandardSet = true`). The open conjecture itself is stated as the `Prop` `Rwd.MainConjecture` and formally reduced in `Rwd.MainConjectureReduction` to `x`-separated general-position lists with `n ≥ 9`, exact closed depth `3 ≤ d ≤ ⌊4 √(n ln n)⌋`, sparse triples, and no heavy-core, conical-tail, or `K`-free `n^(1/3) (ln n)^(2/3)` three-cone obstructions. Alongside `p*(n) ≤ C n^(-2/3) (1 + ln n)^3` (`Rwd.TwoThirds.Main`) and fixed-depth `O_d(1/n)` (`Rwd.LowDepth`), the exact bound `2/(n-1)` is verified for all depth-`≤ 3` three-ray lists, polynomial unbalanced and dominant-pair three-ray families (`Rwd.ThreeRay.Synthesis`), all `(n - 3)`-parallel lists (`Rwd.DepthThree.ParallelUGeneral`), all-depth bounded-spread giant-step three-ray lists (`Rwd.GiantStep.AllDepth`), and heavy-core / conical-tail / `K`-free `n^(1/3) (ln n)^(2/3)` three-cone partitions (`Rwd.ConicalTail.*`).
 
 | Module | Key Declarations (under `Rwd.*`) | Paper Reference | Status |
 | :--- | :--- | :--- | :--- |
@@ -93,6 +97,12 @@ Every formal definition, equivalence, invariance property, lemma, proposition, a
 | `Rwd.ThreeRay.TheoremA` | `OnThreeRay`, `transCount`, `threeRay_theoremA` | Theorem 6.27 | Verified |
 | `Rwd.ThreeRay.Fiber`, `Rwd.ThreeRay.FiberBounds`, `Rwd.ThreeRay.FiberThreeRun`, `Rwd.ThreeRay.UnimodalFiber` | `threeRayStepList`, `card_simple_mul_eq_rooted`, `fiberR`, `card_rooted_eq_sum_fibers`, `card_fiberR1_le`, `card_fiberR2_le`, `card_fiberR3_le`, `sum_card_fiberR3_unimodal_le` | Proposition 6.28 | Verified |
 | `Rwd.ThreeRay.Bound` | `threeRay_treatProb_le_generic`, `threeRay_treatProb_le`, `threeRayThreeRunProb`, `threeRay_threeRunProb_le_generic`, `threeRay_threeRunProb_le`, `threeRay_stepList_treatProb_le` | Theorem 6.29 | Verified |
+| `Rwd.ThreeRay.Unbalanced`, `Rwd.ThreeRay.GeneralKPoly`, `Rwd.ThreeRay.Synthesis`, `Rwd.ThreeRay.ConeDominantPair` | `threeRay_treatProb_le_unbalanced`, `threeRay_treatProb_le_all_normalized`, `threeRay_stepList_treatProb_le_all`, `threeRay_generalK_poly_treatProb_le_symm`, `threeRay_stepList_treatProb_le_master`, `threeRay_dominantPair_anyTwoRays_treatProb_le`, `threeRay_multiTinyC_anyTwoRays_treatProb_le`, `cone_dominantPair_treatProb_le` | Theorem 6.30 | Verified |
+| `Rwd.DepthThree.ParallelUGeneral` | `treatProb_le_of_nSub3_parallel` | Theorem 6.31 | Verified |
+| `Rwd.GiantStep.GeneralClosure`, `Rwd.GiantStep.PolylogBand`, `Rwd.GiantStep.AllDepth` | `GiantStepGeneralClosure.generalGiantStep_treatProb_le_poly_band`, `GiantStepPolylogBand.generalGiantStep_treatProb_le_polylog_band`, `GiantStepAllDepth.generalGiantStep_treatProb_le_of_four_d_cube`, `GiantStepAllDepth.generalGiantStep_treatProb_le_all_depth` | Theorem 6.32 | Verified |
+| `Rwd.ConicalTail.*`, `Rwd.ThreeRay.UpperBoundedPolyBand` | `ThreeConeHeavyCore.treatProb_le_two_div_of_threeCone_heavyCore`, `GeneralConicalTailLinear.treatProb_le_two_div_of_conicalTail_sharp`, `ThreeConeUpperBoundedLinear.treatProb_le_two_div_of_threeCone_upperBounded_linear`, `ThreeConeUpperBoundedLinear.treatProb_le_two_div_of_threeCone_upperBounded_polyBand`, `ThreeConeOutlierLinear.treatProb_le_two_div_of_threeCone_outlierTolerant_linear`, `ThreeConeOutlierLinear.treatProb_le_two_div_of_threeCone_outlierTolerant_polyBand`, `ThreeRayUpperBoundedPolyBand.treatProb_le_two_div_of_threeRay_upperBounded_linear`, `ThreeRayUpperBoundedPolyBand.treatProb_le_two_div_of_threeRay_upperBounded_polyBand` | Theorem 6.33 | Verified |
+| `Rwd.MainConjectureReduction` | `StepList.exists_exact_closedDepth`, `exists_gp_xsep_exactDepth_ge`, `mainConjecture_iff_gp_xsep_no_sharp_conicalTail` | Theorem 6.34 | Verified |
+| `Rwd.Umlaufsatz.TurningClique`, `Rwd.ThreeRay.HullSpitzer`, `Rwd.ThreeRay.CircleCount`, `Rwd.ThreeRay.GiantCTournament` | `StepList.card_simple_insertStepPerm_le_two_of_W_zero`, `StepList.expected_exposedVertexCount_eq`, `card_circleCount_add_complement_eq`, `sum_choose_sub_exceedLen_le` | Proposition 6.35 | Verified |
 
 ### Lean–LaTeX Cross-Referencing
 

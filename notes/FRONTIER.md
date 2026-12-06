@@ -1,9 +1,11 @@
 # Research Frontier
 
 `Rwd.MainConjecture` asks whether $p^*(n)=2/(n-1)$ for every $n\ge3$.
-The Lean reduction leaves $n\ge9$ and closed Tukey depth
-$3\le d\le\lfloor4\sqrt{n\ln n}\rfloor$.
-[Verified reduction](../Rwd/Eight.lean#L13671)
+The Lean reduction leaves $n\ge9$ and exact closed Tukey depth
+$3\le d\le\lfloor4\sqrt{n\ln n}\rfloor$ on $x$-separated general-position
+step lists avoiding heavy-core, linear-$K$ conical-tail, and $K$-free
+$n^{1/3}(\ln n)^{2/3}$ three-cone obstructions.
+[Verified reduction](../Rwd/MainConjectureReduction.lean)
 
 This page tracks established bounds, the next proof obligations, and
 obstructions that affect current work. See the [dated logs](README.md#research-logs)
@@ -22,7 +24,11 @@ their scope.
 | Closed depth $d\ge4\sqrt{n\ln n}$ | $p(s)\le2/(n-1)$ for $n\ge4$ | [HighDepth](../Rwd/HighDepth.lean#L1718) |
 | Closed depth at most $d$ | $p(s)\le(2d+4dH_{n-2})/(n-1)$ for $d\ge1$. Also $p(s)\le2F(d)/(n-1)$ for $d\ge3$, where $F(d)=d(3+\ln(d(d-1)))$. | [LowDepth](../Rwd/LowDepth.lean#L5618), [fixed-depth bound](../Rwd/LowDepth.lean#L9472) |
 | Triple-rich lists, $n\ge24$, depth at most $d$, $d\ge3$ | $p(s)\le2/(n-1)$ when the strict enclosing-triple count $B$ satisfies $B/((n-1)(n-2))\ge20\ln(12F(d))$ | [RangeRetaining](../Rwd/RangeRetaining.lean#L1982) |
-| Three rays, populations $(3,a,b)$, $3\le a\le b$ | Exact upper bound for $b\le7a-2$. On normalized lists the separated three-run bound also holds for $b\le7a-6$. Both include tied lengths. | [Total bound](../Rwd/ThreeRay/Bound.lean#L748), [separated bound](../Rwd/ThreeRay/Bound.lean#L619) |
+| All depth-$\le 3$ three-ray lists | Exact $p(s)\le2/(n-1)$ for every $(n_A,n_B,n_C)$ with $\min(n_A,n_B,n_C)\le 3$ on arbitrary rays (including ties); separated three-run bound for $3\le a\le b\le 7a-6$ | [All depth-3](../Rwd/ThreeRay/Unbalanced.lean), [synthesis](../Rwd/ThreeRay/Synthesis.lean), [separated bound](../Rwd/ThreeRay/Bound.lean#L619) |
+| General-$k$ unbalanced & dominant-pair three-ray lists | Exact $p(s)\le2/(n-1)$ for $4k^2\min(n_B,n_C)\le\max(n_B,n_C)$ ($k\ge3$), triple-rich $\frac{162}{65}n(n-1)\ln n\le n_A n_B n_C$, dominant-pair, multi-tiny-$C$, and two-cone dominant-pair lists | [General-$k$](../Rwd/ThreeRay/GeneralKPoly.lean), [synthesis](../Rwd/ThreeRay/Synthesis.lean), [cone dominant-pair](../Rwd/ThreeRay/ConeDominantPair.lean) |
+| All $(n-3)$-parallel lists ($n\ge 4$) | Exact $p(s)\le2/(n-1)$ for $n-3$ positive steps on one ray and $3$ arbitrary planar vectors | [ParallelUGeneral](../Rwd/DepthThree/ParallelUGeneral.lean) |
+| All-depth bounded-spread giant-step three-ray lists | Exact $p(s)\le2/(n-1)$ for all $n\ge N_0(R)$, every depth $3\le d\le n/3$, spread $\le R$, and every $\delta\in(0,1)$ | [AllDepth](../Rwd/GiantStep/AllDepth.lean), [PolylogBand](../Rwd/GiantStep/PolylogBand.lean) |
+| Heavy-core, linear-$K$ conical-tail, and $K$-free $n^{1/3}(\ln n)^{2/3}$ three-cone / three-ray partitions | Exact $p(s)\le2/(n-1)$ under heavy robust-triple core, linear-$K$ conical tail, and lower-bound-free outlier-tolerant upper-bounded $n^{1/3}(\ln n)^{2/3}$ three-cone/three-ray bands | [ConicalTail](../Rwd/ConicalTail/GeneralConicalTailLinear.lean), [ThreeCone](../Rwd/ConicalTail/ThreeConeUpperBoundedLinear.lean), [Outlier](../Rwd/ConicalTail/ThreeConeOutlierLinear.lean), [ThreeRayPolyBand](../Rwd/ThreeRay/UpperBoundedPolyBand.lean) |
 | Unconditional upper bound | $p^*(n)\le Cn^{-2/3}(1+\ln n)^3$ for all $n\ge3$ | [TwoThirds](../Rwd/TwoThirds/Main.lean#L1069) |
 
 The [centered-bridge persistence theorem](../Rwd/TwoThirds/CenteredBridge.lean#L3940)
@@ -33,51 +39,13 @@ input to the verified two-thirds bound.
 
 ## 2. Open Targets (Prioritized)
 
-### Three-ray lists at depth three
+### 1. General arbitrary lists at depth three (Top Priority)
 
-**Proved informally.** Both the total bound $p(s)\le2/(n-1)$ and
-the separated bound $q_3(s)\le b_3=2(m-3)/(m(m-1))$, where $m=a+b$,
-hold for the entire $(3,3,b)$ and $(3,4,b)$ families, including ties.
-The proofs use the [eleven-step certificate](2026-12-04/012-eleven-step-pooled-count.md)
-and the [four-run certificate](2026-12-04/024-four-run-count-certificate.md),
-respectively.
-
-The [three-run Lean handoff](2026-12-05/001-three-three-ray-formalization.md)
-is archived in exploration. Its local build was stopped during certificate
-evaluation after an overlong, memory-intensive verification attempt.
-
-The [all-population giant-$C$ result](2026-12-04/030-giant-c-and-circle-count.md)
-gives both bounds for every $(3,a,b)$ list with
-$\max C>1-\max(\min A,\min B)$ after normalizing the three ray totals.
-It also gives a circle-count proof of the two-label orbit bound.
-
-**Open.** For $a\ge5$, the total bound remains open beyond $b=7a-2$,
-and the separated bound beyond $b=7a-6$. Proving $M_k\le4$ for all
-$k\ge5$ on reduced populations $(3,k,k+2)$ would close both ranges.
-Here $M_k$ is the pooled mean number of simple placements over the
-residual orders with isolated $B$ steps. The [marked-word collapse](2026-12-04/013-pooled-count-beyond-three-runs.md)
-transfers this mean to pairs of interior gaps on the larger ray,
-which is all the [compensation argument](2026-12-04/010-compensated-three-run-count.md)
-needs. The first unresolved reduced count is $M_5$ on $(3,5,7)$. The
-[five-run audit](2026-12-04/026-five-run-pooled-count.md) certifies a
-descending fixed cyclic-order cone with $c_0>1/2$ and verifies that the
-unrestricted $M_5$ bound would settle all $(3,5,b)$ lists. Other cyclic orders and the
-general no-giant regime remain open.
-For an all-$k$ proof, the
-[extended forward-return count](2026-12-04/017-four-run-homotopy-and-branching.md)
-has only two types of possible positive jumps in the total count.
-The [two-large-$B$ audit](2026-12-04/029-all-k-return-drops.md) gives
-an exact cumulative formula and pays for all jumps when the small
-$B$ tail is shorter than every $C$ step and $b_1+b_2$ is shorter
-than every three-step $C$ interval. The general charging bound remains
-open.
-
-The [forward-only crossing count](2026-12-04/030-giant-c-and-circle-count.md)
-gives another sufficient orbit bound. It has an analytic proof with
-two labels on one ray, and remains open for unrestricted three-label
-orbits.
-
-### Arbitrary lists at depth three
+All three-ray depth-$\le 3$ lists ([Unbalanced](../Rwd/ThreeRay/Unbalanced.lean))
+and all $(n-3)$-parallel lists ([ParallelUGeneral](../Rwd/DepthThree/ParallelUGeneral.lean))
+are now formally closed in Lean without finite certificates. The top open target
+at depth three is therefore **general non-three-ray planar lists** with arbitrary
+directions and unrestricted short rises.
 
 **Reduction to depth two.** The [marked-ray audit](2026-12-04/025-marked-ray-absorption.md)
 shows that all three rays in any minimum marking of a singleton list
@@ -108,17 +76,33 @@ arguments remain drafts, as does the
 [leading-constant bound for sublinearly many short rises](2026-12-03/035-sparse-short-rises-leading-constant.md). The [run-reversal audit](2026-12-03/027-run-reversal-audit.md)
 identifies a fiber whose surplus needs an averaged count.
 
-### Intermediate depth and the unconditional exponent
+### 2. Low constant depth $4 \le d \ll n^{1/3}$ on three-ray lists (Top Priority)
 
-**Exact bounds at critical depth.** The audited
-[equal-step one-giant family](2026-12-04/022-three-ray-giant-step-joint-count.md)
-satisfies the exact bound for the full parameter range $0<\delta<1$
-when $d\asymp\sqrt n$ and $n$ is sufficiently large. The proof handles
-small steps immediately following a $C$-step and then counts the
-possible slots for the giant step. Extend that count to unequal
-lengths, multiple giant steps, or nonparallel families beyond the
-already [covered cone-dominated cases](2026-12-04/002-triple-sparse-structure.md).
-That note also supplies a gap-capture estimate for diffuse flanks.
+Depth-$\le 3$ three-ray lists are now 100% closed in Lean, as are unbalanced
+populations $4d_{\min}^2 d_{\mathrm{mid}} \le d_{\max}$, triple-rich lists
+($\frac{162}{65}n(n-1)\ln n \le n_A n_B n_C$ or `RangeRetaining`, covering
+balanced lists for $d_{\min} \ge 6000$), high depth $d_{\min} \ge 4\sqrt{n\ln n}$,
+upper-bounded lists with $d_{\min} \gtrsim C(R)n^{1/3}(\ln n)^{2/3}$, and
+all-depth bounded-spread giant-step three-ray lists.
+
+**Open.** Even on equal-weight or general-weight balanced three-ray lists
+$(m, m, d)$ with low constant depth $4 \le d < 6000$ (and general-weight
+three-ray lists below $n^{1/3}(\ln n)^{2/3}$ without $4d_{\min}^2 d_{\mathrm{mid}} \le d_{\max}$),
+the exact bound remains open. Closing arbitrary-weight three-ray lists for
+$d = 4$ (and all constant $4 \le d < 6000$) is the cleanest laboratory for an
+all-depth mechanism. *(Note: the separated three-run bound $q_3(s) \le b_3$ beyond
+$b = 7a - 6$ also remains open for $a \ge 5$, though the total conjecture bound
+for all $(3,a,b)$ is now proved.)*
+
+### 3. Intermediate depth, non-three-ray giant steps, and the unconditional exponent
+
+**Beyond three-ray giant steps.** The bounded-spread giant-step three-ray family
+is now completely closed in Lean across all depths $3 \le d \le n/3$ and all
+$\delta \in (0,1)$ ([AllDepth](../Rwd/GiantStep/AllDepth.lean)). The next step
+is lifting giant-step closure to general non-three-ray / multi-scale planar
+lists (plugging directly into [MainConjectureReduction](../Rwd/MainConjectureReduction.lean)),
+rather than generating further incremental variations of bounded-ratio conical-tail
+corollaries.
 
 **Improve the two-thirds power.** With $L=1+\ln n$ and core size $k$,
 the marked-chord and adjacent-empty-gap terms in the
@@ -185,31 +169,23 @@ their projected labels.
 
 ## 4. Lean Formalization Queue
 
-1. **Three-ray collapse and certificates.** Formalize the shared
-   collinear word-collapse and compensation layer first. Then verify
-   the $(3,3,5)$ and $(3,4,6)$ certificates in the kernel to obtain
-   both all-$b$ theorems. The verifiers use different finite proof
-   formats. Coordinate the definitions with
-   [ThreeRay/Bound](../Rwd/ThreeRay/Bound.lean).
-   [Three-run handoff](2026-12-04/012-eleven-step-pooled-count.md)
-   · [Four-run handoff](2026-12-04/024-four-run-count-certificate.md)
-2. **Exact $n=9$.** The [nine-chirotope note](2026-12-02/011-exact-n9-exploration.md)
-   reports an independently checked C bound of $1/4$. Recover or
-   regenerate the finite checker for replay, and reuse the
-   [Eight](../Rwd/Eight.lean) geometry for the Lean proof. The
-   nine-step certificate would raise the verified cutoff by one.
-3. **Reusable analytic lemmas.** The
-   [separated-return product](2026-12-04/020-separated-return-audit.md)
-   extends [UniqueCut](../Rwd/UniqueCut.lean) with a finite separator
-   count. For the [giant-step bound](2026-12-04/022-three-ray-giant-step-joint-count.md),
-   start with the affine crossing dichotomy and exact occupancy
-   identities. These are useful components for extending their
-   respective methods.
-4. **Other proved informal results.** The
+1. **Audited depth-three individual-drop & short-rise theorems.**
+   Formalize the audited [individual-drop theorem](2026-12-03/056-individual-drop-theorem.md)
+   and the [one/two-short-rise extensions](2026-12-04/004-two-short-rise-one-one.md)
+   under `Rwd/DepthThree/`, alongside auditing the tall-rise draft
+   ([042-three-descents-tall-rises.md](2026-12-03/042-three-descents-tall-rises.md))
+   to advance general depth $d = 3$ beyond three-ray and $(n-3)$-parallel lists.
+2. **Low-depth three-ray balanced closure ($4 \le d < 6000$).**
+   Target balanced three-ray lists $(m, m, d)$ at $d = 4$ and general constant $d$
+   (e.g., via ballot/hypergeometric or crossing-charge methods) under `Rwd/ThreeRay/`.
+3. **Exact $n=9$.** The [nine-chirotope note](2026-12-02/011-exact-n9-exploration.md)
+   reports an independently checked C bound of $1/4$. Reuse the
+   [Eight](../Rwd/Eight.lean) 4-extremum geometry for the Lean proof to raise
+   the unconditional cutoff from $n \ge 9$ to $n \ge 10$.
+4. **Reusable analytic & sharpening lemmas.**
+   Formalize the [separated-return product](2026-12-04/020-separated-return-audit.md)
+   (extending [UniqueCut](../Rwd/UniqueCut.lean)), the
    [sharper depth-three bound](2026-12-02/006-depth-three-bounds-and-orbit-obstructions.md)
-   is $(12+4\ln3)/(n-1)$. The
-   [depth-two strictness theorem](2026-12-02/008-drift-windows-and-depth-two.md)
-   gives an explicit gap for $n\ge6$. The
-   [directional-variance estimate](2026-12-01/002-directional-variance.md)
-   gives $p(s)\le32e^{-cK}$ for spanning lists with effective
-   leverage parameter $K$.
+   $(12+4\ln3)/(n-1)$, the [depth-two strictness theorem](2026-12-02/008-drift-windows-and-depth-two.md)
+   for $n \ge 6$, and the [directional-variance estimate](2026-12-01/002-directional-variance.md)
+   $p(s) \le 32 e^{-cK}$.
