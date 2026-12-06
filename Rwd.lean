@@ -91,6 +91,18 @@ public import Rwd.ConicalTail.SparseConeDichotomy
 public import Rwd.ConicalTail.XSparseConeFilteredTail
 public import Rwd.ThreeRay.UpperBoundedPolyBand
 public import Rwd.MainConjectureReduction
+public import Rwd.GiantStep.Model
+public import Rwd.GiantStep.Crossing
+public import Rwd.GiantStep.Combinatorics
+public import Rwd.GiantStep.Fiber
+public import Rwd.GiantStep.CaseA
+public import Rwd.GiantStep.RunExp
+public import Rwd.GiantStep.GeneralModel
+public import Rwd.GiantStep.GeneralCrossing
+public import Rwd.GiantStep.GeneralBounds
+public import Rwd.GiantStep.GeneralClosure
+public import Rwd.GiantStep.PolylogBand
+public import Rwd.GiantStep.AllDepth
 
 /-!
 # The Problem of the Randomly Walked Dog
