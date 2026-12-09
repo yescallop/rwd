@@ -128,7 +128,7 @@ To translate this story into a rigorous mathematical statement while preserving 
   \item \emph{Ambient space:} the walk takes place in the Euclidean plane $\R^2$, with home at the origin $\0=(0,0)$.
   \item \emph{Repeated steps:} the input is an indexed \emph{list} (an $n$-tuple) rather than a set, so duplicate steps may occur with multiplicity and are drawn uniformly without replacement by index.
   \item \emph{Continuous path vs.\ waypoints:} the treat condition applies to \emph{every} point along the continuous piecewise-linear trajectory, not merely the endpoints of individual steps.
-  \item \emph{Collinear consecutive steps:} consecutive steps in the \emph{same} direction simply subdivide a straight segment and preserve simplicity, whereas consecutive steps in \emph{opposite} directions backtrack and immediately fail.
+  \item \emph{Collinear consecutive steps:} consecutive steps in the \emph{same} direction simply subdivide a straight segment and are compatible with simplicity, whereas consecutive steps in \emph{opposite} directions backtrack and immediately fail.
 \end{enumerate}
 
 \section{Mathematical Formalization}
@@ -193,7 +193,7 @@ The \emph{treat probability} of $s \in \calA_n$ is
 \lean{Rwd.StepList.isSimpleWalk_iff_reparam}
 \leanok
 \uses{def:simple}
-Although $\gamma_{s,\pi}$ assigns unit time to each step, any walk traversing the same steps in straight lines at arbitrary positive speeds (for example, at constant unit speed on $[0, \sum_{i=1}^n \|s_i\|]$) has the form $\gamma_{s,\pi} \circ \varphi$ for a strictly increasing bijection $\varphi$. Such a reparametrization preserves the cardinality of every preimage, so simplicity is completely independent of speed.
+Although $\gamma_{s,\pi}$ assigns unit time to each step, any pause-free walk traversing the same steps in straight lines at arbitrary positive speeds (for example, at constant unit speed on $[0, \sum_{i=1}^n \|s_i\|]$) has the form $\gamma_{s,\pi} \circ \varphi$ for a strictly increasing bijection $\varphi$. In Lean, \leancode{Rwd.StepList.isSimpleWalk_iff_reparam} formalizes the abstract invariance under any bijection $\varphi \colon [0,T] \to [0,n]$ (preserving every preimage cardinality), while the variable-speed parametrization itself is informal.
 \end{remark}
 
 For any two distinct points $a,b \in \R^2$, let
@@ -239,10 +239,10 @@ Let $n \ge 3$, $s \in \calA_n$, and $\pi \in S_n$. The following four statements
 
 \begin{remark}[Collinear consecutive steps]
 \label{rem:collinear}
-\lean{Rwd.StepList.not_isSimpleWalk_of_opposite_adj}
+\lean{Rwd.StepList.closedStepSeg_inter_of_pos_smul_adj, Rwd.StepList.disjoint_halfOpenStepSeg_of_pos_smul_adj, Rwd.StepList.not_isSimpleWalk_of_opposite_adj}
 \leanok
 \uses{prop:equiv}
-By \cref{prop:equiv}, if two cyclically consecutive steps point in the \emph{same} direction (i.e., $s_{\pi(k+1)} = \lambda s_{\pi(k)}$ with $\lambda > 0$, indices modulo $n$), their half-open segments are disjoint and their closed segments meet only at their shared waypoint; thus straight pass-throughs are allowed (and occur directly in the conjectured family $s^{(n)}$ of \cref{prop:lower}). If they point in \emph{opposite} directions ($\lambda < 0$), the two segments overlap on a non-degenerate interval and simplicity fails; this backtracking obstruction is formalized as a standalone lemma in Lean (\leancode{Rwd.StepList.not_isSimpleWalk_of_opposite_adj}).
+If two cyclically consecutive steps point in the \emph{same} direction (i.e., $s_{\pi(k+1)} = \lambda s_{\pi(k)}$ with $\lambda > 0$, indices modulo $n$), their closed segments meet only at their shared waypoint (\leancode{Rwd.StepList.closedStepSeg_inter_of_pos_smul_adj}) and their half-open segments are disjoint (\leancode{Rwd.StepList.disjoint_halfOpenStepSeg_of_pos_smul_adj}); thus straight pass-throughs are compatible with simplicity (and occur directly in the conjectured family $s^{(n)}$ of \cref{prop:lower}). If they point in \emph{opposite} directions ($\lambda < 0$), the two segments overlap on a non-degenerate interval and simplicity fails (\leancode{Rwd.StepList.not_isSimpleWalk_of_opposite_adj}).
 \end{remark}
 
 We can now state the optimization problem formally.
@@ -336,16 +336,16 @@ Moreover, this maximum is attained by the admissible list $s^{(n)} = (s_1, s_2, 
 \]
 \end{conjecture}
 
-\begin{proposition}[Conjectured lower bound]
+\begin{proposition}[Conjectured lower bound and equivalent formulations]
 \label{prop:lower}
-\lean{Rwd.conjecturedList, Rwd.isSimpleWalk_conjecturedList_iff, Rwd.treatProb_conjecturedList, Rwd.two_div_sub_one_le_maxTreatProb}
+\lean{Rwd.conjecturedList, Rwd.isSimpleWalk_conjecturedList_iff, Rwd.treatProb_conjecturedList, Rwd.two_div_sub_one_le_maxTreatProb, Rwd.mainConjecture_iff_forall_le, Rwd.mainConjecture_iff_conjecturedList}
 \leanok
 \uses{def:steplist, prop:equiv, prob:rwd, prop:sym}
 For every integer $n \ge 3$, the list $s^{(n)}$ satisfies $s^{(n)} \in \calA_n$ and
 \[
   p\bigl(s^{(n)}\bigr) = \frac{2}{n-1}.
 \]
-Consequently, $p^*(n) \ge \frac{2}{n-1}$.
+Consequently, $p^*(n) \ge \frac{2}{n-1}$, and \cref{conj:main} is equivalent both to the universal upper bound $p(s) \le \frac{2}{n-1}$ for all $s \in \calA_n$ and to $s^{(n)}$ attaining $p^*(n)$ for every $n \ge 3$.
 \end{proposition}
 
 \begin{proof}
@@ -1854,7 +1854,7 @@ The accompanying Lean~4 formalization (toolchain \texttt{leanprover/lean4:v4.37.
 
 Following the Lean blueprint standard, each formal item in this paper is tagged with \texttt{\textbackslash lean\{...\}} naming its corresponding Lean declaration(s), \texttt{\textbackslash leanok} when all listed declarations are verified in Lean without \texttt{sorry}, and \texttt{\textbackslash uses\{...\}} recording its logical dependencies. Two implementation choices keep the Lean development concise and faithful:
 \begin{itemize}[leftmargin=*,itemsep=2pt]
-  \item \emph{Coordinates and indexing:} $\R^2$ is modeled as \leancode{Rwd.Plane} ($:= \R \times \R$), which carries the real vector space, product topology, and Hausdorff structure directly while making $\GL_2(\R) \cong (\R^2 \simeq_{\R} \R^2)$ and determinants (\leancode{Rwd.det2}, \leancode{Rwd.det2_plucker}, \leancode{Rwd.det2_grassmann}) effortless; $n$ steps are $0$-indexed by \leancode{Fin n}.
+  \item \emph{Coordinates and indexing:} $\R^2$ is modeled as \leancode{Rwd.Plane} ($:= \R \times \R$), which carries the real vector space, product topology, and Hausdorff structure directly while making $\GL_2(\R) \cong (\R^2 \simeq_{\R} \R^2)$ and determinants (\leancode{Rwd.det2}, \leancode{Rwd.det2_plucker}, \leancode{Rwd.det2_grassmann}) effortless (note that Mathlib's product norm on $\R \times \R$ is $\ell_\infty$, while all core definitions are norm-free and $\GL_2(\R)$-invariant); $n$ steps are $0$-indexed by \leancode{Fin n}.
   \item \emph{Exact visit counts and Jordan curves:} Preimage cardinalities use Mathlib's extended natural cardinality \leancode{Set.encard} (distinguishing finite from infinite preimages without side conditions), and the induced closed curve $\bar{\gamma}_\pi \colon \R/n\mathbb{Z} \to \R^2$ is constructed via \leancode{AddCircle.liftIco}, yielding \leancode{Topology.IsEmbedding} directly from compactness of \leancode{AddCircle} with period $(n : \R)$.
 \end{itemize}
 
@@ -1883,14 +1883,14 @@ Paper Item & Module & \footnotesize Main Declaration(s) (under \leancode{Rwd.*})
 \cref{def:steplist} & \leancode{Basic} & \leancode{Plane}, \leancode{StepList} & Verified \\[2pt]
 \cref{def:walk} & \leancode{Basic} & \leancode{StepList.waypoint}, \leancode{StepList.walk}, \leancode{StepList.continuous_walk} & Verified \\[2pt]
 \cref{def:simple} & \leancode{Basic} & \leancode{StepList.preimageInWalk}, \leancode{StepList.IsSimpleWalk}, \leancode{StepList.treatProb} & Verified \\[2pt]
-\cref{rem:reparam} & \leancode{Basic} & \leancode{StepList.isSimpleWalk_iff_reparam} & Verified \\[2pt]
+\cref{rem:reparam} & \leancode{Basic} & \leancode{StepList.isSimpleWalk_iff_reparam} & Verified\newline{\scriptsize(reparam.\ inv.)} \\[2pt]
 \cref{prop:equiv} & \leancode{Equivalences} & \leancode{StepList.isSimpleWalk_iff_injOn_Ico}, \leancode{StepList.isSimpleWalk_iff_isEmbedding_circleWalk}, \leancode{StepList.isSimpleWalk_iff_pairwise_disjoint_halfOpen}, \leancode{StepList.isSimpleWalk_iff_closedStepSeg_inter} & Verified \\[2pt]
-\cref{rem:collinear} & \leancode{Equivalences} & \leancode{StepList.not_isSimpleWalk_of_opposite_adj} & Verified\newline{\scriptsize(backtracking)} \\[2pt]
+\cref{rem:collinear} & \leancode{Equivalences} & \leancode{StepList.closedStepSeg_inter_of_pos_smul_adj}, \leancode{StepList.disjoint_halfOpenStepSeg_of_pos_smul_adj}, \leancode{StepList.not_isSimpleWalk_of_opposite_adj} & Verified \\[2pt]
 \cref{prob:rwd} & \leancode{Basic}, \leancode{Conjecture} & \leancode{maxTreatProb}, \leancode{isGreatest_maxTreatProb} & Verified\newline{\scriptsize(defined, attained)} \\[2pt]
 \cref{prop:sym} & \leancode{Symmetries} & \leancode{StepList.treatProb_relabel}, \leancode{StepList.treatProb_mapLinear}, \leancode{dihedralSubgroup}, \leancode{StepList.isSimpleWalk_comp_dihedral}, \leancode{card_dihedralSubgroup}, \leancode{StepList.card_cyclicOrdering}, \leancode{StepList.treatProb_eq_cyclicOrdering_ratio} & Verified \\[2pt]
 \cref{rem:degenerate} & \leancode{Symmetries} & \leancode{StepList.isEmpty_one}, \leancode{StepList.treatProb_two_eq_zero} & Verified\newline{\scriptsize($n=1,2$)} \\[2pt]
 \cref{conj:main} & \leancode{Conjecture} & \leancode{MainConjecture} & Open \\[2pt]
-\cref{prop:lower} & \leancode{Conjecture} & \leancode{conjecturedList}, \leancode{isSimpleWalk_conjecturedList_iff}, \leancode{treatProb_conjecturedList}, \leancode{two_div_sub_one_le_maxTreatProb} & Verified \\[2pt]
+\cref{prop:lower} & \leancode{Conjecture} & \leancode{conjecturedList}, \leancode{isSimpleWalk_conjecturedList_iff}, \leancode{treatProb_conjecturedList}, \leancode{two_div_sub_one_le_maxTreatProb}, \leancode{mainConjecture_iff_forall_le}, \leancode{mainConjecture_iff_conjecturedList} & Verified \\[2pt]
 \cref{rem:linequiv} & \leancode{Conjecture} & \leancode{treatProb_linear_equiv_conjecturedList} & Verified\newline{\scriptsize(linear orbit)} \\[2pt]
 \cref{prop:small} & \leancode{SmallCases} & \leancode{maxTreatProb_three}, \leancode{exists_not_isSimpleWalk_four}, \leancode{treatProb_four_le}, \leancode{maxTreatProb_four} & Verified \\[2pt]
 \cref{prop:collinear-opp} & \leancode{HalfPlane} & \leancode{StepList.treatProb_eq_zero_of_collinear}, \leancode{StepList.treatProb_le_one_sub_two_div_of_opposite} & Verified \\[2pt]

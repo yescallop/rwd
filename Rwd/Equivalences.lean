@@ -21,7 +21,10 @@ for `n ≥ 3`, an admissible list `s : StepList n`, and a permutation `π : Equi
 3. `Pairwise (Function.onFun Disjoint (s.halfOpenStepSeg π))`,
 4. the closed-segment intersection condition on `s.closedStepSeg π`.
 
-We also record the backtracking obstruction (`not_isSimpleWalk_of_opposite_adj`) from Remark 2.6.
+We also record the collinear-step results from Remark 2.6: consecutive same-direction steps have
+disjoint half-open segments and closed segments meeting only at their shared waypoint
+(`closedStepSeg_inter_of_pos_smul_adj`, `disjoint_halfOpenStepSeg_of_pos_smul_adj`), while
+consecutive opposite-direction steps backtrack and fail (`not_isSimpleWalk_of_opposite_adj`).
 -/
 
 @[expose] public section
@@ -284,6 +287,66 @@ theorem not_isSimpleWalk_of_opposite_adj (π : Equiv.Perm (Fin n)) (j : Fin n)
     congr 1
     rw [mul_neg, neg_smul, sub_eq_add_neg, mul_comm]
   exact Set.disjoint_left.mp (hdisj hne) hqj hqk
+
+/-- Remark 2.6 (same-direction consecutive steps): if two cyclically consecutive steps point in the
+same direction (`s_{π(j + 1)} = c • s_{π(j)}` modulo `n` with `c > 0`), their closed segments meet
+only at their shared waypoint `v_{j + 1}`. -/
+theorem closedStepSeg_inter_of_pos_smul_adj (π : Equiv.Perm (Fin n)) (j : Fin n)
+    {c : ℝ} (hc : 0 < c) (hsame : s.steps (π (finRotate n j)) = c • s.steps (π j)) :
+    s.closedStepSeg π j ∩ s.closedStepSeg π (finRotate n j) = {s.waypoint π (j.val + 1)} := by
+  let k : Fin n := finRotate n j
+  have hjoin : s.waypoint π (j.val + 1) = s.waypoint π k.val := by
+    rcases n with _ | m
+    · exact j.elim0
+    · dsimp only [k]
+      rw [coe_finRotate]
+      split_ifs with hlast
+      · rw [hlast, Fin.val_last, s.waypoint_zero, s.waypoint_self]
+      · rfl
+  ext x
+  simp only [Set.mem_inter_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨⟨t₁, ht₁, hxj⟩, ⟨t₂, ht₂, hxk⟩⟩
+    dsimp only at hxj hxk
+    rw [s.waypoint_succ_sub π j] at hxj
+    rw [s.waypoint_succ_sub π k, hsame, ← hjoin, s.waypoint_succ π j] at hxk
+    have hdiff : (t₁ - (1 + t₂ * c)) • s.steps (π j) = 0 := by
+      have heq : s.waypoint π j.val + t₁ • s.steps (π j) =
+          s.waypoint π j.val + (1 + t₂ * c) • s.steps (π j) := by
+        rw [hxj, ← hxk, add_assoc, add_smul, one_smul, mul_smul]
+      have hsub := congrArg (fun p : Plane => p - (s.waypoint π j.val +
+          (1 + t₂ * c) • s.steps (π j))) heq
+      simpa [sub_smul, add_sub_add_left_eq_sub] using hsub
+    have ht_eq : t₁ = 1 + t₂ * c := by
+      have hcoeff : t₁ - (1 + t₂ * c) = 0 :=
+        (smul_eq_zero.mp hdiff).resolve_right (s.nonzero (π j))
+      linarith
+    have ht₂0 : t₂ = 0 := by
+      have hle : t₂ * c ≤ 0 := by linarith [ht₁.2]
+      have hge : 0 ≤ t₂ * c := mul_nonneg ht₂.1 hc.le
+      exact (mul_eq_zero.mp (le_antisymm hle hge)).resolve_right hc.ne'
+    have ht₁1 : t₁ = 1 := by rw [ht_eq, ht₂0]; ring
+    rw [← hxj, ht₁1, one_smul, s.waypoint_succ π j]
+  · rintro rfl
+    refine ⟨⟨1, ⟨by norm_num, le_rfl⟩, ?_⟩, ⟨0, ⟨le_rfl, by norm_num⟩, ?_⟩⟩
+    · dsimp only; rw [s.waypoint_succ_sub π j, one_smul, s.waypoint_succ π j]
+    · dsimp only; rw [zero_smul, add_zero, hjoin]
+
+/-- Remark 2.6 (same-direction consecutive steps): if two cyclically consecutive steps point in the
+same direction (`s_{π(j + 1)} = c • s_{π(j)}` modulo `n` with `c > 0`), their half-open segments are
+disjoint. -/
+theorem disjoint_halfOpenStepSeg_of_pos_smul_adj (π : Equiv.Perm (Fin n)) (j : Fin n)
+    {c : ℝ} (hc : 0 < c) (hsame : s.steps (π (finRotate n j)) = c • s.steps (π j)) :
+    Disjoint (s.halfOpenStepSeg π j) (s.halfOpenStepSeg π (finRotate n j)) := by
+  rw [Set.disjoint_iff]
+  rintro x ⟨hxj, hxk⟩
+  have hmem : x ∈ s.closedStepSeg π j ∩ s.closedStepSeg π (finRotate n j) :=
+    ⟨halfOpenSeg_subset_closedSeg _ _ hxj, halfOpenSeg_subset_closedSeg _ _ hxk⟩
+  rw [s.closedStepSeg_inter_of_pos_smul_adj π j hc hsame, Set.mem_singleton_iff] at hmem
+  subst hmem
+  have hne : s.waypoint π j.val ≠ s.waypoint π (j.val + 1) := fun h =>
+    s.nonzero (π j) (by rw [← s.waypoint_succ_sub π j, h, sub_self])
+  exact right_notMem_halfOpenSeg hne hxj
 
 end StepList
 

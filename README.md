@@ -8,6 +8,8 @@ A person walks their dog every day. Before a walk, the dog is asked for a list o
 
 For fixed $n \ge 3$, find a list of $n$ steps that maximizes the probability of earning a treat.
 
+*Formalization note:* As detailed in `paper/rwd.tex` (§1) and independently audited in [audits/README.md](audits/README.md), the walk takes place in $\mathbb{R}^2$ with home at $(0, 0)$, steps are drawn uniformly by list entry (allowing duplicate vectors), returning home is enforced by $\sum_{i=1}^n s_i = 0$, and departure and final arrival count as the two visits to home.
+
 ### Conjecture
 
 For every integer $n \ge 3$, the maximum probability of earning a treat is $2/(n-1)$, achievable by the list of steps $(s_1, s_2, \dots, s_n)$ where $s_1 = (2-n, 0)$, $s_2 = (0, 2-n)$, and $s_i = (1, 1)$ for all $3 \le i \le n$.
@@ -32,7 +34,7 @@ The repository is structured as a Lean 4 / Lake project at the root (for first-c
 ├── Rwd.lean               # Root Lean library importing all modules
 ├── Rwd/
 │   ├── Basic.lean         # Step lists, continuous walks, simplicity, treat probability
-│   ├── Equivalences.lean  # Equivalent characterizations of simplicity & backtracking
+│   ├── Equivalences.lean  # Equivalent characterizations of simplicity & collinear consecutive steps
 │   ├── Symmetries.lean    # Relabeling, GL₂(ℝ), and dihedral Dₙ invariances & quotients
 │   ├── Conjecture.lean    # Maximum attainment, MainConjecture, 2/(n-1) lower bound
 │   ├── HalfPlane.lean     # All-n upper bounds, half-plane cone, two-chain crossing lemma
@@ -53,6 +55,8 @@ The repository is structured as a Lean 4 / Lake project at the root (for first-c
 │   └── GiantStep/         # All-depth full-δ closure for bounded-spread giant-step 3-ray lists (12 modules)
 ├── paper/
 │   └── rwd.tex            # Formalization paper with Lean blueprint-style references (PDF built locally)
+├── audits/
+│   └── README.md          # Independent audits of the Lean 4 problem statement vs. informal problem
 ├── notes/
 │   ├── README.md          # Conventions for informal proofs, reviews, and scratch scripts
 │   ├── FRONTIER.md        # Live proved frontier, open targets, dead ends, and research log
@@ -63,14 +67,14 @@ The repository is structured as a Lean 4 / Lake project at the root (for first-c
 
 ## Formalization Status
 
-Every formal definition, equivalence, invariance property, lemma, proposition, and theorem proved in `paper/rwd.tex` (Sections 2–6, along with speed invariance in Remark 2.4, the backtracking obstruction of Remark 2.6, the `n ∈ {1, 2}` cases of Remark 3.2, and the `GL₂(ℝ)`-orbit of Remark 4.3) is machine-checked in Lean 4 with **zero `sorry`s**, **zero custom axioms**, and **zero warnings** under Mathlib's standard linter set (`weak.linter.mathlibStandardSet = true`). The open conjecture itself is stated as the `Prop` `Rwd.MainConjecture` and formally reduced in `Rwd.MainConjectureReduction` to `x`-separated general-position lists with `n ≥ 9`, exact closed depth `3 ≤ d ≤ ⌊4 √(n ln n)⌋`, sparse triples, and no heavy-core, conical-tail, or `K`-free `n^(1/3) (ln n)^(2/3)` three-cone obstructions. Alongside `p*(n) ≤ C n^(-2/3) (1 + ln n)^3` (`Rwd.TwoThirds.Main`) and fixed-depth `O_d(1/n)` (`Rwd.LowDepth`), the exact bound `2/(n-1)` is verified for all depth-`≤ 3` three-ray lists, polynomial unbalanced and dominant-pair three-ray families (`Rwd.ThreeRay.Synthesis`), all `(n - 3)`-parallel lists (`Rwd.DepthThree.ParallelUGeneral`), all-depth bounded-spread giant-step three-ray lists (`Rwd.GiantStep.AllDepth`), and heavy-core / conical-tail / `K`-free `n^(1/3) (ln n)^(2/3)` three-cone partitions (`Rwd.ConicalTail.*`).
+Every formal definition, equivalence, invariance property, lemma, proposition, and theorem proved in `paper/rwd.tex` (Sections 2–6, along with abstract reparametrization invariance in Remark 2.4, the collinear-step lemmas of Remark 2.6, the `n ∈ {1, 2}` cases of Remark 3.2, and the `GL₂(ℝ)`-orbit of Remark 4.3) is machine-checked in Lean 4 with **zero `sorry`s**, **zero custom axioms**, and **zero warnings** under Mathlib's standard linter set (`weak.linter.mathlibStandardSet = true`). The open conjecture itself is stated as the `Prop` `Rwd.MainConjecture` and formally reduced in `Rwd.MainConjectureReduction` to `x`-separated general-position lists with `n ≥ 9`, exact closed depth `3 ≤ d ≤ ⌊4 √(n ln n)⌋`, sparse triples, and no heavy-core, conical-tail, or `K`-free `n^(1/3) (ln n)^(2/3)` three-cone obstructions. Alongside `p*(n) ≤ C n^(-2/3) (1 + ln n)^3` (`Rwd.TwoThirds.Main`) and fixed-depth `O_d(1/n)` (`Rwd.LowDepth`), the exact bound `2/(n-1)` is verified for all depth-`≤ 3` three-ray lists, polynomial unbalanced and dominant-pair three-ray families (`Rwd.ThreeRay.Synthesis`), all `(n - 3)`-parallel lists (`Rwd.DepthThree.ParallelUGeneral`), all-depth bounded-spread giant-step three-ray lists (`Rwd.GiantStep.AllDepth`), and heavy-core / conical-tail / `K`-free `n^(1/3) (ln n)^(2/3)` three-cone partitions (`Rwd.ConicalTail.*`).
 
 | Module | Key Declarations (under `Rwd.*`) | Paper Reference | Status |
 | :--- | :--- | :--- | :--- |
-| `Rwd.Basic` | `Plane`, `StepList`, `StepList.waypoint`, `StepList.walk`, `StepList.continuous_walk`, `StepList.preimageInWalk`, `StepList.IsSimpleWalk`, `StepList.treatProb`, `StepList.isSimpleWalk_iff_reparam`, `maxTreatProb` | Definitions 2.1–2.3, Remark 2.4, Problem 2.7 (definition) | Verified |
-| `Rwd.Equivalences` | `StepList.isSimpleWalk_iff_injOn_Ico`, `StepList.isSimpleWalk_iff_isEmbedding_circleWalk`, `StepList.isSimpleWalk_iff_pairwise_disjoint_halfOpen`, `StepList.isSimpleWalk_iff_closedStepSeg_inter`, `StepList.not_isSimpleWalk_of_opposite_adj` | Proposition 2.5, Remark 2.6 (backtracking) | Verified |
+| `Rwd.Basic` | `Plane`, `StepList`, `StepList.waypoint`, `StepList.walk`, `StepList.continuous_walk`, `StepList.preimageInWalk`, `StepList.IsSimpleWalk`, `StepList.treatProb`, `StepList.isSimpleWalk_iff_reparam`, `maxTreatProb` | Definitions 2.1–2.3, Remark 2.4 (reparam. inv.), Problem 2.7 (definition) | Verified |
+| `Rwd.Equivalences` | `StepList.isSimpleWalk_iff_injOn_Ico`, `StepList.isSimpleWalk_iff_isEmbedding_circleWalk`, `StepList.isSimpleWalk_iff_pairwise_disjoint_halfOpen`, `StepList.isSimpleWalk_iff_closedStepSeg_inter`, `StepList.closedStepSeg_inter_of_pos_smul_adj`, `StepList.disjoint_halfOpenStepSeg_of_pos_smul_adj`, `StepList.not_isSimpleWalk_of_opposite_adj` | Proposition 2.5, Remark 2.6 | Verified |
 | `Rwd.Symmetries` | `StepList.treatProb_relabel`, `StepList.treatProb_mapLinear`, `dihedralSubgroup`, `StepList.isSimpleWalk_comp_dihedral`, `card_dihedralSubgroup`, `StepList.card_cyclicOrdering`, `StepList.treatProb_eq_cyclicOrdering_ratio`, `StepList.isEmpty_one`, `StepList.treatProb_two_eq_zero` | Proposition 3.1, Remark 3.2 (`n = 1, 2`) | Verified |
-| `Rwd.Conjecture` | `conjecturedList`, `isSimpleWalk_conjecturedList_iff`, `treatProb_conjecturedList`, `isGreatest_maxTreatProb`, `two_div_sub_one_le_maxTreatProb`, `treatProb_linear_equiv_conjecturedList` | Problem 2.7 (attainment), Proposition 4.2, Remark 4.3 (linear orbit) | Verified |
+| `Rwd.Conjecture` | `conjecturedList`, `isSimpleWalk_conjecturedList_iff`, `treatProb_conjecturedList`, `isGreatest_maxTreatProb`, `two_div_sub_one_le_maxTreatProb`, `mainConjecture_iff_forall_le`, `mainConjecture_iff_conjecturedList`, `treatProb_linear_equiv_conjecturedList` | Problem 2.7 (attainment), Proposition 4.2, Remark 4.3 (linear orbit) | Verified |
 | `Rwd.Conjecture` | `MainConjecture` | Conjecture 4.1 | Open (stated) |
 | `Rwd.HalfPlane` | `StepList.treatProb_eq_zero_of_collinear`, `StepList.treatProb_le_one_sub_two_div_of_opposite`, `StepList.HasClosedHalfPlane`, `StepList.treatProb_le_of_closedHalfPlane`, `conjecturedList_hasOpenHalfPlane`, `mainConjecture_iff_not_hasClosedHalfPlane`, `StepList.HasOpenHalfPlane`, `StepList.treatProb_eq_of_openHalfPlane_generic`, `StepList.not_isSimpleWalk_of_twoChain_cross` | Proposition 5.1, Theorems 5.2–5.3, Lemma 5.4 | Verified |
 | `Rwd.DepthTwo` | `StepList.exists_pos_isSimpleWalk_of_close`, `StepList.exists_pos_treatProb_le_of_close`, `StepList.HasClosedDepthTwo`, `StepList.HasClosedHalfPlane.hasClosedDepthTwo`, `StepList.hasClosedDepthTwo_relabel`, `StepList.hasClosedDepthTwo_mapLinear`, `StepList.treatProb_le_of_closedDepthTwo`, `mainConjecture_iff_not_hasClosedDepthTwo` | Proposition 5.7, Theorem 5.8 | Verified |
@@ -185,4 +189,4 @@ For ongoing mathematical exploration, open targets, and known barriers/dead ends
 
 ## Credits
 
-The Lean 4 formalization, mathematical proofs, and companion LaTeX paper in this repository were developed with the assistance of **Gemini 4 Neon**, **OpenAI GPT-6.2 Astra**, **OpenAI GPT-6.2 Sol**, and **OpenAI GPT-6.1 Sol**.
+The Lean 4 formalization, mathematical proofs, problem-statement audits, and companion LaTeX paper in this repository were developed with the assistance of **Claude Opus 5.5**, **Gemini 4 Carbon**, **Gemini 4 Neon**, **GPT-6.1 Sol**, **GPT-6.2 Astra**, and **GPT-6.2 Sol**.

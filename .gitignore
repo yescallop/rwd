@@ -44,3 +44,6 @@ __pycache__/
 *.swp
 *.swo
 .DS_Store
+
+# Local scratch directory for untracked files
+/scratch/

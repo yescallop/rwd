@@ -74,7 +74,7 @@ Maintain a strict boundary between two zones:
 ## 7. Git Commit & Attribution Conventions
 
 - Write concise, descriptive commit messages.
-- Credit each AI model that meaningfully assisted a commit with a separate `Assisted-by` Git trailer. Use its exact model name, including the version and variant, as recorded in the session metadata. Verify the name before committing. List new trunk-contributing models concisely in `README.md` Credits.
+- Credit each AI model that meaningfully assisted a commit with a separate `Assisted-by` Git trailer. Use its exact model name without a vendor prefix (including version and variant, e.g., `Claude Opus 5.5`, `Gemini 4 Neon`, `GPT-6.2 Astra`), sorted case-insensitively in lexicographical order. Verify the name before committing. List all trunk-contributing models in `README.md` Credits using the same naming and lexicographical order.
   ```text
   Assisted-by: <Model Name>
   ```

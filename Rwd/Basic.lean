@@ -33,7 +33,12 @@ This file contains the core mathematical definitions for the *Problem of the Ran
 
 namespace Rwd
 
-/-- The ambient Euclidean plane `ℝ²`, represented by coordinate pairs. -/
+/-- The ambient plane `ℝ²`, represented by coordinate pairs.
+
+Note: as a product `ℝ × ℝ`, Mathlib equips `Plane` with the `ℓ∞` product norm
+`‖(x, y)‖ = max |x| |y|` rather than the Euclidean `ℓ₂` norm. All core definitions (`StepList`,
+`walk`, `IsSimpleWalk`, `treatProb`, `maxTreatProb`) are norm-free and `GL₂(ℝ)`-invariant, and the
+product topology coincides with the Euclidean topology. -/
 abbrev Plane := ℝ × ℝ
 
 /-! ### 2D determinant and linear algebra on `Plane` -/
@@ -405,7 +410,9 @@ lemma treatProb_le_one : s.treatProb ≤ 1 := by
 
 end StepList
 
-/-- The maximum achievable treat probability `p*(n)` for admissible `n`-step lists. -/
+/-- The supremum treat probability `p*(n)` over admissible `n`-step lists. For `n ≥ 3` this is an
+attained maximum (`Rwd.isGreatest_maxTreatProb`); at `n = 1`, `StepList 1` is empty so `sSup ∅ = 0`
+by Mathlib convention. -/
 noncomputable def maxTreatProb (n : ℕ) : ℝ :=
   sSup (Set.range (StepList.treatProb (n := n)))
 
