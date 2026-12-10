@@ -26,6 +26,15 @@ public import Rwd.TwoThirds.Tails
 public import Rwd.TwoThirds.AngularAlternative
 public import Rwd.TwoThirds.CoreTailDisintegration
 public import Rwd.TwoThirds.Main
+public import Rwd.TwoThirds.ChordTrap
+public import Rwd.TwoThirds.DyadicShellSplit
+public import Rwd.TwoThirds.UniversalBallot
+public import Rwd.TwoThirds.LowerHullExclusion
+public import Rwd.TwoThirds.CyclicShiftBridge
+public import Rwd.TwoThirds.HalfPlaneDepth
+public import Rwd.TwoThirds.WhitenedDrift
+public import Rwd.TwoThirds.ContractedChord
+public import Rwd.TwoThirds.CenteredBridgeCube
 public import Rwd.ThreeRay.ThreeRunExclusion
 public import Rwd.ThreeRay.Combinatorics
 public import Rwd.ThreeRay.TwoRun
@@ -45,6 +54,18 @@ public import Rwd.ThreeRay.Bound
 public import Rwd.Umlaufsatz.TurningClique
 public import Rwd.DepthThree.ParallelU
 public import Rwd.DepthThree.ParallelUGeneral
+public import Rwd.DepthThree.TallRisesComb
+public import Rwd.DepthThree.TallRisesGeom
+public import Rwd.DepthThree.TallRisesWalk
+public import Rwd.DepthThree.TallRisesAssembly
+public import Rwd.DepthThree.TallRises
+public import Rwd.DepthThree.IndividualDropModel
+public import Rwd.DepthThree.IndividualDropSep
+public import Rwd.DepthThree.IndividualDropTog
+public import Rwd.DepthThree.IndividualDropTogBounds
+public import Rwd.DepthThree.IndividualDropTypeBounds
+public import Rwd.DepthThree.IndividualDropCount
+public import Rwd.DepthThree.IndividualDrop
 public import Rwd.ThreeRay.HullSpitzer
 public import Rwd.ThreeRay.Unbalanced
 public import Rwd.ThreeRay.GeneralK
@@ -103,6 +124,22 @@ public import Rwd.GiantStep.GeneralBounds
 public import Rwd.GiantStep.GeneralClosure
 public import Rwd.GiantStep.PolylogBand
 public import Rwd.GiantStep.AllDepth
+public import Rwd.Fiber.RayCast
+public import Rwd.Fiber.PeriodicLift
+public import Rwd.Fiber.UniversalDichotomy
+public import Rwd.Fiber.NonSimpleFiber
+public import Rwd.Fiber.SignedZeroSum
+public import Rwd.Fiber.AdjacencyImplication
+public import Rwd.Fiber.NearMaxFiber
+public import Rwd.ThreeRay.AdjacentSplit
+public import Rwd.ThreeRay.MinStepSandwich
+public import Rwd.ThreeRay.RunSlot
+public import Rwd.ThreeRay.CircleArc
+public import Rwd.ThreeRay.XRay3H
+public import Rwd.DepthThree.MarkedRayFiber
+public import Rwd.DepthThree.PluckerReciprocity
+public import Rwd.DepthThree.ConeFailFiber
+public import Rwd.DepthThree.ReflexConservation
 
 /-!
 # The Problem of the Randomly Walked Dog
@@ -147,24 +184,37 @@ Walked Dog*:
   `det2 u v`, including supporting cuts) via elementary finite-segment ray parity on the
   periodic lift, together with the polygonal-block corollary using actual individual flanks.
 * `Rwd.TwoThirds.*`: finite 2D minimax Spitzer identity (`MinimaxSpitzer`), centered planar bridge
-  persistence (`CenteredBridge`), protected-corner assignments (`ProtectedCorner`), five-term
-  optimization and affine corner capture (`Assembly`), flagged-flank and empty-gap tails (`Tails`),
-  angular sweep (`AngularAlternative`), weak-composition disintegration (`CoreTailDisintegration`),
-  and the unconditional `O(n^(-2/3) (1 + log n)^3)` upper bound (`Main`).
+  persistence (`CenteredBridge`, `CenteredBridgeCube`: `O((1 + log K)^3 / |G|)`), protected-corner
+  assignments (`ProtectedCorner`), five-term optimization and affine corner capture (`Assembly`),
+  flagged-flank and empty-gap tails (`Tails`), angular sweep (`AngularAlternative`),
+  weak-composition disintegration (`CoreTailDisintegration`), contracted supporting-chord and
+  unconditional `O(n^(-2/3) (1 + log n)^2)` upper bound (`Main`, `ContractedChord`,
+  `CenteredBridgeCube`), plus supporting-chord, dyadic-shell, ballot, lower-hull, cyclic-shift,
+  half-plane, and whitened-drift building blocks (`ChordTrap`, `DyadicShellSplit`,
+  `UniversalBallot`, `LowerHullExclusion`, `CyclicShiftBridge`, `HalfPlaneDepth`, `WhitenedDrift`).
 * `Rwd.Umlaufsatz.*`: simple polygon turning angles (`PolygonTurning`), ear-cut and lex-min chord
   splitting (`PolygonUmlaufsatz`, `EarCut`, `DiagSplit`, `Induction`), the discrete Hopf Umlaufsatz
   (`Main`: `SimplePoly.turningSum_eq_pm_two_pi`), and the universal turning-number clique dichotomy
   (`TurningClique`).
-* `Rwd.DepthThree.*`: unconditional exact `2/(n-1)` confirmation for all `(n - 3)`-parallel step
-  lists (`ParallelU`, `ParallelUGeneral`, all `n ≥ 4` with `3` arbitrary remaining planar steps).
+* `Rwd.DepthThree.*`: unconditional exact `2/(n-1)` confirmations for all `(n - 3)`-parallel step
+  lists (`ParallelU`, `ParallelUGeneral`, all `n ≥ 4`), all-`n` arbitrary-direction tall-rise
+  depth-3 lists (`TallRises*`), and the strictly stronger all-`n` arbitrary-direction
+  individual-drop depth-3 lists (`IndividualDrop*`), plus marked-ray deletion-fiber, Plücker
+  reciprocity, Whitney-parity cone-failure, and reflex-coverage conservation identities
+  (`MarkedRayFiber`, `PluckerReciprocity`, `ConeFailFiber`, `ReflexConservation`).
+* `Rwd.Fiber.*`: JCT-free all-depth general planar fiber theorems via horizontal ray-casting on the
+  periodic lift (`RayCast`, `PeriodicLift`, `UniversalDichotomy`, `NonSimpleFiber`,
+  `SignedZeroSum`, `AdjacencyImplication`, `NearMaxFiber`).
 * `Rwd.ThreeRay.*`: compensated paired insertion and fiber bounds (`ThreeRunExclusion`..`Bound`),
   exact convex-hull Spitzer law (`HullSpitzer`), complete unconditional depth-`≤ 3` three-ray
   closure (`Unbalanced`), polynomial unbalanced general-`k` closure (`GeneralK`, `GeneralKPoly`),
   triple sparsity (`TripleSparsity`), dominant-pair and multi-tiny-`C` exact closures
   (`DominantPair*`, `ConeDominantPair`, `MultiTinyC*`), unified master closure (`Synthesis`),
   `K`-free `n^{1/3} (log n)^{2/3}` closure (`UpperBoundedPolyBand`), hexagonal order (`HexOrder`),
-  circular arc duality (`CircleCount`), and discrete Karamata / giant-`C` tournament
-  (`GiantCTournament`).
+  circular arc duality (`CircleCount`), discrete Karamata / giant-`C` tournament
+  (`GiantCTournament`), and general adjacent-split, minimum-step sandwich, run-slot, circle-arc
+  Vandermonde, and 1D `3H` extremum-locking tools (`AdjacentSplit`, `MinStepSandwich`, `RunSlot`,
+  `CircleArc`, `XRay3H`).
 * `Rwd.ConicalTail.*`: subpermutation disintegration, cut-and-insert size-bias coupling, heavy-core
   robust-triple closure (`DeterministicMarkovCore*`, `ThreeConeHeavyCore`), cone-gap and
   cone-complement multi-gap/sub-gap bounds (`ConeGap*`, `ConeComplement*`), exact `x`-separated
