@@ -1,3 +1,15 @@
+# Settled: the exact probability for all planar step lists
+
+**Lean-verified on 2026-12-11:** `Rwd.mainConjecture : Rwd.MainConjecture`.
+For every `n ≥ 3`, `maxTreatProb n = 2 / ((n : ℝ) - 1)`.
+No general-position, depth, or distinct-vector assumptions. The proof is exported
+by `import Rwd`; [proof and module map](2026-12-11/001-main-conjecture-positive-bracketing.md).
+
+The frontier below is retained as the **historical state before settlement**.
+Its previously open cases are now covered by the general theorem.
+
+---
+
 # Research Frontier
 
 `Rwd.MainConjecture` asks whether $p^*(n)=2/(n-1)$ for every $n\ge3$.
@@ -32,6 +44,13 @@ their scope.
 | Heavy-core, linear-$K$ conical-tail, and $K$-free $n^{1/3}(\ln n)^{2/3}$ three-cone / three-ray partitions | Exact $p(s)\le2/(n-1)$ under heavy robust-triple core, linear-$K$ conical tail, and lower-bound-free outlier-tolerant upper-bounded $n^{1/3}(\ln n)^{2/3}$ three-cone/three-ray bands | [ConicalTail](../Rwd/ConicalTail/GeneralConicalTailLinear.lean), [ThreeCone](../Rwd/ConicalTail/ThreeConeUpperBoundedLinear.lean), [Outlier](../Rwd/ConicalTail/ThreeConeOutlierLinear.lean), [ThreeRayPolyBand](../Rwd/ThreeRay/UpperBoundedPolyBand.lean) |
 | All planar lists, arbitrary depth (JCT-free fiber & absorption toolkits) | Universal planar fiber dichotomy ($f_x\le n-2$; $=2$ if both extrema simple), sharp non-simple fiber ($f_x=n-2\implies g_x=n-1$), signed distance-$(m-1)$ zero-sum ($\sum I_{\mathbb{Z}}=0$), adjacency implication, near-max outer-stretch exclusion; plus marked-ray deletion-fiber, Plücker reciprocity, Whitney-parity cone-failure, and reflex-coverage conservation identities | [Rwd/Fiber/](../Rwd/Fiber/UniversalDichotomy.lean), [NonSimpleFiber](../Rwd/Fiber/NonSimpleFiber.lean), [SignedZeroSum](../Rwd/Fiber/SignedZeroSum.lean), [AdjacencyImplication](../Rwd/Fiber/AdjacencyImplication.lean), [NearMaxFiber](../Rwd/Fiber/NearMaxFiber.lean), [MarkedRayFiber](../Rwd/DepthThree/MarkedRayFiber.lean), [PluckerReciprocity](../Rwd/DepthThree/PluckerReciprocity.lean), [ConeFailFiber](../Rwd/DepthThree/ConeFailFiber.lean), [ReflexConservation](../Rwd/DepthThree/ReflexConservation.lean) |
 | Planar / three-ray structural reductions (arbitrary weights & depths) | Exact adjacent-split bijection (`treatProb_le_of_sum_adjPairSubset`), cyclic minimum-step sandwich lemma (`not_isSimpleWalk_of_sandwich`), exact run-slot reduction, circle-arc Vandermonde reduction (`treatProb_le_of_circleArc_vandermonde`), and 1D `3H` triple-extremum locking | [AdjacentSplit](../Rwd/ThreeRay/AdjacentSplit.lean), [MinStepSandwich](../Rwd/ThreeRay/MinStepSandwich.lean), [RunSlot](../Rwd/ThreeRay/RunSlot.lean), [CircleArc](../Rwd/ThreeRay/CircleArc.lean), [XRay3H](../Rwd/ThreeRay/XRay3H.lean) |
+| Planar sparse backtracking at a giant step | Under the metric and transverse nonzero-subsum conditions, $p(s) \le 2/N+2(t)_2/(N)_2-(t)_4/(N)_4$ for $N=n-1\ge4$ and $t$ retreats. At most one retreat gives the conjectured bound. | [GiantSeamBound](../Rwd/TwoThirds/GiantSeamBound.lean), [hypotheses](2026-12-10/005-wave4-seam-and-anchored-hall-audits.md) |
+| Three rays with one dominant B step | Exact upper bound $2/(n-1)$ if each original A/C weight strictly exceeds the total of B weights other than a fixed B step. Includes arbitrary ray populations and ties; no second dominant step. | [OneDominantRay](../Rwd/ThreeRay/OneDominantRay.lean) |
+| Planar random-location two-flank scan | Explicit finite exponential bound on simplicity for $n\ge10$ and $8m\le M=n-m$, counting width-qualified strict straddlers at $m$ designated centers, with the proven crowding correction. | [FlankScan](../Rwd/TwoThirds/FlankScan.lean), [full bound](2026-12-10/006-wave5-one-star-and-local-scans.md) |
+| Planar closed-slab drift at a fixed closing segment | Closed-slab bound via exact negative-longitudinal-subset counts and tied-extremum rank bands. Nonnegative residual coordinates give $p(s)\le 2/(n-1)$ with transverse ties allowed. | [ClosedSlabDrift](../Rwd/TwoThirds/ClosedSlabDrift.lean), [scope](2026-12-10/007-wave6-closed-slab-three-window-and-barriers.md) |
+| Width-free planar three-window scan | For $n\ge10$, $8m\le M=n-m$ and opposite strict longitudinal signs on the two classes, $p(s)\le\exp(-\tfrac32\sum_j r_js_j/M^2+[16+4(e^{3/2}-1)]m^2/M)$ using strict slope strata, no width test. | [ThreeWindowScan](../Rwd/TwoThirds/ThreeWindowScan.lean) |
+| Planar quantile-width seam | Explicit one-polygon probability bound from longitudinal quantiles and retreat tails, with a geometric-series correction if every nonretreat has a lower width bound. No transverse genericity. | [QuantileSeam](../Rwd/TwoThirds/QuantileSeam.lean) |
+| Width-free planar stopped scan | Full finite three-window bound at coefficient $3/2$ with actual stopped sampling and weighted crowding, not a global birthday correction. Size and depletion hypotheses apply; no formal unconditional rate improvement. | [StoppedWindowScan](../Rwd/TwoThirds/StoppedWindowScan.lean), [hypotheses](2026-12-10/008-wave7-stopped-scan-quantile-seam-and-audits.md) |
 | Unconditional upper bound | $p^*(n)\le Cn^{-2/3}(1+\ln n)^2$ for all $n\ge3$ (improving $O(n^{-2/3}(1+\ln n)^3)$ via `ContractedChord` + `CenteredBridgeCube`) | [CenteredBridgeCube](../Rwd/TwoThirds/CenteredBridgeCube.lean), [ContractedChord](../Rwd/TwoThirds/ContractedChord.lean), [TwoThirds](../Rwd/TwoThirds/Main.lean#L1069) |
 
 The upgraded [centered-bridge persistence theorem](../Rwd/TwoThirds/CenteredBridgeCube.lean)
@@ -144,6 +163,22 @@ constraints into a global proof.
 
 ## 3. Known Barriers & Dead Ends
 
+- **Wave 2 audited (informal, not Lean).** The [short-cloud count and
+  conditional full-reserve Hall test](2026-12-10/003-wave2-audited-reductions.md)
+  give a finite leading-coefficient criterion for a simultaneous marked loss,
+  not a winning-move theorem. The same note records the independently audited
+  global anchored hull-order bijection and the limitations of replacing true
+  anchors by short displacements, or of testing only predetermined pairs.
+  A separate finite 3H obstruction rules out transport preserving the
+  A-labeled, C-unlabeled projection in the specified residual destination.
+
+- **Three Wave 1 finite shortcuts.** Exact fixtures refute a per-skeleton 3H count
+  and a tail-unrestricted splice injection, one-swap charging after locally
+  cancelling orphan demand against capacity, and the short-rise Q3 implication
+  when only the four Rn hits (not the Lg premise) are required.
+  [Finite barriers](2026-12-10/002-wave1-finite-barriers.md).
+  The corresponding global statements remain open.
+
 - **General $O(\mathrm{polylog}(n)/(d^\alpha n))$ depth-decay.** Disproved for all
   $\alpha > 0$ by an explicit general-position depth-$\Theta(\sqrt{n})$ family
   achieving $p(s) \ge \frac{2e^{-2c^2}(1-o(1))}{n-1}$
@@ -221,6 +256,22 @@ constraints into a global proof.
   ([2026-12-10 archive](2026-12-10/001-one-short-rise-formalization.md)).
 
 ## 4. Lean Formalization Queue
+
+**Wave 7 (final overnight).** Verified the quantile seam and stronger stopped three-window probability bounds. The split-heavy interpolation and projection-changing 3H claims passed scoped independent mathematical audits. The six-cycle selected-face estimate and orientation-split H1 countermodel remain Stage 1. [Exact boundaries and remaining obligations](2026-12-10/008-wave7-stopped-scan-quantile-seam-and-audits.md).
+
+**Wave 6.** The finite closed-slab drift and width-free three-window probability bounds are verified. Independent audits passed the five-cycle selected-face mass on its diffuse family and the depth-three angular-only obstruction. Exact open continuations are stopped exposure, stronger insertion constraints, and $H\ge6$, not the omitted-face containment shortcut. [Wave 6 evidence and remaining gaps](2026-12-10/007-wave6-closed-slab-three-window-and-barriers.md).
+
+**Wave 5.** The all-run one-dominant three-ray theorem and the unconditioned two-flank scan are now fully formalized. Independent audits passed the width-free three-window and heterogeneous closed-slab drift estimates, without implying universal improvement. The five-cycle selected-face bound and signed angular cardinality obstruction are Stage 1 pending independent review. [Precise scopes and barriers](2026-12-10/006-wave5-one-star-and-local-scans.md).
+
+**Wave 4.** The finite giant-seam bound is verified. The filtered Hall transfer and genuine four-face mass on the specified diffuse family passed independent mathematical audits, not formal verification. [Wave 4 scope](2026-12-10/005-wave4-seam-and-anchored-hall-audits.md).
+
+**Wave 3 additions.** [ShortCloudNewton](../Rwd/DepthThree/ShortCloudNewton.lean)
+and [HullCycleCuts](../Rwd/ThreeRay/HullCycleCuts.lean) verify the bounded
+histogram and ordered-cycle kernels respectively, not their complete geometric
+probability applications. The audited one-dominant three-ray theorem, general
+two-sided scan and finite giant-seam bound are now formalization priorities.
+[Exact scopes and remaining obligations](2026-12-10/004-wave3-integrated-kernels-and-audits.md).
+
 
 1. **General depth-three closure (beyond individual-drop).**
    With both tall-rise ([TallRises](../Rwd/DepthThree/TallRises.lean)) and all-$n$ individual-drop
