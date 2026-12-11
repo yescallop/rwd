@@ -17,8 +17,8 @@ For every integer $n \ge 3$, the maximum probability of earning a treat is $2/(n
 ---
 
 **Solved.** Lean proves that the maximum treat probability is $2/(n-1)$
-for every $n \ge 3$. See [Formalization Status](#formalization-status) for
-the theorem and proof outline.
+for every $n \ge 3$. Download the [latest verified PDF](https://github.com/yescallop/rwd/releases/latest/download/rwd.pdf)
+or see [Formalization Status](#formalization-status) for the theorem and proof outline.
 
 ## Repository Structure
 
@@ -147,19 +147,24 @@ when preserving the Mathlib cache.
 
 ### Reusing a Published Lean Build
 
-For an exact commit with a Linux x86-64 snapshot, fetch the precompiled Mathlib
-cache as above and run:
+For a tagged release (e.g. `v1.0.0`) or commit with a Linux x86-64 build archive,
+fetch the precompiled Mathlib cache as above and run:
 
 ```bash
 bash scripts/restore_lean_cache.sh
 ```
 
-The script verifies the snapshot checksum and checks that Lake can use the build.
-If no compatible snapshot is available, run the full verification gate with the
-precompiled Mathlib cache in place. To prepare a release snapshot locally, run
-`bash scripts/publish_snapshot.sh --prepare /tmp/rwd-snapshot`. The separate
-`--publish` mode publishes a GitHub prerelease for the pushed commit and
-requires GitHub CLI authentication. Both modes run the full verification gate.
+The script resolves any matching `v*` release tag on `HEAD` (falling back to
+`snapshot-<commit>`), verifies the SHA-256 checksum, and checks that Lake can
+use the build. If no compatible archive is available, run the full verification
+gate with the precompiled Mathlib cache in place.
+
+To package release assets locally, run
+`bash scripts/publish_snapshot.sh --prepare /tmp/rwd-release`. To publish to
+GitHub (requiring GitHub CLI authentication and a pushed commit), use
+`--release vX.Y.Z` for an annotated full release (`--latest`) or `--publish`
+for a commit-keyed prerelease (`snapshot-<commit>`). All modes run the full
+verification gate.
 
 For the remaining mathematical questions and dated research notes, see
 [`notes/FRONTIER.md`](notes/FRONTIER.md) and [`AGENTS.md`](AGENTS.md).
