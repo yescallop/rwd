@@ -1,28 +1,19 @@
 /-
 Copyright (c) 2026 Randomly Walked Dog contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Gemini 4 Neon
+Authors: Randomly Walked Dog contributors
 -/
 module
 
 public import Rwd.Basic
 
 /-!
-# Elementary Signed Horizontal Ray-Casting on a Strip
+# Elementary signed ray counts
 
-This module develops a completely elementary (Jordan-Curve-Theorem-free, topology-free) signed
-horizontal ray-casting invariant `chainWind` for polygonal chains in `ℝ²`:
-
-1. `segCross0 p q : ℤ` counts the signed crossing of the oriented segment `[p, q]` with the open
-   positive `x`-axis `(0, +∞) × {0}` using the half-open `y`-interval convention `[0, +∞)`.
-2. `segCross0_triangle` proves `segCross0 p q + segCross0 q r + segCross0 r p = 0` whenever `0`
-   does not lie in the closed triangle `conv{p, q, r}`.
-3. `edgeWind_sub_eq` proves the exact coboundary identity
-   `edgeWind u v b - edgeWind u v a = segCross0 (v - a) (v - b) - segCross0 (u - a) (u - b)`
-   whenever the closed segments `[a, b]` and `[u, v]` are disjoint.
-4. `chainWind_eq_of_strip` deduces that for any polygonal chain `V₀, …, V_L` whose endpoints lie
-   outside an open horizontal strip `ℝ × (y_min, y_max)`, `chainWind V a = chainWind V b` for any
-   segment `[a, b]` inside the strip that is disjoint from the chain.
+Signed half-open crossings compute polygonal winding without turning angles.
+A positive triangle contributes nonnegative flux, and contributes one at a
+strict interior point. The edge coboundary controls displacement through a
+segment disjoint from the boundary.
 -/
 
 @[expose] public section
@@ -296,36 +287,167 @@ theorem chainWind_sub_eq {V : ℕ → Plane} {L : ℕ} {a b : Plane}
     simp only [chainWind, Finset.sum_range_succ] at hprev ⊢
     omega
 
-/-- **Strip Invariance**: if `a, b` lie in the open strip `y_min < y < y_max`, the chain endpoints
-`V 0` and `V L` lie outside `(y_min, y_max)`, and `[a, b]` is disjoint from every edge of the
-chain, then `chainWind V L b = chainWind V L a`. -/
-theorem chainWind_eq_of_strip {V : ℕ → Plane} {L : ℕ} {a b : Plane} {yMin yMax : ℝ}
-    (ha : yMin < a.2 ∧ a.2 < yMax) (hb : yMin < b.2 ∧ b.2 < yMax)
-    (hV0 : (V 0).2 ≤ yMin ∨ yMax ≤ (V 0).2)
-    (hVL : (V L).2 ≤ yMin ∨ yMax ≤ (V L).2)
-    (hdisj : ∀ i < L, Disjoint (closedSeg a b) (closedSeg (V i) (V (i + 1)))) :
-    chainWind V L b = chainWind V L a := by
-  have hdiff := chainWind_sub_eq hdisj
-  have hz : ∀ w : Plane, w.2 ≤ yMin ∨ yMax ≤ w.2 → segCross0 (w - a) (w - b) = 0 := by
-    rintro w (hw | hw)
-    · exact segCross0_eq_zero_of_le _ _ (by simp; linarith) (by simp; linarith)
-    · exact segCross0_eq_zero_of_pos _ _ (by simp; linarith) (by simp; linarith)
-  rw [hz (V L) hVL, hz (V 0) hV0, sub_self] at hdiff
-  omega
-
-/-- **Chain Crossing Criterion**: if `a, b` lie in `(yMin, yMax)`, the chain endpoints `V 0, V L`
-lie outside `(yMin, yMax)`, and `chainWind V L a ≠ chainWind V L b`, then `[a, b]` intersects
-some edge `[V i, V (i + 1)]` of the chain. -/
-theorem exists_inter_of_chainWind_ne {V : ℕ → Plane} {L : ℕ} {a b : Plane} {yMin yMax : ℝ}
-    (ha : yMin < a.2 ∧ a.2 < yMax) (hb : yMin < b.2 ∧ b.2 < yMax)
-    (hV0 : (V 0).2 ≤ yMin ∨ yMax ≤ (V 0).2)
-    (hVL : (V L).2 ≤ yMin ∨ yMax ≤ (V L).2)
-    (hne : chainWind V L a ≠ chainWind V L b) :
-    ∃ i < L, ¬ Disjoint (closedSeg a b) (closedSeg (V i) (V (i + 1))) := by
-  by_contra hall
-  push Not at hall
-  exact hne (chainWind_eq_of_strip ha hb hV0 hVL hall).symm
-
 end Fiber
+
+end Rwd
+
+namespace Rwd.Fiber
+
+private lemma tri_nonneg_one_low {a b c : Plane}
+    (h : 0 < det2 (b - a) (c - a)) (ha : a.2 ≤ 0) (hb : 0 < b.2) (hc : 0 < c.2) :
+    0 ≤ segCross0 a b + segCross0 b c + segCross0 c a := by
+  rw [segCross0_eq_zero_of_pos _ _ hb hc, add_zero, segCross0_neg a c]
+  have hsign (hc' : 0 < det2 a c) : 0 < det2 a b := by
+    have heq : det2 a b * (c.2 - a.2) - det2 a c * (b.2 - a.2) =
+        -a.2 * det2 (b - a) (c - a) := by
+      simp [det2]
+      ring
+    have hR := mul_nonneg (neg_nonneg.mpr ha) h.le
+    have hL := mul_pos hc' (sub_pos.mpr (ha.trans_lt hb))
+    by_contra! hh
+    have hU := mul_nonpos_of_nonpos_of_nonneg hh (sub_nonneg.mpr (ha.trans hc.le))
+    linarith
+  by_cases hca : 0 < det2 a c
+  · simp [segCross0, ha, hb, hc, hca, hsign hca]
+  · by_cases hab : 0 < det2 a b <;> simp [segCross0, ha, hb, hc, hca, hab, not_lt.mpr ha]
+
+private lemma tri_nonneg_two_low {a b c : Plane}
+    (h : 0 < det2 (b - a) (c - a)) (ha : a.2 ≤ 0) (hb : b.2 ≤ 0) (hc : 0 < c.2) :
+    0 ≤ segCross0 a b + segCross0 b c + segCross0 c a := by
+  rw [segCross0_eq_zero_of_le _ _ ha hb, zero_add, segCross0_neg a c]
+  have hsign (hc' : 0 < det2 a c) : 0 < det2 b c := by
+    have heq : det2 b c * (c.2 - a.2) - det2 a c * (c.2 - b.2) =
+        c.2 * det2 (b - a) (c - a) := by
+      simp [det2]
+      ring
+    have hR := mul_pos hc h
+    have hL := mul_pos hc' (sub_pos.mpr (hb.trans_lt hc))
+    by_contra! hh
+    have hU := mul_nonpos_of_nonpos_of_nonneg hh (sub_nonneg.mpr (ha.trans hc.le))
+    linarith
+  by_cases hca : 0 < det2 a c
+  · simp [segCross0, ha, hb, hc, hca, hsign hca]
+  · by_cases hbc : 0 < det2 b c <;>
+      simp [segCross0, ha, hb, hc, hca, hbc, not_lt.mpr ha, not_lt.mpr hb]
+
+private lemma tri_orient_cyc (a b c : Plane) :
+    det2 (c - b) (a - b) = det2 (b - a) (c - a) := by
+  simp [det2]
+  ring
+
+/-- A positive triangle contributes nonnegative winding, even when the ray is tied
+at a vertex or its origin lies on the triangle boundary. -/
+theorem segCross0_tri_nonneg {a b c : Plane} (h : 0 < det2 (b - a) (c - a)) :
+    0 ≤ segCross0 a b + segCross0 b c + segCross0 c a := by
+  have h₁ : 0 < det2 (c - b) (a - b) := (tri_orient_cyc a b c).symm ▸ h
+  have h₂ : 0 < det2 (a - c) (b - c) := (tri_orient_cyc b c a).symm ▸ h₁
+  by_cases ha : a.2 ≤ 0 <;> by_cases hb : b.2 ≤ 0 <;> by_cases hc : c.2 ≤ 0
+  · simp [segCross0_eq_zero_of_le, ha, hb, hc]
+  · exact tri_nonneg_two_low h ha hb (not_le.mp hc)
+  · have hh := tri_nonneg_two_low h₂ hc ha (not_le.mp hb)
+    omega
+  · exact tri_nonneg_one_low h ha (not_le.mp hb) (not_le.mp hc)
+  · have hh := tri_nonneg_two_low h₁ hb hc (not_le.mp ha)
+    omega
+  · have hh := tri_nonneg_one_low h₁ hb (not_le.mp hc) (not_le.mp ha)
+    omega
+  · have hh := tri_nonneg_one_low h₂ hc (not_le.mp ha) (not_le.mp hb)
+    omega
+  · have ha' := not_le.mp ha
+    have hb' := not_le.mp hb
+    have hc' := not_le.mp hc
+    simp [segCross0_eq_zero_of_pos, ha', hb', hc']
+
+/-- If the origin is strictly to the left of every directed side, the signed winding is one. -/
+theorem segCross0_tri_pos {a b c : Plane}
+    (hab : 0 < det2 a b) (hbc : 0 < det2 b c) (hca : 0 < det2 c a) :
+    segCross0 a b + segCross0 b c + segCross0 c a = 1 := by
+  have hspan := congrArg Prod.snd (det2_plucker a b c)
+  simp only [Prod.snd_add, Prod.smul_snd, smul_eq_mul, Prod.snd_zero] at hspan
+  have hab' := not_lt_of_ge hab.le
+  have hbc' := not_lt_of_ge hbc.le
+  have hca' := not_lt_of_ge hca.le
+  by_cases ha : a.2 ≤ 0 <;> by_cases hb : b.2 ≤ 0 <;> by_cases hc : c.2 ≤ 0
+  all_goals
+    simp [segCross0, ha, hb, hc, hab, hbc, hca, hab', hbc', hca',
+      not_lt_of_ge, not_le.mp]
+  · have hA := mul_nonpos_of_nonneg_of_nonpos hbc.le ha
+    have hB := mul_nonpos_of_nonneg_of_nonpos hca.le hb
+    have hC := mul_nonpos_of_nonneg_of_nonpos hab.le hc
+    have ha0 : a.2 = 0 := by
+      by_contra! hh
+      have hh' := mul_neg_of_pos_of_neg hbc (lt_of_le_of_ne ha hh)
+      linarith
+    have hb0 : b.2 = 0 := by
+      by_contra! hh
+      have hh' := mul_neg_of_pos_of_neg hca (lt_of_le_of_ne hb hh)
+      linarith
+    simp [det2, ha0, hb0] at hab
+  · have ha' := mul_pos hbc (not_le.mp ha)
+    have hb' := mul_pos hca (not_le.mp hb)
+    have hc' := mul_pos hab (not_le.mp hc)
+    linarith
+
+/-- A segment in the closed left half-plane has no crossing of the strictly positive ray. -/
+theorem segCross0_eq_zero_of_fst_nonpos {a b : Plane}
+    (ha : a.1 ≤ 0) (hb : b.1 ≤ 0) : segCross0 a b = 0 := by
+  have hdet {u v : Plane} (hu : u.1 ≤ 0) (hv : v.1 ≤ 0) (hu₂ : u.2 ≤ 0) (hv₂ : 0 < v.2) :
+      det2 u v ≤ 0 := by
+    unfold det2
+    have h₁ := mul_nonpos_of_nonpos_of_nonneg hu hv₂.le
+    have h₂ := mul_nonneg_of_nonpos_of_nonpos hu₂ hv
+    linarith
+  unfold segCross0
+  split
+  · rename_i h
+    exact (not_lt_of_ge (hdet ha hb h.1 h.2.1) h.2.2).elim
+  · split
+    · rename_i h
+      have h' := hdet hb ha h.1 h.2.1
+      rw [det2_swap] at h'
+      linarith [h.2.2]
+    · rfl
+
+end Rwd.Fiber
+
+namespace Rwd
+
+open Filter Set
+open scoped Topology
+
+/-- A point slightly toward o from the midpoint of edge c→a lies on the strict
+left of every edge of the positive triangle a→b→c→a, if o is to the left of c→a. -/
+theorem exists_ear_probe {a b c o : Plane} (h : 0 < det2 (b - a) (c - a))
+    (ho : 0 < det2 (a - c) (o - c)) :
+    ∃ t : ℝ, 0 < t ∧ t < 1 ∧
+      let q := t • o + (1 - t) • ((1 / 2 : ℝ) • (a + c))
+      (0 < det2 (b - a) (q - a)) ∧ (0 < det2 (c - b) (q - b)) ∧
+        (0 < det2 (a - c) (q - c)) := by
+  let Q (t : ℝ) := t • o + (1 - t) • ((1 / 2 : ℝ) • (a + c))
+  let f (t : ℝ) := det2 (b - a) (Q t - a)
+  let g (t : ℝ) := det2 (c - b) (Q t - b)
+  have hf : Continuous f := by unfold f Q det2; fun_prop
+  have hg : Continuous g := by unfold g Q det2; fun_prop
+  have hf0 : f 0 = det2 (b - a) (c - a) / 2 := by
+    simp [f, Q, det2, smul_eq_mul]
+    ring
+  have hg0 : g 0 = det2 (b - a) (c - a) / 2 := by
+    simp [g, Q, det2, smul_eq_mul]
+    ring
+  have hf' : ∀ᶠ t in 𝓝 (0 : ℝ), 0 < f t := hf.continuousAt.eventually
+    (Ioi_mem_nhds (by rw [hf0]; linarith))
+  have hg' : ∀ᶠ t in 𝓝 (0 : ℝ), 0 < g t := hg.continuousAt.eventually
+    (Ioi_mem_nhds (by rw [hg0]; linarith))
+  have h1 : ∀ᶠ t in 𝓝 (0 : ℝ), t < 1 := Iio_mem_nhds (by norm_num)
+  have h0 : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < t := self_mem_nhdsWithin
+  obtain ⟨t, ht, ht1, hft, hgt⟩ :=
+    (h0.and ((h1.and (hf'.and hg')).filter_mono nhdsWithin_le_nhds)).exists
+  refine ⟨t, ht, ht1, hft, hgt, ?_⟩
+  change 0 < det2 (a - c) (Q t - c)
+  have hlin : det2 (a - c) (Q t - c) = t * det2 (a - c) (o - c) := by
+    simp [Q, det2, smul_eq_mul]
+    ring
+  rw [hlin]
+  exact mul_pos ht ho
 
 end Rwd

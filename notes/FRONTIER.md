@@ -3,9 +3,16 @@
 **Lean-verified on 2026-12-11:** `Rwd.mainConjecture : Rwd.MainConjecture`.
 For every `n ≥ 3`, `maxTreatProb n = 2 / ((n : ℝ) - 1)`.
 No general-position, depth, or distinct-vector assumptions. The proof is exported
-by `import Rwd`; [proof and module map](2026-12-11/001-main-conjecture-positive-bracketing.md).
+by `import Rwd` in a pruned 17-file (8,510-line) purely algebraic Lean library
+retaining the four byte-for-byte audited core files, the 3,977-line ray-winding
+and characteristic-2 Lie-bracket proof spine, and five compact maximizer-support
+modules; see [initial settlement (`2341f69`)](2026-12-11/001-main-conjecture-positive-bracketing.md)
+and [Phase 1 compact pruning](2026-12-11/002-phase1-compact-proof-pruning.md).
+Phase 2 (`paper/rwd.tex`, `README.md`, `AGENTS.md`, and `scripts/check.py` synchronization)
+is pending.
 
-The frontier below is retained as the **historical state before settlement**.
+The frontier below is retained as the **historical state before settlement**
+(its superseded partial-bound Lean modules are preserved in Git history at `2341f69`).
 Its previously open cases are now covered by the general theorem.
 
 ---

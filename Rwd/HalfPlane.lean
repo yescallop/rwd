@@ -8,27 +8,15 @@ module
 public import Mathlib.Topology.Order.IntermediateValue
 public import Rwd.Conjecture
 
-/-!
-# General Upper Bounds, Half-Plane Regime, and Crossing Obstructions
+import Rwd.MainLie.Main
 
-This file establishes general structural results valid for all `n ≥ 3`:
-* Collinear degeneration (`StepList.treatProb_eq_zero_of_collinear`): if all steps are collinear
-  (`n ≥ 2`), then `p(s) = 0`.
-* Opposite-pair obstruction (`StepList.treatProb_le_one_sub_two_div_of_opposite`): if two distinct
-  steps point in opposite directions (`n ≥ 3`), then `p(s) ≤ 1 - 2 / (n - 1)`.
-* Closed Half-Plane / Cycle Lemma Bound (`StepList.treatProb_le_of_closedHalfPlane`): if some step
-  `s_k` is separated from all other steps by a line through the origin (`ℓ(s_k) > 0` and
-  `ℓ(s_j) ≤ 0` for all `j ≠ k`, i.e., Tukey depth `1`), then `p(s) ≤ 2 / (n - 1)`.
-  In particular, `conjecturedList n hn` lies in the open half-plane cone
-  (`conjecturedList_hasOpenHalfPlane`), showing it is a local maximizer for every `n ≥ 3`, and
-  reducing `MainConjecture` to step lists of Tukey depth `≥ 2`
-  (`mainConjecture_iff_not_hasClosedHalfPlane`).
-* Full-Dimensional Open Cone of Maximizers (`StepList.treatProb_eq_of_openHalfPlane_generic`): if
-  `ℓ(s_k) > 0`, `ℓ(s_j) < 0` for all `j ≠ k`, and `det2 (s_k) (∑_{j ∈ S} s_j) ≠ 0` for every
-  nonempty proper subset `S ⊂ Fin n \ {k}`, then `p(s) = 2 / (n - 1)`.
-* Monotone Two-Chain Crossing Lemma (`StepList.not_isSimpleWalk_of_twoChain_cross`): any walk
-  decomposing into a strictly descending chain, a strictly ascending chain, and a closing edge `e`
-  with an inward-crossing turnaround `det2 a_p b_1 > 0` is not simple.
+/-!
+# Half-plane configurations and crossing obstructions
+
+The half-plane predicates and explicit examples retain their independent geometric content.
+For the generic open half-plane, the cycle lemma realizes the sharp probability; the matching
+upper bound follows from the general theorem. The collinear, opposite-step, and monotone
+two-chain obstructions do not rely on upper bounds for special cases.
 -/
 
 @[expose] public section
@@ -178,33 +166,6 @@ positive under a linear functional `ℓ : ℝ² →ₗ[ℝ] ℝ` while all other
 def HasOpenHalfPlane {n : ℕ} (s : StepList n) : Prop :=
   ∃ (k : Fin n) (ℓ : Plane →ₗ[ℝ] ℝ), 0 < ℓ (s.steps k) ∧ ∀ j : Fin n, j ≠ k → ℓ (s.steps j) < 0
 
-lemma HasOpenHalfPlane.hasClosedHalfPlane {n : ℕ} {s : StepList n} (h : s.HasOpenHalfPlane) :
-    s.HasClosedHalfPlane :=
-  let ⟨k, ℓ, hk, hj⟩ := h
-  ⟨k, ℓ, hk, fun j hjk => (hj j hjk).le⟩
-
-lemma hasClosedHalfPlane_relabel {n : ℕ} (s : StepList n) (σ : Equiv.Perm (Fin n)) :
-    (s.relabel σ).HasClosedHalfPlane ↔ s.HasClosedHalfPlane := by
-  constructor
-  · rintro ⟨k, ℓ, hk, hj⟩
-    refine ⟨σ k, ℓ, hk, fun j hne => ?_⟩
-    have hne' : σ⁻¹ j ≠ k := fun h => hne (by rw [← h]; simp)
-    simpa [relabel] using hj (σ⁻¹ j) hne'
-  · rintro ⟨k, ℓ, hk, hj⟩
-    refine ⟨σ⁻¹ k, ℓ, by simpa [relabel] using hk, fun j hne => ?_⟩
-    have hne' : σ j ≠ k := fun h => hne (by rw [← h]; simp)
-    exact hj (σ j) hne'
-
-lemma hasClosedHalfPlane_mapLinear {n : ℕ} (s : StepList n) (A : Plane ≃ₗ[ℝ] Plane) :
-    (s.mapLinear A).HasClosedHalfPlane ↔ s.HasClosedHalfPlane := by
-  constructor
-  · rintro ⟨k, ℓ, hk, hj⟩
-    exact ⟨k, ℓ.comp A.toLinearMap, hk, hj⟩
-  · rintro ⟨k, ℓ, hk, hj⟩
-    refine ⟨k, ℓ.comp A.symm.toLinearMap, ?_, ?_⟩
-    · simpa [mapLinear] using hk
-    · intro j hjk; simpa [mapLinear] using hj j hjk
-
 /-! ### Cycle-lemma double counting on tail permutations -/
 
 /-- Embed a permutation of the tail `Fin m` into `Equiv.Perm (Fin (m + 1))` fixing `0`. -/
@@ -235,10 +196,6 @@ private lemma embedTail_tailOfFixZero {m : ℕ} (π : Equiv.Perm (Fin (m + 1))) 
     embedTail (tailOfFixZero π h0) = π := by
   ext x
   refine Fin.cases (by simp [h0]) (fun i => by simp [tailOfFixZero]) x
-
-private lemma tailOfFixZero_embedTail {m : ℕ} (σ : Equiv.Perm (Fin m)) :
-    tailOfFixZero (embedTail σ) (embedTail_zero σ) = σ := by
-  ext i; simp [tailOfFixZero]
 
 private lemma dihedralHom_r_mul_neg {m : ℕ} (r : Fin (m + 1)) :
     dihedralHom m (.r r) * dihedralHom m (.r (-r)) = 1 :=
@@ -420,64 +377,6 @@ private lemma det2_waypoint_embedTail_shift {m : ℕ} [NeZero m] (s : StepList (
     rw [hset, Finset.sum_union hdisj]
     linarith
 
-/-- Under the closed half-plane condition at step `0`, for any tail permutation `π = embedTail σ`,
-every point of the tail walk `γ_π([1, m + 1])` lies in the strip `0 ≤ ℓ(x) ≤ ℓ(s_0)`. -/
-private lemma linear_walk_mem_Icc {m : ℕ} (s : StepList (m + 1)) (ℓ : Plane →ₗ[ℝ] ℝ)
-    (hle : ∀ j : Fin m, ℓ (s.steps j.succ) ≤ 0) (σ : Equiv.Perm (Fin m))
-    {t : ℝ} (ht : t ∈ Set.Icc (1 : ℝ) (m + 1)) :
-    0 ≤ ℓ (s.walk (embedTail σ) t) ∧ ℓ (s.walk (embedTail σ) t) ≤ ℓ (s.steps 0) := by
-  have hwp_bounds : ∀ r : ℕ, 1 ≤ r → r ≤ m + 1 →
-      0 ≤ ℓ (s.waypoint (embedTail σ) r) ∧ ℓ (s.waypoint (embedTail σ) r) ≤ ℓ (s.steps 0) := by
-    intro r hr1 hrm
-    have hsum0 : ℓ (s.steps 0) + ∑ i : Fin m, ℓ (s.steps (σ i).succ) = 0 := by
-      have htot := congrArg ℓ s.sum_eq_zero
-      rw [map_sum, map_zero, Fin.sum_univ_succ] at htot
-      rwa [Equiv.sum_comp σ (fun i : Fin m => ℓ (s.steps i.succ))]
-    have hwp_eq : ℓ (s.waypoint (embedTail σ) r) =
-        ℓ (s.steps 0) + ∑ i ∈ Finset.univ.filter (fun i : Fin m => i.val + 1 < r),
-          ℓ (s.steps (σ i).succ) := by
-      unfold waypoint
-      rw [map_sum, Finset.sum_filter, Fin.sum_univ_succ]
-      simp only [Fin.val_zero, show 0 < r by omega, ↓reduceIte, embedTail_zero, Fin.val_succ,
-        embedTail_succ, Finset.sum_filter]
-    rw [hwp_eq]
-    constructor
-    · have hrest : ∑ i ∈ Finset.univ.filter (fun i : Fin m => ¬(i.val + 1 < r)),
-          ℓ (s.steps (σ i).succ) ≤ 0 :=
-        Finset.sum_nonpos fun i _ => hle (σ i)
-      have hsplit : (∑ i ∈ Finset.univ.filter (fun i : Fin m => i.val + 1 < r),
-            ℓ (s.steps (σ i).succ)) +
-          (∑ i ∈ Finset.univ.filter (fun i : Fin m => ¬(i.val + 1 < r)),
-            ℓ (s.steps (σ i).succ)) =
-          ∑ i : Fin m, ℓ (s.steps (σ i).succ) :=
-        Finset.sum_filter_add_sum_filter_not _ _ _
-      linarith
-    · have hpref : ∑ i ∈ Finset.univ.filter (fun i : Fin m => i.val + 1 < r),
-          ℓ (s.steps (σ i).succ) ≤ 0 :=
-        Finset.sum_nonpos fun i _ => hle (σ i)
-      linarith
-  rcases eq_or_lt_of_le ht.2 with rfl | hlt
-  · rw [show ((m : ℝ) + 1) = ((m + 1 : ℕ) : ℝ) by push_cast; rfl, s.walk_n, map_zero]
-    have h0 := (hwp_bounds 1 le_rfl (by omega)).1
-    have h1 : s.waypoint (embedTail σ) 1 = s.steps 0 := by
-      simpa using s.waypoint_succ (embedTail σ) 0
-    rw [h1] at h0
-    exact ⟨le_rfl, h0⟩
-  · have ht0 : 0 ≤ t := by linarith [ht.1]
-    have hk_lt : Nat.floor t < m + 1 := by
-      exact_mod_cast (Nat.floor_lt ht0).mpr (by exact_mod_cast hlt)
-    have hk_ge1 : 1 ≤ Nat.floor t := Nat.le_floor (by exact_mod_cast ht.1)
-    let k : Fin (m + 1) := ⟨Nat.floor t, hk_lt⟩
-    have htk : t ∈ Set.Icc (k.val : ℝ) (k.val + 1) :=
-      ⟨Nat.floor_le ht0, (Nat.lt_floor_add_one t).le⟩
-    rw [s.walk_eq_on_Icc (embedTail σ) k htk, map_add, map_smul, smul_eq_mul,
-      ← s.waypoint_succ_sub (embedTail σ) k, map_sub]
-    have hb1 := hwp_bounds k.val hk_ge1 k.isLt.le
-    have hb2 := hwp_bounds (k.val + 1) (by omega) k.isLt
-    have hu0 : 0 ≤ t - (k.val : ℝ) := by linarith [htk.1]
-    have hu1 : t - (k.val : ℝ) ≤ 1 := by linarith [htk.2]
-    constructor <;> nlinarith
-
 /-- Helper: if `f : ℝ → ℝ` is strictly increasing on each unit interval `[r, r + 1]`
 for `a ≤ r < b`, then `f` is strictly increasing on `[a, b]`. -/
 private lemma strictMonoOn_Icc_of_unit_steps {a b : ℕ} {f : ℝ → ℝ}
@@ -520,212 +419,6 @@ private lemma strictMonoOn_Icc_of_unit_steps {a b : ℕ} {f : ℝ → ℝ}
         · exact (hstep (Nat.floor y) (by omega) hfy_lt ⟨le_rfl, by linarith⟩
             ⟨Nat.floor_le hy0, (Nat.lt_floor_add_one y).le⟩ hylt).le
       exact lt_of_lt_of_le h1 (le_trans h2 h3)
-
-/-- **Closed Half-Plane Upper Bound (Cycle Lemma, all `n ≥ 3`)**: if `s ∈ 𝒜_n` has a step `s_k`
-separated from all other steps by a line through the origin (`ℓ(s_k) > 0` and `ℓ(s_j) ≤ 0` for all
-`j ≠ k`), then `p(s) ≤ 2 / (n - 1)`. -/
-theorem treatProb_le_of_closedHalfPlane {n : ℕ} (hn : 3 ≤ n) (s : StepList n)
-    (h : s.HasClosedHalfPlane) : s.treatProb ≤ 2 / ((n : ℝ) - 1) := by
-  classical
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-  have hm2 : 2 ≤ m := by omega
-  have : NeZero m := ⟨by omega⟩
-  obtain ⟨k, ℓ, hk_pos, hle⟩ := h
-  let τ : Equiv.Perm (Fin (m + 1)) := Equiv.swap 0 k
-  rw [← s.treatProb_relabel τ]
-  let s' : StepList (m + 1) := s.relabel τ
-  have h0_pos : 0 < ℓ (s'.steps 0) := by
-    change 0 < ℓ (s.steps (Equiv.swap 0 k 0))
-    simpa using hk_pos
-  have hsucc_le : ∀ j : Fin m, ℓ (s'.steps j.succ) ≤ 0 := fun j => by
-    change ℓ (s.steps (Equiv.swap 0 k j.succ)) ≤ 0
-    apply hle
-    intro heq
-    have h0 : j.succ = 0 := (Equiv.swap 0 k).injective (by simpa using heq)
-    exact Fin.succ_ne_zero j h0
-  have hshift_le : ∀ σ : Equiv.Perm (Fin m),
-      (Finset.univ.filter fun j : Fin m => s'.IsSimpleWalk (embedTail (σ * finCycle j))).card ≤
-        2 := by
-    intro σ
-    let y : Fin m → ℝ := fun r =>
-      det2 (s'.steps 0) (∑ i : Fin m with i.val < r.val, s'.steps (σ i).succ)
-    have hsimp_ext : ∀ j : Fin m, s'.IsSimpleWalk (embedTail (σ * finCycle j)) →
-        (∀ u : Fin m, u ≠ j → y j < y u) ∨ (∀ u : Fin m, u ≠ j → y u < y j) := by
-      intro j hsimp
-      let π : Equiv.Perm (Fin (m + 1)) := embedTail (σ * finCycle j)
-      have hinj : Set.InjOn (s'.walk π) (Set.Ico (0 : ℝ) ((m + 1 : ℕ) : ℝ)) :=
-        (s'.isSimpleWalk_iff_injOn_Ico (Nat.succ_pos m) π).mp hsimp
-      have hdet_ne : ∀ t : ℝ, 1 < t → t < (m : ℝ) + 1 →
-          det2 (s'.steps 0) (s'.walk π t) ≠ 0 := by
-        intro t ht1 htm hdet0
-        obtain ⟨c, hc⟩ := exists_smul_of_det2_eq_zero (s'.nonzero 0) hdet0
-        have hstrip := linear_walk_mem_Icc s' ℓ hsucc_le (σ * finCycle j) ⟨ht1.le, htm.le⟩
-        have hlc : ℓ (s'.walk π t) = c * ℓ (s'.steps 0) := by
-          rw [hc, map_smul, smul_eq_mul]
-        have hc0 : 0 ≤ c := by nlinarith
-        have hc1 : c ≤ 1 := by nlinarith
-        have hwc : s'.walk π c = s'.walk π t := by
-          rw [s'.walk_eq_on_Icc π 0 (by simpa using ⟨hc0, hc1⟩)]
-          simp [π, hc]
-        have hcmem : c ∈ Set.Ico (0 : ℝ) ((m + 1 : ℕ) : ℝ) :=
-          ⟨hc0, by push_cast; linarith⟩
-        have htmem : t ∈ Set.Ico (0 : ℝ) ((m + 1 : ℕ) : ℝ) :=
-          ⟨by linarith, by push_cast; exact htm⟩
-        have heq := hinj hcmem htmem hwc
-        linarith
-      have hg_ne : ∀ r : Fin m, 0 < r.val →
-          det2 (s'.steps 0) (s'.waypoint π (r.val + 1)) ≠ 0 := fun r hr => by
-        have h1 : (1 : ℝ) < ((r.val + 1 : ℕ) : ℝ) := by exact_mod_cast (show 1 < r.val + 1 by omega)
-        have hm' : ((r.val + 1 : ℕ) : ℝ) < (m : ℝ) + 1 := by
-          have : r.val + 1 < m + 1 := Nat.succ_lt_succ r.isLt
-          exact_mod_cast this
-        rw [← s'.walk_nat π (Nat.le_succ_of_le (Nat.succ_le_of_lt r.isLt))]
-        exact hdet_ne _ h1 hm'
-      have hsame_sign : ∀ r : ℕ, 1 ≤ r → r + 1 < m →
-          (0 < det2 (s'.steps 0) (s'.waypoint π (r + 1)) ↔
-            0 < det2 (s'.steps 0) (s'.waypoint π (r + 2))) := by
-        intro r hr1 hrm
-        let a := det2 (s'.steps 0) (s'.waypoint π (r + 1))
-        let b := det2 (s'.steps 0) (s'.waypoint π (r + 2))
-        have ha_ne : a ≠ 0 := hg_ne ⟨r, by omega⟩ (by dsimp; omega)
-        have hb_ne : b ≠ 0 := hg_ne ⟨r + 1, by omega⟩ (by dsimp; omega)
-        have hno_opp : ¬ ((a < 0 ∧ 0 < b) ∨ (0 < a ∧ b < 0)) := by
-          rintro (⟨ha, hb⟩ | ⟨ha, hb⟩)
-          · let α : ℝ := (-a) / (b - a)
-            have hα0 : 0 < α := div_pos (by linarith) (by linarith)
-            have hα1 : α < 1 := (div_lt_one (by linarith)).mpr (by linarith)
-            let idx : Fin (m + 1) := ⟨r + 1, by omega⟩
-            let t : ℝ := (idx.val : ℝ) + α
-            have htk : t ∈ Set.Icc (idx.val : ℝ) (idx.val + 1) := ⟨by linarith, by linarith⟩
-            have hw : det2 (s'.steps 0) (s'.walk π t) = 0 := by
-              rw [s'.walk_eq_on_Icc π idx htk, det2_add_right, det2_smul_right,
-                ← s'.waypoint_succ_sub π idx, det2_sub_right]
-              have hsub : t - (idx.val : ℝ) = α := by dsimp [t]; ring
-              rw [hsub]
-              change a + α * (b - a) = 0
-              dsimp [α]; field_simp [(by linarith : b - a ≠ 0)]; ring
-            have ht1 : (1 : ℝ) < t := by
-              have : (2 : ℝ) ≤ (idx.val : ℝ) := by exact_mod_cast (show 2 ≤ r + 1 by omega)
-              linarith
-            have htm : t < (m : ℝ) + 1 := by
-              have : (idx.val : ℝ) + 1 ≤ (m : ℝ) + 1 := by
-                exact_mod_cast (show r + 2 ≤ m + 1 by omega)
-              linarith
-            exact hdet_ne t ht1 htm hw
-          · let α : ℝ := a / (a - b)
-            have hα0 : 0 < α := div_pos (by linarith) (by linarith)
-            have hα1 : α < 1 := (div_lt_one (by linarith)).mpr (by linarith)
-            let idx : Fin (m + 1) := ⟨r + 1, by omega⟩
-            let t : ℝ := (idx.val : ℝ) + α
-            have htk : t ∈ Set.Icc (idx.val : ℝ) (idx.val + 1) := ⟨by linarith, by linarith⟩
-            have hw : det2 (s'.steps 0) (s'.walk π t) = 0 := by
-              rw [s'.walk_eq_on_Icc π idx htk, det2_add_right, det2_smul_right,
-                ← s'.waypoint_succ_sub π idx, det2_sub_right]
-              have hsub : t - (idx.val : ℝ) = α := by dsimp [t]; ring
-              rw [hsub]
-              change a + α * (b - a) = 0
-              dsimp [α]; field_simp [(by linarith : a - b ≠ 0)]; ring
-            have ht1 : (1 : ℝ) < t := by
-              have : (2 : ℝ) ≤ (idx.val : ℝ) := by exact_mod_cast (show 2 ≤ r + 1 by omega)
-              linarith
-            have htm : t < (m : ℝ) + 1 := by
-              have : (idx.val : ℝ) + 1 ≤ (m : ℝ) + 1 := by
-                exact_mod_cast (show r + 2 ≤ m + 1 by omega)
-              linarith
-            exact hdet_ne t ht1 htm hw
-        constructor <;> intro h1
-        · rcases lt_or_gt_of_ne hb_ne with hb | hb
-          · exact absurd (Or.inr ⟨h1, hb⟩) hno_opp
-          · exact hb
-        · rcases lt_or_gt_of_ne ha_ne with ha | ha
-          · exact absurd (Or.inl ⟨ha, h1⟩) hno_opp
-          · exact ha
-      have hconst : ∀ r : Fin m, 0 < r.val →
-          (0 < det2 (s'.steps 0) (s'.waypoint π (r.val + 1)) ↔
-            0 < det2 (s'.steps 0) (s'.waypoint π 2)) := by
-        intro r hr
-        obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le hr
-        induction d generalizing r with
-        | zero =>
-          have : r.val = 1 := by omega
-          rw [this]
-        | succ d ih =>
-          have hprev_lt : 1 + d < m := by omega
-          have hstep := hsame_sign (1 + d) (by omega) (by omega)
-          have hreq : r.val = 1 + d + 1 := by omega
-          rw [hreq, ← hstep]
-          exact ih ⟨1 + d, hprev_lt⟩ (by dsimp; omega) (by dsimp)
-      have h2_ne : det2 (s'.steps 0) (s'.waypoint π 2) ≠ 0 := hg_ne ⟨1, by omega⟩ (by dsimp; omega)
-      rcases lt_or_gt_of_ne h2_ne with h2neg | h2pos
-      · right
-        intro u huj
-        let t : Fin m := u - j
-        have ht0 : 0 < t.val := Nat.pos_of_ne_zero fun h0 =>
-          huj (sub_eq_zero.mp (Fin.ext h0))
-        have hneg : ¬ (0 < det2 (s'.steps 0) (s'.waypoint π (t.val + 1))) := by
-          rw [hconst t ht0]; linarith
-        have hlt : det2 (s'.steps 0) (s'.waypoint π (t.val + 1)) < 0 :=
-          lt_of_le_of_ne (not_lt.mp hneg) (hg_ne t ht0)
-        have hformula := det2_waypoint_embedTail_shift s' σ j t
-        rw [add_sub_cancel] at hformula
-        change det2 (s'.steps 0) (s'.waypoint π (t.val + 1)) = y u - y j at hformula
-        linarith
-      · left
-        intro u huj
-        let t : Fin m := u - j
-        have ht0 : 0 < t.val := Nat.pos_of_ne_zero fun h0 =>
-          huj (sub_eq_zero.mp (Fin.ext h0))
-        have hpos : 0 < det2 (s'.steps 0) (s'.waypoint π (t.val + 1)) :=
-          (hconst t ht0).mpr h2pos
-        have hformula := det2_waypoint_embedTail_shift s' σ j t
-        rw [add_sub_cancel] at hformula
-        change det2 (s'.steps 0) (s'.waypoint π (t.val + 1)) = y u - y j at hformula
-        linarith
-    let Smin := Finset.univ.filter fun j : Fin m => ∀ u : Fin m, u ≠ j → y j < y u
-    let Smax := Finset.univ.filter fun j : Fin m => ∀ u : Fin m, u ≠ j → y u < y j
-    have hmin_le : Smin.card ≤ 1 := Finset.card_le_one.mpr fun a ha b hb => by
-      by_contra hne
-      have h1 := (Finset.mem_filter.mp ha).2 b (Ne.symm hne)
-      have h2 := (Finset.mem_filter.mp hb).2 a hne
-      linarith
-    have hmax_le : Smax.card ≤ 1 := Finset.card_le_one.mpr fun a ha b hb => by
-      by_contra hne
-      have h1 := (Finset.mem_filter.mp ha).2 b (Ne.symm hne)
-      have h2 := (Finset.mem_filter.mp hb).2 a hne
-      linarith
-    have hsub : (Finset.univ.filter fun j : Fin m =>
-        s'.IsSimpleWalk (embedTail (σ * finCycle j))) ⊆ Smin ∪ Smax := by
-      intro j hj
-      rw [Finset.mem_union]
-      rcases hsimp_ext j (Finset.mem_filter.mp hj).2 with h1 | h2
-      · exact Or.inl (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h1⟩)
-      · exact Or.inr (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h2⟩)
-    calc
-      (Finset.univ.filter fun j : Fin m => s'.IsSimpleWalk (embedTail (σ * finCycle j))).card
-          ≤ (Smin ∪ Smax).card := Finset.card_le_card hsub
-      _ ≤ Smin.card + Smax.card := Finset.card_union_le Smin Smax
-      _ ≤ 1 + 1 := Nat.add_le_add hmin_le hmax_le
-  have hdc := mul_card_embedTail_eq_sum_shifts s'
-  have hle_nat : m * Nat.card {σ : Equiv.Perm (Fin m) // s'.IsSimpleWalk (embedTail σ)} ≤
-      2 * Nat.factorial m := by
-    rw [hdc]
-    calc
-      ∑ σ : Equiv.Perm (Fin m),
-          (Finset.univ.filter fun j : Fin m => s'.IsSimpleWalk (embedTail (σ * finCycle j))).card
-          ≤ ∑ _σ : Equiv.Perm (Fin m), 2 := Finset.sum_le_sum fun σ _ => hshift_le σ
-      _ = 2 * Nat.factorial m := by
-        rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, smul_eq_mul,
-          mul_comm]
-  rw [treatProb_eq_embedTail s']
-  have hm_pos : (0 : ℝ) < (m : ℝ) := by positivity
-  have hfac_pos : (0 : ℝ) < (Nat.factorial m : ℝ) := by positivity
-  have hle_real : (m : ℝ) * (Nat.card {σ : Equiv.Perm (Fin m) //
-      s'.IsSimpleWalk (embedTail σ)} : ℝ) ≤ 2 * (Nat.factorial m : ℝ) := by
-    exact_mod_cast hle_nat
-  have hcast : ((m + 1 : ℕ) : ℝ) - 1 = (m : ℝ) := by push_cast; ring
-  rw [hcast, div_le_div_iff₀ hfac_pos hm_pos]
-  linarith
-
 /-- **Full-Dimensional Open Cone of Maximizers (all `n ≥ 3`)**: if `s ∈ 𝒜_n` satisfies the open
 half-plane condition at step `k` (`ℓ(s_k) > 0` and `ℓ(s_j) < 0` for all `j ≠ k`) and no nonempty
 proper subset of the remaining steps sums to a multiple of `s_k`, then `p(s) = 2 / (n - 1)`. -/
@@ -743,6 +436,9 @@ theorem treatProb_eq_of_openHalfPlane_generic {n : ℕ} (hn : 3 ≤ n) (s : Step
   let τ : Equiv.Perm (Fin (m + 1)) := Equiv.swap 0 k
   rw [← s.treatProb_relabel τ]
   let s' : StepList (m + 1) := s.relabel τ
+  have h0pos : 0 < ℓ (s'.steps 0) := by
+    change 0 < ℓ (s.steps (Equiv.swap 0 k 0))
+    simpa using hk_pos
   have hsucc_neg : ∀ j : Fin m, ℓ (s'.steps j.succ) < 0 := fun j => by
     change ℓ (s.steps (Equiv.swap 0 k j.succ)) < 0
     apply hj_neg
@@ -946,8 +642,12 @@ theorem treatProb_eq_of_openHalfPlane_generic {n : ℕ} (hn : 3 ≤ n) (s : Step
       rw [hcastm] at ht₁ ht₂
       rcases le_or_gt t₁ 1 with h1le | h1gt
       · rcases le_or_gt t₂ 1 with h2le | h2gt
-        · exact s'.walk_injOn_Icc_step π 0 (by simpa using ⟨ht₁.1, h1le⟩)
-            (by simpa using ⟨ht₂.1, h2le⟩) heq
+        · have hmul (t : ℝ) (ht : t ∈ Set.Icc 0 1) :
+              ℓ (s'.walk π t) = t * ℓ (s'.steps 0) := by
+            rw [s'.walk_eq_on_Icc π 0 (by simpa using ht)]
+            simp [π, smul_eq_mul]
+          apply mul_right_cancel₀ h0pos.ne'
+          rw [← hmul t₁ ⟨ht₁.1, h1le⟩, ← hmul t₂ ⟨ht₂.1, h2le⟩, heq]
         · exfalso
           have hdet1 : det2 (s'.steps 0) (s'.walk π t₁) = 0 := by
             rw [s'.walk_eq_on_Icc π 0 (by simpa using ⟨ht₁.1, h1le⟩)]
@@ -974,8 +674,7 @@ theorem treatProb_eq_of_openHalfPlane_generic {n : ℕ} (hn : 3 ≤ n) (s : Step
       2 = ({jmin, jmax} : Finset (Fin m)).card := (Finset.card_pair hne_mm).symm
       _ ≤ _ := Finset.card_le_card hsub
   apply le_antisymm
-  · rw [s.treatProb_relabel τ]
-    exact s.treatProb_le_of_closedHalfPlane hn ⟨k, ℓ, hk_pos, fun j hjk => (hj_neg j hjk).le⟩
+  · exact mainConjecture_iff_forall_le.mp mainConjecture (m + 1) hn s'
   · have hdc := mul_card_embedTail_eq_sum_shifts s'
     have hge_nat : 2 * Nat.factorial m ≤
         m * Nat.card {σ : Equiv.Perm (Fin m) // s'.IsSimpleWalk (embedTail σ)} := by
@@ -1287,7 +986,7 @@ theorem not_isSimpleWalk_of_twoChain_cross {n : ℕ} (s : StepList n)
 
 end StepList
 
-/-! ### Corollaries for `conjecturedList` and `MainConjecture` -/
+/-! ### The explicit extremal list -/
 
 /-- For every `n ≥ 3`, the conjectured extremal list `s^(n)` satisfies the strict open half-plane
 condition (hence lies in the interior of the Tukey-depth-1 cone, making it a local maximizer of
@@ -1308,20 +1007,5 @@ theorem conjecturedList_hasOpenHalfPlane {n : ℕ} (hn : 3 ≤ n) :
       have hn3 : (3 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
       linarith
     · simp only [det2]; norm_num
-
-/-- By the Closed Half-Plane Upper Bound, `MainConjecture` is equivalent to bounding `p(s)` on
-admissible step lists of Tukey depth `≥ 2` (those with `¬ s.HasClosedHalfPlane`). -/
-theorem mainConjecture_iff_not_hasClosedHalfPlane :
-    MainConjecture ↔
-      ∀ (n : ℕ), 3 ≤ n → ∀ s : StepList n, ¬ s.HasClosedHalfPlane →
-        s.treatProb ≤ 2 / ((n : ℝ) - 1) := by
-  rw [mainConjecture_iff_forall_le]
-  constructor
-  · intro h n hn s _
-    exact h n hn s
-  · intro h n hn s
-    by_cases hhp : s.HasClosedHalfPlane
-    · exact s.treatProb_le_of_closedHalfPlane hn hhp
-    · exact h n hn s hhp
 
 end Rwd
