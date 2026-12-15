@@ -1,63 +1,62 @@
-# Research Frontier: characterizing the maximizers
+# Research Frontier: Complete Solution & Epilogue
 
-## Settled in Lean
+Both questions of the **Problem of the Randomly Walked Dog** are completely
+settled and verified in Lean 4 without `sorry`, custom axioms, or general-position
+assumptions.
 
-`import Rwd` exports [`Rwd.mainConjecture : Rwd.MainConjecture`](../Rwd/MainLie/Main.lean):
-for every $n \ge 3$, the maximum treat probability is $2/(n-1)$. The proof
-covers every admissible planar step list, with no general-position or
-distinct-vector assumptions. It uses positive dissections, signed ray crossings,
-and a factorial bound for words admitting a positive binary bracketing.
-See the [initial settlement](2026-12-11/001-main-conjecture-positive-bracketing.md)
-and the [compact proof](2026-12-11/002-phase1-compact-proof-pruning.md).
+## Settled in Lean (9 files, 1,573 lines)
 
-## Open: which step lists attain the bound?
+1. **Optimal treat probability (`Rwd.mainConjecture : Rwd.MainConjecture`)**
+   — [`Rwd/MainLie/Main.lean`](../Rwd/MainLie/Main.lean): for every $n \ge 3$,
+   the maximum treat probability over all admissible planar step lists is
+   $p^*(n) = 2 / (n - 1)$, attained by [`Rwd.conjecturedList`](../Rwd/Conjecture.lean).
+2. **Complete maximizer classification (`Rwd.StepList.treatProb_eq_maximum_iff_hasMaximizingGeometry`)**
+   — [`Rwd/MainLie/Main.lean`](../Rwd/MainLie/Main.lean): for every $n \ge 3$
+   and every admissible `s : StepList n` (allowing repeated vectors, ties, and
+   collinearities), $p(s) = 2/(n-1)$ if and only if `s.HasMaximizingGeometry`,
+   meaning one of two geometric alternatives holds:
+   - **`HasTransverseOpenHalfPlane` (the only family for $n \ne 5$):** a linear
+     functional puts one step $s_a$ strictly on one side of a line through the
+     origin and all other $n - 1$ steps strictly on the opposite side, and no
+     nonempty proper subset of the remaining steps sums to a multiple of $s_a$.
+   - **`HasStrictPentagon` ($n = 5$ only):** after relabeling, the five steps
+     form an `IsStrictAlternatingFive` list satisfying $\det(s_i, s_{i+1}) > 0$
+     and $0 < \det(s_i, s_{i+2}) < \det(s_{i+2}, s_{i+3})$ for all $i \pmod 5$
+     (exemplified by [`Rwd.integerPentagon`](../Rwd/MainLie/Main.lean)).
+     Moreover, [`StepList.Pentagon.classify`](../Rwd/MainLie/Main.lean)
+     characterizes every winning ordering of a strict pentagon: a permutation is
+     simple iff its cyclic order has an even number of diagonal ($\pm 2$) jumps.
 
-The theorem determines the optimum and verifies an explicit attaining family.
-It does not classify all maximizing lists. Relabeling and invertible linear maps
-preserve the probability, so a structural classification may use these symmetries.
+Semantic equivalence of the compacted definitions (`walk`, `IsSimpleWalk`,
+`treatProb`, `maxTreatProb`, `MainConjecture`, `HasMaximizingGeometry`) to the
+audited statements is checked by [`scripts/Reference.lean`](../scripts/Reference.lean)
+as part of `python3 scripts/check.py`. See
+[001-complete-maximizer-classification.md](2026-12-15/001-complete-maximizer-classification.md)
+and [README.md](../README.md#formalization-status) for the full module map.
 
-**Verified equality examples.**
+## Optional Follow-up Cousins (Out of Scope)
 
-- The explicit [`Rwd.conjecturedList`](../Rwd/Conjecture.lean) and its images under
-  relabeling and invertible linear maps.
-- The [generic open-half-plane family](../Rwd/HalfPlane.lean): a linear
-  functional is strictly positive on one step and strictly negative on all
-  others, and no nonempty proper subset of the other steps sums to a multiple
-  of the distinguished step.
-- The [`depthTwoPentagon`](../Rwd/SmallCases.lean), which attains $1/2$ at $n=5$
-  and fails even the closed half-plane condition.
+The original problem is complete. Natural variants that remain open for future
+curiosity include:
 
-**Research directions.**
-
-1. **Separate the two equality conditions.** With $m=n-1$, the exact criterion
-   `MainLie.treatProb_eq_target_iff` says that any chosen root has
-   $2(m-1)!$ simple orders at equality. At root label zero, the proof bounds
-   this count first by the union of the positive tails and their reversals, then
-   by twice the positive-tail count, then by $2(m-1)!$. Saturation therefore
-   forces the full positive-tail count and makes every candidate in that union
-   come from a simple rooted order. Classify when both losses vanish.
-   The [count and strictness lemmas](../Rwd/MainLie/Main.lean) are starting
-   points; the structural classification is not a Lean theorem.
-2. **Work by depth and handle ties explicitly.** Look for strictness
-   certificates using a deficient positive-tail count or an unrealized
-   candidate. Compare half-plane maximizers with the five-step exception,
-   and test which patterns could persist at greater closed depth. Use the
-   [closed-depth tools](../Rwd/HighDepth.lean) and
-   [general-position perturbation](../Rwd/LowDepth.lean) together with
-   [openness](../Rwd/DepthTwo.lean): a nearby list can have additional simple
-   orders, so generic equality does not prove equality at a degenerate limit.
-3. **Check new equality candidates exactly.** Count labeled cyclic orders, not
-   vector multisets, and use independent exact checks on finite fixtures. A
-   proposed new family needs a proof; sampled near-maximizers and examples
-   of failed proof strategies do not classify the equality cases.
+- **Unit-length steps:** maximizing $p(s)$ when every step has Euclidean length
+  $\|s_i\|_2 = 1$ (e.g., at $n = 4$ every unit-length closed walk is a rhombus
+  and falls strictly below $2/3$, whereas at $n = 5$ the regular pentagon
+  attains $1/2$).
+- **Minimum general-position probability:** determining $\inf p(s)$ over generic
+  admissible lists (where no proper subset sums to zero and no two steps are
+  collinear).
+- **Distinct-value sampling:** drawing uniformly among distinct remaining step
+  *vectors* rather than list indices (noted in [`audits/README.md`](../audits/README.md)).
 
 ## Historical research
 
-The previous upper-bound frontier is superseded by the general theorem. The
-pre-pruning Lean modules and the preceding frontier remain available at commit
-`2341f69`. The [dated research logs](README.md#research-logs) record which results
-were verified in Lean, audited informally, computational, or conjectural.
-The earlier notes are indexed below for reference.
+The earlier upper-bound and partial-classification frontiers are superseded by
+the two general theorems above. The pre-pruning Lean modules and preceding
+frontier remain available in Git history at commit `2341f69`, and the `v1.0.0`
+upper-bound release is tagged at `52a7391`. The
+[dated research logs](README.md#research-logs) record each historical milestone
+and its verification status:
 
 - **2026-12-01:** [barriers and finite exploration](2026-12-01/001-barriers-and-finite-exploration.md); [directional variance](2026-12-01/002-directional-variance.md).
 - **2026-12-02:** [cap occupation obstruction](2026-12-02/003-cap-occupation-obstruction.md); [depth three bounds and orbit obstructions](2026-12-02/006-depth-three-bounds-and-orbit-obstructions.md); [disjoint triples and supporting chords](2026-12-02/007-disjoint-triples-and-supporting-chords.md); [drift windows and depth two](2026-12-02/008-drift-windows-and-depth-two.md); [exact n9 exploration](2026-12-02/011-exact-n9-exploration.md); [lacunary crossings](2026-12-02/019-lacunary-crossings.md); [marked maximum gap swap](2026-12-02/020-marked-maximum-gap-swap.md); [sparse seams at an extremum](2026-12-02/024-sparse-seams-at-an-extremum.md); [three supporting edges](2026-12-02/026-three-supporting-edges.md).
@@ -67,3 +66,5 @@ The earlier notes are indexed below for reference.
 - **2026-12-07:** [all pairs merging and sandwich lemma](2026-12-07/006-all-pairs-merging-and-sandwich-lemma.md); [gated b n8 and 3h psi bounds](2026-12-07/011-gated-b-n8-and-3h-psi-bounds.md); [rbar counterexample and single step lean](2026-12-07/019-rbar-counterexample-and-single-step-lean.md); [run slot disproof and circle arc](2026-12-07/022-run-slot-disproof-and-circle-arc.md); [circle arc 3h vandermonde](2026-12-07/023-circle-arc-3h-vandermonde.md); [depth3 fulltc wmult disproof and wint](2026-12-07/049-depth3-fulltc-wmult-disproof-and-wint.md); [depth3 wint disproof and oneshortrise pivot](2026-12-07/053-depth3-wint-disproof-and-oneshortrise-pivot.md); [twothirds wave53b reset falsified and exponent ceiling](2026-12-07/076-twothirds-wave53b-reset-falsified-and-exponent-ceiling.md).
 - **2026-12-08:** [twothirds wave55a depth band and open chain refutation](2026-12-08/005-twothirds-wave55a-depth-band-and-open-chain-refutation.md); [twothirds wave57a exponent wall and heavy light split](2026-12-08/011-twothirds-wave57a-exponent-wall-and-heavy-light-split.md).
 - **2026-12-10:** [one short rise formalization](2026-12-10/001-one-short-rise-formalization.md); [wave1 finite barriers](2026-12-10/002-wave1-finite-barriers.md); [wave2 audited reductions](2026-12-10/003-wave2-audited-reductions.md); [wave3 integrated kernels and audits](2026-12-10/004-wave3-integrated-kernels-and-audits.md); [wave4 seam and anchored hall audits](2026-12-10/005-wave4-seam-and-anchored-hall-audits.md); [wave5 one star and local scans](2026-12-10/006-wave5-one-star-and-local-scans.md); [wave6 closed slab three window and barriers](2026-12-10/007-wave6-closed-slab-three-window-and-barriers.md); [wave7 stopped scan quantile seam and audits](2026-12-10/008-wave7-stopped-scan-quantile-seam-and-audits.md).
+- **2026-12-11:** [initial settlement of the main conjecture](2026-12-11/001-main-conjecture-positive-bracketing.md); [phase-1 compact proof pruning](2026-12-11/002-phase1-compact-proof-pruning.md).
+- **2026-12-15:** [complete maximizer classification and compact book proof](2026-12-15/001-complete-maximizer-classification.md).

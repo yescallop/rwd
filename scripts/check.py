@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from graphlib import CycleError, TopologicalSorter
 from hashlib import sha256
 import pathlib
 import re
@@ -21,11 +22,19 @@ README_MD = ROOT / "README.md"
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 MAIN_THEOREM = "Rwd.mainConjecture"
 MAIN_DEFINITION = "Rwd.MainConjecture"
+CLASSIFICATION = "Rwd.StepList.treatProb_eq_maximum_iff_hasMaximizingGeometry"
+SHAPES = ("HasMaximizingGeometry", "HasTransverseOpenHalfPlane", "HasStrictPentagon")
+REFERENCE = ROOT / "scripts" / "Reference.lean"
+REFERENCE_REPORTS = [
+    "Reference.sameBound", "Reference.sameClassification",
+    "Reference.mainConjecture", "Reference.treatProb_eq_maximum_iff_hasMaximizingGeometry",
+]
 # Exact audited Conjecture 4.1 block; the named theorem is a separate paper item.
 AUDITED_CONJECTURE_SHA256 = "06209bc82e7048666b31eae63cd1545243ccae9eee35abd992a713412020b615"
 IDENT = r"[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*"
+ENVIRONMENTS = "theorem|lemma|proposition|corollary|definition|conjecture|problem|remark"
 STATEMENT = re.compile(
-    r"\\begin\{(theorem|lemma|proposition|corollary|definition|conjecture|problem|remark)\}"
+    r"\\begin\{(" + ENVIRONMENTS + r")\}"
     r"(.*?)\\end\{\1\}", re.S
 )
 LEANOK = re.compile(r"(?<!\\)\\leanok(?![A-Za-z@])")
@@ -196,7 +205,8 @@ def table_inventory(
 ) -> tuple[list[str], dict[str, list[str]]]:
     blocks = re.findall(r"\\begin\{xltabular\}(.*?)\\end\{xltabular\}", body, re.S)
     tables = [b for b in blocks if "tab:leanmap" in macro_args(b, "label")]
-    if len(tables) != 1:
+    if (len(tables) != 1 or body.count(r"\begin{xltabular}") != 1
+            or body.count(r"\end{xltabular}") != 1):
         errors.append("paper/rwd.tex: expected exactly one xltabular with label tab:leanmap")
         return [], {}
     table = re.split(r"\\label\s*\{tab:leanmap\}", tables[0], maxsplit=1)[1]
@@ -224,6 +234,13 @@ def table_inventory(
             errors.append(f"Table 1: row {label} has no declarations")
         if any(not re.fullmatch(IDENT, m.rstrip(".*")) for m in modules):
             errors.append(f"Table 1: row {label} has a malformed module field")
+        status = "Statement" if label == "conj:main" else "Verified"
+        code = rf"\\leancode\{{(?!Rwd\.){IDENT}\}}"
+        if (not re.fullmatch(r"\\[cC]ref\{[\w:.-]+\}", columns[0])
+                or not re.fullmatch(code, columns[1])
+                or not re.fullmatch(rf"{code}(?:\s*,\s*{code})*", columns[2])
+                or columns[3] != status):
+            errors.append(f"Table 1: {label} needs relative names and status {status}")
         key = (label, tuple(sorted(modules)))
         if key in row_keys:
             errors.append(f"Table 1: duplicate row for {label} and {modules}")
@@ -244,6 +261,8 @@ def readme_inventory(
     body = re.split(r"(?m)^#{1,6}\s", section[1], maxsplit=1)[0]
     inventory: list[str] = []
     have_header = False
+    header = ["Module", "Key Declarations (under `Rwd`)", "Scope", "Status"]
+    seen_modules = set()
     for line in body.splitlines():
         line = line.strip()
         if not line.startswith("|"):
@@ -253,6 +272,8 @@ def readme_inventory(
             errors.append(f"README.md: malformed inventory row: {line[:90]}")
             continue
         if cols[0] == "Module" and "Key Declarations" in cols[1]:
+            if have_header or cols != header:
+                errors.append("README.md: expected one four-column declaration table")
             have_header = True
             continue
         if re.fullmatch(r":?-+:?", cols[0]):
@@ -266,11 +287,62 @@ def readme_inventory(
         names = [within_rwd(name.strip()) for name in re.findall(r"`([^`]+)`", cols[1])]
         if not names:
             errors.append(f"README.md: row {cols[0]} has no declarations")
+        code = rf"`(?!Rwd\.){IDENT}`"
+        if (not re.fullmatch(rf"`Rwd\.{IDENT}`", cols[0]) or mods[0] in seen_modules
+                or not re.fullmatch(rf"{code}(?:\s*,\s*{code})*", cols[1])
+                or not cols[2] or cols[3] != "Verified"):
+            errors.append(f"README.md: expected one Verified row for {mods[0]} with relative names")
+        seen_modules.add(mods[0])
         check_modules("README row", names, tuple(mods), origins, errors)
         inventory.extend(names)
     if not have_header:
         errors.append("README.md: missing Key Declarations inventory table")
     return inventory
+
+
+def check_opening(tex: str, readme: str, errors: list[str]) -> None:
+    """Keep the question identical and the solution below the spoiler break."""
+    before, page, after = tex_body(tex).partition(r"\clearpage")
+    prefix, quote, rest = before.partition(r"\begin{quote}")
+    question, endquote, _ = rest.partition(r"\end{quote}")
+    if (not page or macro_args(before, "section") != ["Informal Problem"]
+            or not prefix.rstrip().endswith("The problem is posed informally as follows:")
+            or not quote or not endquote or macro_args(after, "section")[:3] != [
+                "Mathematical Formalization", "Symmetries and Structural Remarks",
+                "The Conjecture and Baseline Results"]):
+        errors.append("paper/rwd.tex: expected the informal problem before the formal sections")
+
+    intro, start, rest = readme.partition("<details>")
+    answers, end, tail = rest.partition("</details>")
+    summary = re.match(r"\s*<summary>(.*?)</summary>", answers, re.S)
+    if (not start or not end or readme.count("<details>") != 1 or readme.count("</details>") != 1
+            or not summary or re.findall(r"^## .+$", intro, re.M) != ["## Informal Problem"]
+            or not re.search(r"(?m)^### Conjecture$", answers)
+            or re.findall(r"^## .+$", answers, re.M) != [
+                "## Repository Structure", "## Formalization Status"]
+            or not re.search(r"(?m)^## Building the Project$", tail)):
+        errors.append("README.md: fold the solution through Formalization Status")
+    target = r"2\s*/\s*\(\s*n\s*-\s*1\s*\)|\\[dt]?frac\s*\{2\}\s*\{n\s*-\s*1\}"
+    spoiler = (rf"{target}|staircase|pentagon|separating\s*step|transverse\s+open\s+half"
+               r"|conj:main|thm:(?:main|classification)")
+    preamble = strip_tex_comments(tex).partition(r"\begin{document}")[0]
+    visible = [preamble, before, intro, summary[1] if summary else "", tail]
+    if re.search(spoiler, "\n".join(visible), re.I):
+        errors.append("keep the answers behind the page break and the README fold")
+    if not re.search(target, answers) or not re.search(target, after):
+        errors.append("state the sharp bound in both answers")
+
+    def opening(text: str) -> str:
+        body = text.partition("*Formalization note:*")[0].strip().replace("---", "\u2014")
+        return "\n\n".join(" ".join(p.split()) for p in re.split(r"\n\s*\n", body) if p.strip())
+
+    problem = opening(question)
+    if not problem.endswith("?") or problem != opening(intro.partition("## Informal Problem")[2]):
+        errors.append("the paper and README need the same opening question")
+    for phrase in ("dog", "flat plane", "home", "list of", "positive distance",
+                   "uniformly random order", "straight line", "continuous path", "treat"):
+        if not re.search(rf"\b{phrase}\b", problem, re.I):
+            errors.append(f"missing from the opening problem: {phrase}")
 
 
 def inventory_counts(
@@ -283,14 +355,32 @@ def inventory_counts(
 
     # 4. The original audited statement and the new checked theorem are distinct.
     statements: dict[str, list[str]] = {}
+    dependencies: dict[str, list[str]] = {}
+    headlines = {"thm:main": MAIN_THEOREM, "thm:classification": CLASSIFICATION}
     block_tags: list[str] = []
     definition_block = 0
     theorem_block = 0
     for block in STATEMENT.finditer(body):
-        names = split_items(macro_args(block[2], "lean"))
-        if not names:
-            continue
-        labels = macro_args(block[2], "label")
+        text = block[2]
+        lean = macro_args(text, "lean")
+        names = split_items(lean)
+        uses = macro_args(text, "uses")
+        # A numbered equation inside a statement may have a separate label.
+        outer = re.sub(r"\\begin\{equation\}.*?\\end\{equation\}", "", text, flags=re.S)
+        labels = macro_args(outer, "label")
+        prefix = r"\s*(?:\[[^\n]*\]\s*)?\\label\{[^{}]+\}\s*\\lean\{[^{}]+\}"
+        if block[1] != "conjecture":
+            prefix += r"\s*\\leanok\b"
+        if uses:
+            prefix += r"\s*\\uses\{[^{}]*\}"
+        if (not names or len(lean) != 1 or not re.match(prefix, text)
+                or not re.fullmatch(rf"\s*{IDENT}(?:\s*,\s*{IDENT})*\s*", lean[0])
+                or len(LEANOK.findall(text)) != int(block[1] != "conjecture")
+                or len(uses) > 1
+                or (not uses and labels not in (["def:steplist"], ["def:positive-word"]))):
+            errors.append(f"paper/rwd.tex: missing or misplaced blueprint tags in {labels}")
+        if block[1] == "conjecture" and names != [MAIN_DEFINITION]:
+            errors.append("paper/rwd.tex: only the original target is a conjecture")
         if len(labels) != 1:
             errors.append(f"paper/rwd.tex: tagged {block[1]} must have exactly one label: {names}")
         else:
@@ -298,10 +388,17 @@ def inventory_counts(
             if label in statements:
                 errors.append(f"paper/rwd.tex: duplicate tagged statement label {label}")
             statements[label] = names
+            deps = split_items(uses)
+            dependencies[label] = deps
+            if label in deps or len(set(deps)) != len(deps):
+                errors.append(f"paper/rwd.tex: self-reference or repeated dependency in {label}")
+            if label in headlines and (block[1] != "theorem" or headlines[label] not in names):
+                errors.append(f"{label} must be a theorem tagged with {headlines[label]}")
         block_tags.extend(names)
         if MAIN_DEFINITION in names:
             definition_block += 1
-            if block[1] != "conjecture" or names != [MAIN_DEFINITION] or LEANOK.search(block[2]):
+            if (block[1] != "conjecture" or names != [MAIN_DEFINITION] or LEANOK.search(block[2])
+                    or sha256(block[0].encode("utf-8")).hexdigest() != AUDITED_CONJECTURE_SHA256):
                 errors.append("paper/rwd.tex: the audited Rwd.MainConjecture block is not a proof")
         elif not LEANOK.search(block[2]):
             errors.append(f"paper/rwd.tex: tagged {block[1]} needs \\leanok: {names}")
@@ -321,6 +418,18 @@ def inventory_counts(
         errors.append("paper/rwd.tex: expected exactly one Rwd.mainConjecture theorem block")
     if Counter(tags) != Counter(block_tags):
         errors.append("paper/rwd.tex: every \\lean tag must be in a recognized statement block")
+
+    for label in ("conj:main", "thm:main", "thm:classification"):
+        if label not in statements:
+            errors.append(f"paper/rwd.tex: missing tagged statement {label}")
+    rest = STATEMENT.sub("", body)
+    proofs = re.findall(r"\\begin\{proof\}(.*?)\\end\{proof\}", rest, re.S)
+    for proof in proofs:
+        if not re.match(r"\s*(?:\[[^\n]*\]\s*)?\\leanok\b", proof):
+            errors.append(f"paper/rwd.tex: missing \\leanok at start of proof: {proof[:60]}")
+    if (len(LEANOK.findall(rest)) != len(proofs) or re.search(r"(?<!\\)\\(?:lean|uses)\b", rest)
+            or re.search(r"\\(?:begin|end)\{(?:" + ENVIRONMENTS + r")\}", rest)):
+        errors.append("paper/rwd.tex: unmatched statement or misplaced blueprint tag")
 
     # 5. Match both the declaration inventories and the statement-specific Table 1 rows.
     table_names, table_rows = table_inventory(body, errors, origins)
@@ -347,9 +456,17 @@ def inventory_counts(
     for label, count in labels.items():
         if count > 1:
             errors.append(f"paper/rwd.tex: duplicate label {label}")
-    unknown = set(split_items(macro_args(body, "uses"))) - labels.keys()
+    for command in ("ref", "eqref", "cref", "Cref"):
+        missing = set(split_items(macro_args(body, command))) - labels.keys()
+        if missing:
+            errors.append(f"paper/rwd.tex: unknown \\{command} labels {sorted(missing)}")
+    unknown = set(split_items(macro_args(body, "uses"))) - statements.keys()
     if unknown:
         errors.append(f"paper/rwd.tex: unknown \\uses labels {sorted(unknown)}")
+    try:
+        TopologicalSorter(dependencies).prepare()
+    except CycleError as exc:
+        errors.append(f"paper/rwd.tex: dependency cycle: {exc.args[1]}")
     return tags
 
 
@@ -359,7 +476,7 @@ def check_sync() -> list[str]:
     declarations: dict[str, str] = {}
     origins: dict[str, str] = {}
     root_code = ""
-    for path in lean_files:
+    for path in [*lean_files, REFERENCE]:
         raw = path.read_text(encoding="utf-8")
         code = scrub_lean(raw)
         rel = path.relative_to(ROOT)
@@ -372,6 +489,14 @@ def check_sync() -> list[str]:
                 decl and decl["kind"] in {"axiom", "constant"}
             ):
                 errors.append(f"{rel}:{lineno}: forbidden keyword in `{line.strip()}`")
+        if re.search(r"\bset_option\s+(?:weak\.)?linter\.", code):
+            errors.append(f"{rel}: linter override")
+        if re.search(r"\bset_option\s+(?:weak\.)?maxHeartbeats\b", code):
+            errors.append(f"{rel}: keep the default heartbeat budget")
+        if re.search(r"\bdecide\s*\+kernel|\bfin_cases\b[^\n]*\bfin_cases\b", code):
+            errors.append(f"{rel}: replace exhaustive case checks with a proof")
+        if path == REFERENCE:
+            continue
         names = source_names(code)
         declarations.update(names)
         module = ".".join(rel.with_suffix("").parts)
@@ -395,15 +520,36 @@ def check_sync() -> list[str]:
     for lineno, line in enumerate(tex.splitlines(), 1):
         if not line.isascii():
             errors.append(f"paper/rwd.tex:{lineno}: non-ASCII character(s)")
-    tags = inventory_counts(tex, README_MD.read_text(encoding="utf-8"), errors, origins)
+    readme = README_MD.read_text(encoding="utf-8")
+    check_opening(tex, readme, errors)
+    tree = readme.partition("## Repository Structure")[2].partition("## Formalization Status")[0]
+    files = re.findall(r"(?m)^[^#\n]*?\b([\w]+\.lean)\b", tree)
+    if Counter(files) != Counter(f.name for f in [*lean_files, REFERENCE]):
+        errors.append("README.md: repository tree must list each Lean source once")
+    for link in re.findall(r"\]\(((?:Rwd/[\w/]+|Rwd)\.lean)\)", readme):
+        if ROOT / link not in lean_files:
+            errors.append(f"README.md: unknown Lean source link {link}")
+    tags = inventory_counts(tex, readme, errors, origins)
+    for name in macro_args(tex_body(tex), "leancode"):
+        if name.startswith("Rwd.") and name not in declarations and name not in expected:
+            errors.append(f"unknown Lean reference in paper: {name}")
     uncovered = expected - {origins[name] for name in tags if name in origins}
     if uncovered:
         errors.append(f"source modules without a paper declaration: {sorted(uncovered)}")
     missing = sorted(set(tags) - declarations.keys())
     if missing:
         errors.append(f"declarations missing in Lean source: {missing}")
-    if declarations.get(MAIN_THEOREM) != "theorem":
-        errors.append("Lean source: expected the declaration `theorem Rwd.mainConjecture`")
+    guide = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    for name in (MAIN_THEOREM, CLASSIFICATION):
+        if (declarations.get(name) != "theorem" or name not in tags
+                or name not in guide or name not in readme):
+            errors.append(f"headline theorem not synchronized: {name}")
+    for shape in SHAPES:
+        if "Rwd.StepList." + shape not in tags:
+            errors.append(f"missing shape test: {shape}")
+    for rel in ("notes/FRONTIER.md", "notes/README.md", "audits/README.md"):
+        if not (ROOT / rel).is_file():
+            errors.append(f"missing live index: {rel}")
     if not errors:
         print(f"[OK] sync ({len(tags)} declarations, {len(lean_files)} Lean files, pure ASCII TeX)")
     return errors
@@ -449,31 +595,78 @@ def parse_axiom_audit(output: str, expected: list[str]) -> list[str]:
     return errors
 
 
+AUDIT = r"""open Lean Elab Command
+
+elab "audit_rwd_constants" : command => do
+  let env ← getEnv
+  let allowed := #[`propext, `Classical.choice, `Quot.sound]
+  let mut count : Nat := 0
+  for (name, info) in env.constants do
+    let some idx := env.getModuleIdxFor? name | continue
+    let owner := env.header.moduleNames[idx.toNat]!
+    if !((`Rwd).isPrefixOf owner) then continue
+    match info with
+    | .axiomInfo _ => throwError m!"Unexpected axiom {name} (in {owner})"
+    | _ => pure ()
+    let deps ← collectAxioms name
+    let bad := deps.filter fun ax => !allowed.contains ax
+    unless bad.isEmpty do throwError m!"{name} depends on nonstandard axioms {bad.toList}"
+    count := count + 1
+  if count == 0 then throwError "No Rwd constants audited"
+  logInfo m!"[OK] {count} Rwd constants have standard axioms only"
+
+example : Rwd.MainConjecture := Rwd.mainConjecture
+example {n : ℕ} (s : Rwd.StepList n) (hn : 3 ≤ n) :
+    s.treatProb = 2 / ((n : ℝ) - 1) ↔ s.HasMaximizingGeometry :=
+  s.treatProb_eq_maximum_iff_hasMaximizingGeometry hn
+audit_rwd_constants
+"""
+
+
 def check_axioms() -> list[str]:
+    """Import private bodies too, and separately recover both pre-refactor statements."""
     try:
         lake = find_lake()
     except FileNotFoundError as exc:
         return [str(exc)]
     tex = PAPER_TEX.read_bytes().decode("utf-8")
-    decls = list(dict.fromkeys([*extract_lean_tags(tex), MAIN_THEOREM]))
+    decls = list(dict.fromkeys([*extract_lean_tags(tex), MAIN_THEOREM, CLASSIFICATION]))
     if any(not d.startswith("Rwd.") or not re.fullmatch(IDENT, d) for d in decls):
         return ["axiom audit refused invalid Lean declaration names in the paper"]
-    script = "import Rwd\nexample : Rwd.MainConjecture := Rwd.mainConjecture\n"
-    script += "\n".join(f"#print axioms {d}" for d in decls) + "\n"
-    with tempfile.TemporaryDirectory() as tmpdir:
-        tmp_file = pathlib.Path(tmpdir) / "audit_axioms.lean"
-        tmp_file.write_text(script, encoding="utf-8")
-        proc = subprocess.run(
-            [lake, "env", "lean", "-DwarningAsError=true", str(tmp_file)],
-            cwd=ROOT, capture_output=True, text=True,
-        )
-    output = proc.stdout + "\n" + proc.stderr
-    if proc.returncode != 0:
-        return ["axiom audit failed to elaborate:"] + output.splitlines()[:25]
-    errors = parse_axiom_audit(output, decls)
-    if not errors:
-        print(f"[OK] axioms ({len(decls)} complete kernel reports; standard axioms only)")
-    return errors
+    targets = [".".join(f.relative_to(ROOT).with_suffix("").parts)
+               for f in [*sorted(RWD_DIR.rglob("*.lean")), RWD_LEAN]]
+    if len(targets) < 2 or any(not re.fullmatch(IDENT, m) for m in targets):
+        return ["invalid module inventory"]
+    header = "module\n" + "".join(f"import all {name}\n" for name in targets)
+    header += "public meta import Lean\npublic import Lean\n\n"
+    with tempfile.TemporaryDirectory() as temp:
+        audit = pathlib.Path(temp) / "All.lean"
+        script = header + AUDIT + "\n".join(f"#print axioms {d}" for d in decls) + "\n"
+        audit.write_text(script, encoding="utf-8")
+        for file in (REFERENCE, audit):
+            proc = subprocess.run(
+                [lake, "env", "lean", "-DwarningAsError=true", str(file)],
+                cwd=ROOT, capture_output=True, text=True,
+            )
+            output = (proc.stdout + "\n" + proc.stderr).strip()
+            if proc.returncode:
+                return [f"{file.name} failed to elaborate:", *output.splitlines()[:25]]
+            if file == REFERENCE:
+                errors = parse_axiom_audit(output, REFERENCE_REPORTS)
+                if errors:
+                    return errors
+                print("[OK] reference (same probability, shapes and both original statements)")
+            else:
+                report = re.compile(r"(?m)^\[OK\] [1-9]\d* Rwd constants have standard axioms only$")
+                matches = report.findall(output)
+                if len(matches) != 1:
+                    return ["missing or unexpected whole-library audit result:", output[:300]]
+                errors = parse_axiom_audit(report.sub("", output), decls)
+                if errors:
+                    return errors
+                print(matches[0])
+                print(f"[OK] axioms ({len(decls)} complete kernel reports; standard axioms only)")
+    return []
 
 
 # The rerunfilecheck package banner mentions "Rerun checks" on every pass.
@@ -494,7 +687,8 @@ def check_paper(output: pathlib.Path | None = None) -> list[str]:
         pdf_path = temporary / "rwd.pdf"
         for passes in range(1, 5):
             proc = subprocess.run(
-                ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", str(PAPER_TEX)],
+                ["pdflatex", "-no-shell-escape", "-interaction=nonstopmode",
+                 "-halt-on-error", str(PAPER_TEX)],
                 cwd=temporary, capture_output=True, text=True,
             )
             if not log_path.is_file():
@@ -530,7 +724,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Verify rwd Lean/LaTeX/README integrity.")
     parser.add_argument("--sync", action="store_true", help="Run static sync and hygiene checks")
     parser.add_argument("--lean", action="store_true", help="Run `lake -q --wfail build`")
-    parser.add_argument("--axioms", action="store_true", help="Audit axioms of all paper declarations")
+    parser.add_argument("--axioms", action="store_true",
+                        help="Audit paper declarations, both statements and all Rwd constants")
     parser.add_argument("--paper", action="store_true", help="Cold compile and check the TeX log")
     parser.add_argument("--paper-output", type=pathlib.Path, help="Save the PDF if its checks pass")
     args = parser.parse_args()

@@ -4,11 +4,21 @@ A mathematical formalization (in LaTeX and Lean 4 + Mathlib) of the **Problem of
 
 ## Informal Problem
 
-A person walks their dog every day. Before a walk, the dog is asked for a list of $n$ steps, each being a positive distance with a direction. They start from home and repeat the following process $n$ times: (1) pick a random step from the list; (2) walk the step in a straight line; (3) drop the step from the list. When all steps are done, they should be back home. The dog earns a treat if they visited home exactly twice and all other points on their continuous path exactly once.
+A person walks their dog every day on a flat plane, starting from home.
+Before a walk, the dog chooses a list of $n \ge 3$ steps—each a direction
+and a positive distance—such that taking all $n$ steps brings them back
+home. The owner then takes the $n$ steps in a uniformly random order,
+walking each step in a straight line. The dog earns a treat if their
+continuous path never visits any point more than once, except for returning
+home at the very end.
 
-For fixed $n \ge 3$, find a list of $n$ steps that maximizes the probability of earning a treat.
+For each integer $n \ge 3$, what is the maximum probability of earning a
+treat, and which lists of $n$ steps attain it?
 
-*Formalization note:* As detailed in `paper/rwd.tex` (§1) and independently audited in [audits/README.md](audits/README.md), the walk takes place in $\mathbb{R}^2$ with home at $(0, 0)$, steps are drawn uniformly by list entry (allowing duplicate vectors), returning home is enforced by $\sum_{i=1}^n s_i = 0$, and departure and final arrival count as the two visits to home.
+*Formalization note:* As detailed in `paper/rwd.tex` (§1), the walk takes place in $\mathbb{R}^2$ with home at $(0, 0)$, steps are drawn uniformly by list entry (allowing duplicate vectors), returning home is enforced by $\sum_{i=1}^n s_i = 0$, and departure and final arrival count as the two visits to home. The [independent audits](audits/README.md) cover earlier formulations; they do not audit this revised presentation.
+
+<details>
+<summary>Show the answer and proof outline</summary>
 
 ### Conjecture
 
@@ -17,12 +27,14 @@ For every integer $n \ge 3$, the maximum probability of earning a treat is $2/(n
 ---
 
 **Solved.** Lean proves that the maximum treat probability is $2/(n-1)$
-for every $n \ge 3$. Download the [latest verified PDF](https://github.com/yescallop/rwd/releases/latest/download/rwd.pdf)
-or see [Formalization Status](#formalization-status) for the theorem and proof outline.
+for every $n \ge 3$ and characterizes every list attaining it. Download the
+[latest verified PDF](https://github.com/yescallop/rwd/releases/latest/download/rwd.pdf),
+or see [Formalization Status](#formalization-status)
+for the theorems and proof outline.
 
 ## Repository Structure
 
-The Lean library contains 17 files: the root module and 16 submodules.
+The Lean library contains nine files: the root module and eight submodules.
 The companion manuscript, audits, and dated research notes are separate.
 
 ```text
@@ -37,25 +49,17 @@ The companion manuscript, audits, and dated research notes are separate.
 ├── lean-toolchain             # Lean 4 v4.37.0-rc1
 ├── lakefile.toml
 ├── lake-manifest.json         # Locked dependency revisions
-├── Rwd.lean                   # Publicly imports all 16 submodules
+├── Rwd.lean                   # Publicly imports all eight submodules
 ├── Rwd/
 │   ├── Basic.lean             # Step lists, walks, simplicity, and probability
-│   ├── Conjecture.lean        # Audited statement, attainment, and sharp example
-│   ├── DepthTwo.lean          # Openness and the depth-two predicate
+│   ├── Conjecture.lean        # Statement and explicit sharp example
 │   ├── Equivalences.lean      # Equivalent descriptions of simplicity
-│   ├── HalfPlane.lean         # Half-plane maximizers and crossing tests
-│   ├── HighDepth.lean         # Closed depth and bad-triple crossing test
-│   ├── LowDepth.lean          # General position and perturbation
+│   ├── FiveRays.lean          # Crossing tests and the five-ray obstruction
 │   ├── MainLie/
-│   │   ├── Cycle.lean         # Positive bracketings and gluing along a chord
 │   │   ├── Dissection.lean    # Positive dissection of simple polygons
-│   │   ├── DissectionSupport.lean # Edge runs and ear orientation by winding
-│   │   ├── Main.lean          # Rooted counts, strictness tests, and main theorem
-│   │   ├── Polygon.lean       # Simple polygons, ears, and diagonal cuts
-│   │   ├── Ray.lean           # Signed ray crossings
-│   │   └── Tree.lean          # Area leaders and the Jacobi-comb count
-│   ├── SmallCases.lean        # Five-step crossing tests and a pentagon maximizer
-│   └── Symmetries.lean        # Relabeling, linear maps, and dihedral invariance
+│   │   ├── Main.lean          # Rooted counts, equality, and the main theorem
+│   │   └── Tree.lean          # Positive bracketings and the parity count
+│   └── Symmetries.lean        # Relabeling, linear maps, rotations and reversal
 ├── paper/
 │   └── rwd.tex                # Companion paper with Lean references
 ├── audits/
@@ -65,6 +69,7 @@ The companion manuscript, audits, and dated research notes are separate.
 │   ├── FRONTIER.md            # Maximizer characterization and historical links
 │   └── YYYY-MM-DD/            # Dated research notes
 └── scripts/
+    ├── Reference.lean         # Comparison with the original statements
     ├── check.py               # Full verification gate
     ├── publish_snapshot.sh
     └── restore_lean_cache.sh
@@ -73,45 +78,63 @@ The companion manuscript, audits, and dated research notes are separate.
 ## Formalization Status
 
 The original proposition `Rwd.MainConjecture` is proved as
-[`Rwd.mainConjecture`](Rwd/MainLie/Main.lean). It applies to every admissible
-planar list, including repeated vectors. No restriction on directions, depth,
-or general position is required. The list in the original conjecture attains
-the bound; a full characterization of all maximizing lists remains open.
+[`Rwd.mainConjecture`](Rwd/MainLie/Main.lean).
+[`Rwd.StepList.treatProb_eq_maximum_iff_hasMaximizingGeometry`](Rwd/MainLie/Main.lean)
+classifies the maximizing lists. Both results apply to every admissible planar
+list, including repeated vectors, without assumptions on directions, depth,
+or general position.
 
 ```lean
 import Rwd
 
 #check Rwd.mainConjecture -- Rwd.MainConjecture
+#check Rwd.StepList.treatProb_eq_maximum_iff_hasMaximizingGeometry
 ```
 
+The classification uses the bilinear determinant $\det(a,b)=a_1b_2-a_2b_1$.
+
+1. **Transverse open half-plane (separating step).** A line through the origin puts the tip
+   of $s_r$ strictly on one side and all other tips strictly on the other.
+   The vector sum $u$ of every nonempty proper subset of the remaining
+   labels satisfies $\det(s_r,u) \ne 0$.
+2. **Strict pentagon.** There are five steps, which can be relabeled so that,
+   for every $i$ modulo five, $\det(s_i,s_{i+1})>0$ and
+   $0<\det(s_i,s_{i+2})<\det(s_{i+2},s_{i+3})$.
+
+The original conjectured list passes the first test. The integer list
+$(2,0),(1,2),(-2,1),(-2,-1),(1,-2)$ passes the second.
+The paper numbers steps from $1$; Lean numbers them from $0$.
+
+For a strict pentagon in ring order, mark each jump between non-neighbors,
+including the jump from the last label back to the first. The order wins
+exactly when the number of marks is even. Doubling the labels modulo five
+flips all five marks, so precisely half of the orderings win.
+
 The proof fixes a root label. For a simple walk, the remaining order or its
-reverse has a binary bracketing in which every split has a positive
-determinant. The geometric step uses ears, diagonals, and signed ray crossings.
-A positive bracketing's word is the unique maximum-score term of its
-commutator expansion, where the score sums determinants of ordered pairs.
-The expansions for distinct such words are linearly independent, and the
-Jacobi identity places them in a span of at most $(n-2)!$ combs. Reversal
-then gives at most $2(n-2)!$ simple orders among the $(n-1)!$ rooted orders.
-The explicit maximizing list supplies the matching lower bound.
+reverse can be built by joining adjacent blocks whose vector sums make a
+strict left turn. Dissecting the polygon gives these joins. Give each
+candidate tail an on/off bit. Fix one tail label as the anchor. For
+each order of the rest, start at the anchor and try both ends for
+each insertion. The parity of the on bits is one answer. The score
+that sums determinants over ordered pairs shows that these $(n-2)!$
+answers distinguish all settings. Counting both directions gives at most $2(n-2)!$ simple
+orders among the $(n-1)!$ rooted orders. The explicit list attains the bound.
+
+The count can include one chosen order with flat joins. At equality this
+order is simple too. In fact, any weakly readable block of distinct labels
+must start some simple walk. A block that forces a repeated point can
+therefore rule out a list. These obstructions leave exactly the two cases above.
 
 | Module | Key Declarations (under `Rwd`) | Scope | Status |
 | :--- | :--- | :--- | :--- |
-| `Rwd.Basic` | `Plane`, `StepList`, `StepList.waypoint`, `StepList.walk`, `StepList.continuous_walk`, `StepList.preimageInWalk`, `StepList.IsSimpleWalk`, `StepList.treatProb`, `StepList.isSimpleWalk_iff_reparam`, `maxTreatProb` | Step lists, walks, simplicity and probability | Verified |
-| `Rwd.Equivalences` | `StepList.isSimpleWalk_iff_injOn_Ico`, `StepList.isSimpleWalk_iff_isEmbedding_circleWalk`, `StepList.isSimpleWalk_iff_pairwise_disjoint_halfOpen`, `StepList.isSimpleWalk_iff_closedStepSeg_inter`, `StepList.closedStepSeg_inter_of_pos_smul_adj`, `StepList.disjoint_halfOpenStepSeg_of_pos_smul_adj`, `StepList.not_isSimpleWalk_of_opposite_adj` | Equivalent simplicity criteria and adjacent edges | Verified |
-| `Rwd.Symmetries` | `StepList.treatProb_relabel`, `StepList.treatProb_mapLinear`, `dihedralSubgroup`, `StepList.isSimpleWalk_comp_dihedral`, `card_dihedralSubgroup`, `StepList.card_cyclicOrdering`, `StepList.treatProb_eq_cyclicOrdering_ratio`, `StepList.isEmpty_one`, `StepList.treatProb_two_eq_zero` | Linear and dihedral symmetries | Verified |
-| `Rwd.Conjecture` | `isGreatest_maxTreatProb`, `MainConjecture`, `conjecturedList`, `isSimpleWalk_conjecturedList_iff`, `treatProb_conjecturedList`, `two_div_sub_one_le_maxTreatProb`, `mainConjecture_iff_forall_le`, `mainConjecture_iff_conjecturedList`, `treatProb_linear_equiv_conjecturedList` | Audited target, lower bound and extremal list | Verified |
-| `Rwd.HalfPlane` | `StepList.HasClosedHalfPlane`, `StepList.HasOpenHalfPlane`, `StepList.treatProb_eq_of_openHalfPlane_generic`, `conjecturedList_hasOpenHalfPlane`, `StepList.treatProb_eq_zero_of_collinear`, `StepList.treatProb_le_one_sub_two_div_of_opposite`, `StepList.not_isSimpleWalk_of_twoChain_cross` | Half-plane maximizers and geometric obstructions | Verified |
-| `Rwd.DepthTwo` | `StepList.HasClosedDepthTwo`, `StepList.exists_pos_isSimpleWalk_of_close`, `StepList.exists_pos_treatProb_le_of_close` | Openness and closed depth-two condition | Verified |
-| `Rwd.SmallCases` | `StepList.IsAlternatingFive`, `exists_relabel_isAlternatingFive`, `StepList.not_hasClosedHalfPlane_of_isAlternatingFive`, `pentagramPerm`, `fig8Perm`, `not_isSimpleWalk_pentagram`, `not_isSimpleWalk_fig8`, `depthTwoPentagon`, `depthTwoPentagon_isAlternatingFive`, `not_hasClosedHalfPlane_depthTwoPentagon`, `treatProb_depthTwoPentagon` | Five-step order obstructions and pentagon maximizer | Verified |
-| `Rwd.HighDepth` | `StepList.HasClosedDepth`, `StepList.HasClosedDepth.mono`, `StepList.not_hasClosedDepth_zero`, `StepList.hasClosedDepth_one_iff`, `StepList.hasClosedDepth_two_iff`, `StepList.hasClosedDepth_relabel`, `StepList.hasClosedDepth_mapLinear`, `StepList.IsBadTriple`, `StepList.IsBadTripleOrder`, `StepList.not_isSimpleWalk_of_isBadTripleOrder` | Closed Tukey depth and bad triples | Verified |
-| `Rwd.LowDepth` | `StepList.IsGeneralPosition`, `StepList.exists_perturb_openDepth_generalPosition` | General position and perturbation | Verified |
-| `Rwd.MainLie.Tree` | `MainLie.Tree`, `MainLie.Tree.word`, `MainLie.Positive`, `MainLie.Good`, `MainLie.goodPerms`, `MainLie.Tree.Flips`, `MainLie.score`, `MainLie.Positive.leading`, `MainLie.WordAlgebra.eval_eq_sum_flips`, `MainLie.WordAlgebra.coeff_word`, `MainLie.WordAlgebra.coeff_eq_zero_of_ge`, `MainLie.WordAlgebra.br_jacobi`, `MainLie.WordAlgebra.comb`, `MainLie.WordAlgebra.br_mem_anchored`, `MainLie.WordAlgebra.eval_mem_anchored`, `MainLie.card_goodPerms_le_factorial` | Positive words, score leaders and Jacobi bound | Verified |
-| `Rwd.MainLie.Cycle` | `MainLie.CyclicGood`, `MainLie.good_replace`, `MainLie.cyclicGood_rotate`, `MainLie.cyclicGood_append_of_cuts`, `MainLie.cyclicGood_triangle` | Cyclic positivity and cut gluing | Verified |
-| `Rwd.MainLie.Polygon` | `SimplePoly`, `SimplePoly.edge`, `SimplePoly.injective_v`, `SimplePoly.ofInjectiveAndInter`, `SimplePoly.ofStepList`, `SimplePoly.lexLe`, `SimplePoly.exists_lexMin`, `SimplePoly.det2_ne_zero_of_lexMin`, `SimplePoly.shift`, `SimplePoly.reverse`, `SimplePoly.edge_reverse`, `SimplePoly.lexMin_reverse`, `SimplePoly.det2_reverse_at_rev`, `SimplePoly.InClosedTri`, `SimplePoly.baryA`, `SimplePoly.baryB`, `SimplePoly.baryC`, `SimplePoly.closedSeg_inter_tri_of_no_vert`, `SimplePoly.earCut_edge_inter_tri`, `SimplePoly.earCut`, `SimplePoly.closedSeg_diag_disjoint_of_max_baryA`, `SimplePoly.diag_bary_pos`, `SimplePoly.splitLeft`, `SimplePoly.splitRight` | Simple polygons, ears and internal diagonals | Verified |
-| `Rwd.MainLie.Ray` | `Fiber.segCross0`, `Fiber.edgeWind`, `Fiber.chainWind`, `Fiber.segCross0_neg`, `Fiber.segCross0_triangle`, `Fiber.segCross0_tri_nonneg`, `Fiber.segCross0_tri_pos`, `Fiber.segCross0_eq_zero_of_fst_nonpos`, `Fiber.edgeWind_sub_eq`, `Fiber.chainWind_sub_eq`, `exists_ear_probe` | Signed ray counts and triangle/ear probes | Verified |
-| `Rwd.MainLie.DissectionSupport` | `SimplePoly.negEdgeWind`, `SimplePoly.polygonWind`, `SimplePoly.triWind_nonneg`, `SimplePoly.triWind_one`, `SimplePoly.polygonWind_eq_zero_of_left`, `SimplePoly.polygonWind_eq_of_seg_disjoint`, `SimplePoly.edgeRun_sum`, `SimplePoly.wind`, `SimplePoly.wind_fork`, `SimplePoly.wind_nonneg_of_positive`, `SimplePoly.wind_eq_polygonWind`, `SimplePoly.ear_probe_inside`, `SimplePoly.earCut_segment_disjoint`, `SimplePoly.exists_wind_pos_near_chord`, `SimplePoly.earCut_reverse_not_cyclicGood` | Winding and the empty-ear orientation test | Verified |
-| `Rwd.MainLie.Dissection` | `SimplePoly.cyclicGood_edges_of_lexMin` | Positive cyclic dissection | Verified |
-| `Rwd.MainLie.Main` | `mainConjecture`, `MainLie.RootedSimple`, `MainLie.treatProb_eq_rootedSimple`, `MainLie.GoodTail`, `MainLie.tailVectors`, `MainLie.goodTail_of_isSimpleWalk`, `MainLie.card_rootedSimple_le`, `MainLie.treatProb_le_positiveCount`, `MainLie.treatProb_eq_target_iff`, `MainLie.treatProb_lt_of_positiveCount_lt` | Rooting, strictness and the complete theorem | Verified |
+| `Rwd.Basic` | `Plane`, `StepList`, `StepList.waypoint`, `StepList.walk`, `StepList.preimageInWalk`, `StepList.IsSimpleWalk`, `StepList.treatProb`, `maxTreatProb`, `det2`, `det2_plucker` | Step lists, walks, simplicity and probability | Verified |
+| `Rwd.Equivalences` | `StepList.isSimpleWalk_iff_injOn_Ico`, `StepList.simple_iff_unique`, `StepList.isSimpleWalk_iff_pairwise_disjoint_halfOpen` | Equivalent simplicity criteria | Verified |
+| `Rwd.Symmetries` | `StepList.treatProb_relabel`, `StepList.treatProb_mapLinear`, `StepList.isSimpleWalk_comp_finCycle`, `StepList.isSimpleWalk_comp_reversePerm` | Relabeling, linear maps, rotations and reversal | Verified |
+| `Rwd.Conjecture` | `MainConjecture`, `conjecturedList` | Original statement and sharp example | Verified |
+| `Rwd.MainLie.Tree` | `MainLie.vector`, `MainLie.Reading`, `MainLie.Weak`, `MainLie.score`, `MainLie.score_append`, `MainLie.card_mixed_le` | Positive and weak readings, score and parity bound | Verified |
+| `Rwd.MainLie.Dissection` | `Dissection.goodTail_of_simpleWalk` | Positive dissection of simple polygons | Verified |
+| `Rwd.MainLie.Main` | `isGreatest_maxTreatProb`, `treatProb_conjecturedList`, `mainConjecture`, `MainLie.RootedSimple`, `MainLie.treatProb_eq_rootedSimple`, `MainLie.quota`, `StepList.HasTransverseOpenHalfPlane`, `StepList.IsAlternatingFive`, `StepList.IsStrictAlternatingFive`, `StepList.HasStrictPentagon`, `StepList.HasMaximizingGeometry`, `StepList.treatProb_eq_maximum_iff_hasMaximizingGeometry`, `integerPentagon`, `integerPentagon_isStrictAlternatingFive`, `StepList.read`, `StepList.realize_block`, `StepList.treatProb_eq_target_of_separator`, `StepList.Pentagon.color`, `StepList.Pentagon.sign`, `StepList.Pentagon.classify`, `StepList.treatProb_eq_half_of_strictPentagon`, `StepList.escape`, `StepList.ray` | Rooted counts, strictness and the complete theorem | Verified |
+| `Rwd.FiveRays` | `FiveRays.rulers`, `FiveRays.not_simple`, `FiveRays.Tri`, `FiveRays.Mark`, `FiveRays.contact`, `FiveRays.joint`, `FiveRays.Rays`, `FiveRays.Rays.center`, `FiveRays.Rays.cover`, `FiveRays.panel` | Crossing tests and the five-ray obstruction | Verified |
 
 ### Lean–LaTeX Cross-Referencing
 
@@ -119,6 +142,8 @@ The explicit maximizing list supplies the matching lower bound.
 `\uses{...}` for dependencies, and `\leanok` for verified results. The
 manuscript's Lean tags, Table 1, and the declaration table above are checked
 for agreement by `scripts/check.py`.
+
+</details>
 
 ---
 
@@ -166,11 +191,11 @@ GitHub (requiring GitHub CLI authentication and a pushed commit), use
 for a commit-keyed prerelease (`snapshot-<commit>`). All modes run the full
 verification gate.
 
-For the remaining mathematical questions and dated research notes, see
+For follow-up variants and dated research notes, see
 [`notes/FRONTIER.md`](notes/FRONTIER.md) and [`AGENTS.md`](AGENTS.md).
 
 ---
 
 ## Credits
 
-The Lean 4 formalization, mathematical proofs, problem-statement audits, and companion LaTeX paper in this repository were developed with the assistance of **Claude Opus 5.5**, **Gemini 4 Carbon**, **Gemini 4 Neon**, **GPT-6.1 Sol**, **GPT-6.2 Astra**, and **GPT-6.2 Sol**.
+The Lean 4 formalization, mathematical proofs, problem-statement audits, and companion LaTeX paper in this repository were developed with the assistance of **Claude Opus 5.5**, **Gemini 4 Carbon**, **Gemini 4 Neon**, **GPT-6.1 Sol**, **GPT-6.2 Astra**, **GPT-6.2 Sol**, and **GPT-6.3 Astra**.

@@ -1,3 +1,4 @@
+\newcommand{\DoNotLoadEpstopdf}{} % All illustrations are native TikZ.
 \documentclass[11pt,a4paper]{article}
 
 \usepackage[T1]{fontenc}
@@ -106,21 +107,23 @@
 \maketitle
 
 \begin{abstract}
-A dog takes $n \ge 3$ nonzero planar steps summing to zero, in uniformly random order. We prove that the largest probability of a simple closed walk is $2/(n-1)$. First, a signed horizontal ray count gives a positive binary dissection of a simple polygon rooted at any prescribed edge, after choosing the orientation. Second, a positive parenthesization singles out its word by a strict area score in an iterated commutator over $\mathbb{F}_2$. The Jacobi identity bounds the dimension of the multilinear bracket space by the number of combs with one fixed first label. An exact count of rooted cyclic orders converts this bound to the desired probability, which the triangular example attains. The proof allows repeated vectors and straight boundary subdivisions. We retain structural tools for the still-open classification of maximizers. The result and the tagged supporting statements are verified in Lean~4.
+A dog chooses a list of $n \ge 3$ planar steps that return it home, and its owner takes those steps in a uniformly random order. What is the largest possible probability that the resulting continuous walk never visits any point twice except for returning home at the end, and which lists achieve it? We determine the exact maximum for every $n \ge 3$ and characterize all maximizing lists, allowing repeated vectors and straight subdivisions. The first page states the informal problem without revealing the answer. The proof combines a planar dissection into positively bracketed blocks with a parity counting argument over two-state lamps. At equality, the same counting bound forces every weakly bracketed block to begin a simple walk, which sharply restricts the geometry of the steps. All formal statements and proofs are verified in Lean~4.
 \end{abstract}
 
-\section{Informal Problem and Conjecture}
+\section{Informal Problem}
 
 The problem is posed informally as follows:
 \begin{quote}
-A person walks their dog every day. Before a walk, the dog is asked for a list of $n$ steps, each being a positive distance with a direction. They start from home and repeat the following process $n$ times: (1)~pick a random step from the list; (2)~walk the step in a straight line; (3)~drop the step from the list. When all steps are done, they should be back home. The dog earns a treat if they visited home exactly twice and all other points on their continuous path exactly once.
+A person walks their dog every day on a flat plane, starting from home.
+Before a walk, the dog chooses a list of $n \ge 3$ steps---each a direction
+and a positive distance---such that taking all $n$ steps brings them back
+home. The owner then takes the $n$ steps in a uniformly random order,
+walking each step in a straight line. The dog earns a treat if their
+continuous path never visits any point more than once, except for returning
+home at the very end.
 
-For fixed $n \ge 3$, find a list of $n$ steps that maximizes the probability of earning a treat.
-\end{quote}
-
-The accompanying conjecture is stated informally as follows:
-\begin{quote}
-\emph{Conjecture.} For every integer $n \ge 3$, the maximum probability of earning a treat is $2/(n-1)$, achievable by the list of steps $(s_1, s_2, \dots, s_n)$ where $s_1 = (2-n, 0)$, $s_2 = (0, 2-n)$, and $s_i = (1, 1)$ for all $3 \le i \le n$ (formalized as \cref{conj:main} below).
+For each integer $n \ge 3$, what is the maximum probability of earning a
+treat, and which lists of $n$ steps attain it?
 \end{quote}
 
 To translate this story into a rigorous mathematical statement while preserving its simplicity, four features deserve explicit attention:
@@ -131,6 +134,7 @@ To translate this story into a rigorous mathematical statement while preserving 
   \item \emph{Collinear consecutive steps:} consecutive steps in the \emph{same} direction simply subdivide a straight segment and are compatible with simplicity, whereas consecutive steps in \emph{opposite} directions backtrack and immediately fail.
 \end{enumerate}
 
+\clearpage
 \section{Mathematical Formalization}
 
 Throughout, let $n \ge 3$ be an integer, write $[n] = \{1,2,\dots,n\}$, and let $S_n$ denote the symmetric group of all permutations of $[n]$. (In the Lean formalization, indices are $0$-based via \leancode{Fin n} and $\R^2$ is represented by \leancode{Rwd.Plane}, defined as $\R \times \R$.)
@@ -152,7 +156,7 @@ By commutativity of vector addition, the condition $\sum_{i=1}^n s_i = \0$ is ne
 
 \begin{definition}[Random polygonal walk]
 \label{def:walk}
-\lean{Rwd.StepList.waypoint, Rwd.StepList.walk, Rwd.StepList.continuous_walk}
+\lean{Rwd.StepList.waypoint, Rwd.StepList.walk}
 \leanok
 \uses{def:steplist}
 Fix $s = (s_1,\dots,s_n) \in \calA_n$ and a permutation $\pi \in S_n$. Define the \emph{waypoints} (partial sums) $v_0, v_1, \dots, v_n \in \R^2$ by
@@ -188,64 +192,24 @@ The \emph{treat probability} of $s \in \calA_n$ is
 \]
 \end{definition}
 
-\begin{remark}[Independence of walking speed]
-\label{rem:reparam}
-\lean{Rwd.StepList.isSimpleWalk_iff_reparam}
-\leanok
-\uses{def:simple}
-Although $\gamma_{s,\pi}$ assigns unit time to each step, any pause-free walk traversing the same steps in straight lines at arbitrary positive speeds (for example, at constant unit speed on $[0, \sum_{i=1}^n \|s_i\|]$) has the form $\gamma_{s,\pi} \circ \varphi$ for a strictly increasing bijection $\varphi$. In Lean, \leancode{Rwd.StepList.isSimpleWalk_iff_reparam} formalizes the abstract invariance under any bijection $\varphi \colon [0,T] \to [0,n]$ (preserving every preimage cardinality), while the variable-speed parametrization itself is informal.
-\end{remark}
+Although $\gamma_{s,\pi}$ assigns unit time to each step, walking at any positive variable speed along the same straight segments simply reparametrizes time by a strictly increasing bijection and leaves every preimage cardinality---and hence simplicity---unchanged.
 
-For any two distinct points $a,b \in \R^2$, let
-\[
-  [a,b] = \{a + \lambda(b-a) : \lambda \in [0,1]\}
-  \qquad\text{and}\qquad
-  [a,b) = \{a + \lambda(b-a) : \lambda \in [0,1)\}
-\]
-denote the closed and half-open line segments from $a$ to $b$ (\leancode{Rwd.closedSeg}, \leancode{Rwd.halfOpenSeg}). For a walk $\gamma_\pi$, let $e_k = [v_{k-1},v_k]$ and $h_k = [v_{k-1},v_k)$ ($k \in [n]$) be its closed and half-open step segments (\leancode{Rwd.StepList.closedStepSeg}, \leancode{Rwd.StepList.halfOpenStepSeg}).
+For any two points $P, Q \in \R^2$, let $[P,Q) = \{P + t(Q - P) : 0 \le t < 1\}$ denote the half-open segment from $P$ to $Q$. Along $\gamma_\pi$, each step $k \in [n]$ traces the half-open step segment $h_k = [v_{k-1}, v_k)$, counting each junction waypoint at the start of the following step.
 
 \begin{proposition}[Equivalent characterizations of simplicity]
 \label{prop:equiv}
-\lean{Rwd.StepList.isSimpleWalk_iff_injOn_Ico, Rwd.StepList.isSimpleWalk_iff_isEmbedding_circleWalk, Rwd.StepList.isSimpleWalk_iff_pairwise_disjoint_halfOpen, Rwd.StepList.isSimpleWalk_iff_closedStepSeg_inter}
+\lean{Rwd.StepList.isSimpleWalk_iff_injOn_Ico, Rwd.StepList.simple_iff_unique, Rwd.StepList.isSimpleWalk_iff_pairwise_disjoint_halfOpen}
 \leanok
 \uses{def:simple}
-Let $n \ge 3$, $s \in \calA_n$, and $\pi \in S_n$. The following four statements are equivalent:
-\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*,itemsep=2pt]
-  \item The walk $\gamma_\pi$ is simple: $|\gamma_\pi^{-1}(\0)| = 2$ and $|\gamma_\pi^{-1}(x)| = 1$ for every $x \in \gamma_\pi([0,n]) \setminus \{\0\}$.
-  \item The restriction $\gamma_\pi|_{[0,n)}$ is injective; equivalently, the induced map $\bar{\gamma}_\pi \colon \R/n\mathbb{Z} \to \R^2$ (well-defined since $\gamma_\pi(0)=\gamma_\pi(n)$) is injective, hence a simple closed (Jordan) curve.
-  \item The half-open segments $h_1, h_2, \dots, h_n$ are pairwise disjoint.
-  \item For all $1 \le j < k \le n$, the closed segments $e_j$ and $e_k$ satisfy
-  \[
-    e_j \cap e_k =
-    \begin{cases}
-      \{v_j\} & \text{if } k = j + 1,\\
-      \{\0\}  & \text{if } (j,k) = (1,n),\\
-      \emptyset & \text{otherwise.}
-    \end{cases}
-  \]
-\end{enumerate}
+The walk $\gamma_\pi$ is simple if and only if it is injective on $[0,n)$, or equivalently, its half-open step segments $h_1, \dots, h_n$ are pairwise disjoint.
 \end{proposition}
 
 \begin{proof}
 \leanok
-\emph{(i) $\Leftrightarrow$ (ii).} Since $\gamma_\pi(0) = \gamma_\pi(n) = \0$, condition~(i) says precisely that $\gamma_\pi^{-1}(\0) = \{0,n\}$ and every $x \in \gamma_\pi([0,n]) \setminus \{\0\}$ has a unique preimage in $(0,n)$. This holds if and only if $\gamma_\pi$ takes distinct values on $[0,n)$. Because $[0,n)$ is a complete set of representatives for the compact circle $\R/n\mathbb{Z}$ and $\R^2$ is Hausdorff, injectivity of $\gamma_\pi|_{[0,n)}$ is equivalent to $\bar{\gamma}_\pi$ being a topological embedding (a Jordan curve).
+Because $\gamma_\pi(0) = \gamma_\pi(n) = \0$, dropping the endpoint $t = n$ removes the single permitted repeat at home. Thus $|\gamma_\pi^{-1}(\0)| = 2$ and $|\gamma_\pi^{-1}(x)| = 1$ for every other visited point $x$ hold if and only if $\gamma_\pi$ takes distinct values on $[0,n)$.
 
-\emph{(ii) $\Leftrightarrow$ (iii).} Because $s_{\pi(k)} \neq \0$, the restriction of $\gamma_\pi$ to $[k-1,k)$ is a bijection onto $h_k$ for each $k \in [n]$. Since $[0,n) = \bigsqcup_{k=1}^n [k-1,k)$, the map $\gamma_\pi|_{[0,n)}$ is injective if and only if the images $h_1,\dots,h_n$ are pairwise disjoint.
-
-\emph{(ii) $\Rightarrow$ (iv).} Assume $\gamma_\pi|_{[0,n)}$ is injective, let $1 \le j < k \le n$, and let $x \in e_j \cap e_k$. Choose $t_1 \in [j-1,j]$ and $t_2 \in [k-1,k]$ with $\gamma_\pi(t_1) = \gamma_\pi(t_2) = x$, so $t_1 \le j \le k-1 \le t_2$. If $t_1 = t_2$, then $t_1 = j = k-1 = t_2$, whence $k = j+1$ and $x = v_j$. If $t_1 < t_2$, injectivity on $[0,n)$ forces $t_2 = n$, so $\gamma_\pi(t_1) = \gamma_\pi(n) = \0 = \gamma_\pi(0)$ and thus $t_1 = 0$; hence $(j,k) = (1,n)$ and $x = \0$. Since $n \ge 3$, the cases $k = j+1$ and $(j,k) = (1,n)$ are mutually exclusive, and clearly $v_j \in e_j \cap e_{j+1}$ and $\0 \in e_1 \cap e_n$, establishing~(iv).
-
-\emph{(iv) $\Rightarrow$ (ii).} Suppose~(iv) holds and let $0 \le t_1 < t_2 < n$ satisfy $\gamma_\pi(t_1) = \gamma_\pi(t_2) = x$. Choose $j,k \in [n]$ with $t_1 \in [j-1,j)$ and $t_2 \in [k-1,k)$. Since $s_{\pi(j)} \neq \0$, $\gamma_\pi$ is injective on $[j-1,j]$, so $j < k$ and $x \in h_j \cap h_k \subseteq e_j \cap e_k$. By~(iv), either $k = j+1$ and $x = v_j$, which contradicts $x \in h_j = [v_{j-1},v_j)$, or $(j,k) = (1,n)$ and $x = \0 = v_n$, which contradicts $x \in h_n = [v_{n-1},v_n)$. Thus $\gamma_\pi|_{[0,n)}$ is injective.
+Next, every time $t \in [0,n)$ has a unique address $(k,u)$ with step index $k = 1 + \lfloor t \rfloor \in [n]$ and fractional progress $u = t - (k-1) \in [0,1)$, sending $t$ to $v_{k-1} + u\, s_{\pi(k)} \in h_k$. Because each step $s_{\pi(k)}$ is nonzero, $\gamma_\pi$ is already injective on each individual interval $[k-1,k)$. Consequently, $\gamma_\pi$ is injective on $[0,n)$ if and only if points with distinct step indices never collide, which means precisely that $h_1, \dots, h_n$ are pairwise disjoint.
 \end{proof}
-
-\begin{remark}[Collinear consecutive steps]
-\label{rem:collinear}
-\lean{Rwd.StepList.closedStepSeg_inter_of_pos_smul_adj, Rwd.StepList.disjoint_halfOpenStepSeg_of_pos_smul_adj, Rwd.StepList.not_isSimpleWalk_of_opposite_adj}
-\leanok
-\uses{prop:equiv}
-If two cyclically consecutive steps point in the \emph{same} direction (i.e., $s_{\pi(k+1)} = \lambda s_{\pi(k)}$ with $\lambda > 0$, indices modulo $n$), their closed segments meet only at their shared waypoint (\leancode{Rwd.StepList.closedStepSeg_inter_of_pos_smul_adj}) and their half-open segments are disjoint (\leancode{Rwd.StepList.disjoint_halfOpenStepSeg_of_pos_smul_adj}); thus straight pass-throughs are compatible with simplicity (and occur directly in the conjectured family $s^{(n)}$ of \cref{prop:lower}). If they point in \emph{opposite} directions ($\lambda < 0$), the two segments overlap on a non-degenerate interval and simplicity fails (\leancode{Rwd.StepList.not_isSimpleWalk_of_opposite_adj}).
-\end{remark}
-
-We can now state the optimization problem formally.
 
 \begin{problem}[The Randomly Walked Dog]
 \label{prob:rwd}
@@ -256,67 +220,41 @@ For each fixed integer $n \ge 3$, determine the maximum treat probability
 \[
   p^*(n) := \max_{s \in \calA_n} p(s)
 \]
-and find an admissible step list $s \in \calA_n$ that attains $p^*(n)$.
+and characterize all admissible step lists $s \in \calA_n$ that attain $p^*(n)$.
 \end{problem}
 
-The maximum in \cref{prob:rwd} is indeed attained (formalized as \leancode{Rwd.isGreatest_maxTreatProb}): for every $n \ge 3$, the set $\calA_n$ is nonempty (for instance, see \cref{prop:lower} below), and $p(s)$ takes values in the finite set $\{k/n! : 0 \le k \le n!\}$ (\leancode{Rwd.range_treatProb_finite}).
+We write a maximum rather than a supremum because $\calA_n$ is nonempty for every $n \ge 3$, the treat probability takes values only in the finite set $\{k/n! : 0 \le k \le n!\}$, and the proof below exhibits explicit lists that attain $p^*(n)$.
 
 \section{Symmetries and Structural Remarks}
 
 The functional $p \colon \calA_n \to [0,1]$ enjoys several natural symmetries that simplify the analysis of \cref{prob:rwd}.
 
-\begin{proposition}[Invariances and reduction to cyclic orderings]
+\begin{proposition}[Invariances]
 \label{prop:sym}
-\lean{Rwd.StepList.treatProb_relabel, Rwd.StepList.treatProb_mapLinear, Rwd.dihedralSubgroup, Rwd.StepList.isSimpleWalk_comp_dihedral, Rwd.card_dihedralSubgroup, Rwd.StepList.card_cyclicOrdering, Rwd.StepList.treatProb_eq_cyclicOrdering_ratio}
+\lean{Rwd.StepList.treatProb_relabel, Rwd.StepList.treatProb_mapLinear, Rwd.StepList.isSimpleWalk_comp_finCycle, Rwd.StepList.isSimpleWalk_comp_reversePerm}
 \leanok
-\uses{def:simple, rem:reparam, prop:equiv}
+\uses{def:simple, prop:equiv}
 Let $n \ge 3$ and let $s = (s_1,\dots,s_n) \in \calA_n$.
 \begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*,itemsep=3pt]
   \item \emph{Relabeling invariance:} For every $\sigma \in S_n$, the permuted list $s_\sigma = (s_{\sigma(1)},\dots,s_{\sigma(n)})$ belongs to $\calA_n$ and satisfies $p(s_\sigma) = p(s)$. Thus $p(s)$ depends only on the underlying multiset of steps.
   \item \emph{Linear invariance:} For every invertible linear map $A \in \GL_2(\R)$, the transformed list $As = (As_1,\dots,As_n)$ belongs to $\calA_n$ and satisfies $p(As) = p(s)$.
   \item \emph{Dihedral invariance:} Let $\tau, \rho \in S_n$ be the cyclic shift $\tau(k) = (k \bmod n) + 1$ and the reversal $\rho(k) = n + 1 - k$. For every $\pi \in S_n$, the walks $\gamma_{s,\pi \circ \tau}$ and $\gamma_{s,\pi \circ \rho}$ are simple if and only if $\gamma_{s,\pi}$ is simple.
 \end{enumerate}
-In particular, the dihedral group $D_n = \langle \tau, \rho \rangle \le S_n$ of order $2n$ acts freely on $S_n$ by right composition, partitioning $S_n$ into $(n-1)!/2$ unoriented cyclic orderings of $[n]$, and $p(s)$ equals the fraction of these unoriented cyclic orderings that yield a simple closed polygonal curve.
 \end{proposition}
 
 \begin{proof}
 \leanok
-(1)~Left composition by $\sigma$ ($\pi \mapsto \sigma \circ \pi$) is a bijection on $S_n$, and $\gamma_{s_\sigma,\pi} = \gamma_{s,\sigma \circ \pi}$.
+(1)~Left composition $\pi \mapsto \sigma \circ \pi$ is a bijection on $S_n$ satisfying $\gamma_{s_\sigma,\pi} = \gamma_{s,\sigma \circ \pi}$, so the number of simple walks is unchanged.
 
-(2)~Since $A \in \GL_2(\R)$ is linear and bijective, $As \in \calA_n$ and $\gamma_{As,\pi} = A \circ \gamma_{s,\pi}$. Thus $\gamma_{As,\pi}|_{[0,n)}$ is injective if and only if $\gamma_{s,\pi}|_{[0,n)}$ is injective.
+(2)~By linearity, every address $(k,u)$ along $\gamma_{As,\pi}$ evaluates to $A$ applied to its position along $\gamma_{s,\pi}$. Because $A$ is invertible, distinctness of positions is preserved, so simplicity is unchanged by \cref{prop:equiv}.
 
-(3)~Let $\pi' = \pi \circ \tau$. Writing $(t + 1) \bmod n$ for the representative in $[0,n)$, a direct check on each unit interval gives
-\[
-  \gamma_{\pi'}(t) = \gamma_\pi\bigl((t + 1) \bmod n\bigr) - v_1(\pi)
-  \qquad (t \in [0,n]).
-\]
-Equivalently, each half-open step segment of $\gamma_{\pi'}$ is obtained by translating the cyclically shifted segment of $\gamma_\pi$ by $-v_1(\pi)$, preserving pairwise disjointness (and hence simplicity by \cref{prop:equiv}). Similarly, for $\pi'' = \pi \circ \rho$, the waypoints satisfy
-\[
-  v_k(\pi'') = \sum_{j=1}^k s_{\pi(n+1-j)} = \sum_{m=n-k+1}^n s_{\pi(m)} = -\sum_{m=1}^{n-k} s_{\pi(m)} = -v_{n-k}(\pi),
-\]
-and by piecewise linearity,
-\[
-  \gamma_{\pi''}(t) = -\gamma_\pi(n - t) \qquad (t \in [0,n]).
-\]
-Thus $\bar{\gamma}_{\pi''}$ is obtained from $\bar{\gamma}_\pi$ by reversing the circle parameter and applying central inversion $x \mapsto -x$ in $\R^2$, again preserving injectivity.
-
-Because $n \ge 3$, the subgroup $D_n = \langle \tau, \rho \rangle \le S_n$ has order $2n$, so every left coset $\pi D_n$ has size $2n$. Since $\tau$ and $\rho$ generate $D_n$, simplicity is constant on each coset by~(3), yielding the stated reduction.
+(3)~Shifting the starting index by $j$ steps replaces each waypoint $v_k(\pi)$ with $v_{(k+j)\bmod n}(\pi) - v_j(\pi)$ (using $v_n(\pi) = v_0(\pi) = \0$). Every point of the walk is therefore translated by the same vector $-v_j(\pi)$, which preserves injectivity on $[0,n)$. For reversal $\pi'' = \pi \circ \rho$, a prefix of length $k$ sums the complementary suffix of $\pi$, whose total equals $-v_{n-k}(\pi)$ because all steps sum to $\0$. Thus $\gamma_{\pi''}$ traces the negated walk $-\gamma_\pi(n - t)$: on half-open step addresses, negating positions maps $(k, u)$ with $u > 0$ to $(n + 1 - k, 1 - u)$ and maps $(k, 0)$ to the next cyclic start. Since this address map is a bijection and negation is injective, reversal preserves simplicity by \cref{prop:equiv}.
 \end{proof}
 
-In particular, \cref{prop:sym}(3) shows that home plays no distinguished geometric role: changing the starting point along a closed polygonal cycle merely translates the curve so that the new starting waypoint lies at $\0$.
+In particular, cyclic-shift invariance shows that home plays no distinguished geometric role: starting a closed loop at a different waypoint merely translates the entire curve.
 
-\begin{remark}[Role of $n \ge 3$ and dimension $d = 2$]
-\label{rem:degenerate}
-\lean{Rwd.StepList.isEmpty_one, Rwd.StepList.treatProb_two_eq_zero}
-\leanok
-\uses{rem:collinear}
-The restrictions $n \ge 3$ and $d = 2$ are both essential (the $n \in \{1,2\}$ cases are formalized in Lean, while the $d = 1$ and $d \ge 3$ observations below are informal contextual remarks):
-\begin{itemize}[leftmargin=*,itemsep=2pt]
-  \item For $n = 1$, $\calA_1 = \emptyset$; for $n = 2$, every $s \in \calA_2$ has $s_2 = -s_1$, so both walks backtrack and $p(s) = 0$.
-  \item In dimension $d = 1$, every walk with $n \ge 2$ must reverse direction at least once, giving $p(s) = 0$.
-  \item In any dimension $d \ge 3$ with $n \ge 4$, the analogous problem is trivial: $p^*(n) = 1$. Indeed, for each $\pi \in S_n$ and each cyclically non-adjacent pair $e_j, e_k$, the affine lines containing $e_j$ and $e_k$ can meet only if the vectors $s_{\pi(j)}$, $s_{\pi(k)}$, and $v_{k-1} - v_{j-1}$ are linearly dependent, which cuts out a proper closed algebraic subset of $\calA_n(\R^d)$ (since $v_{k-1}-v_{j-1}$ both contains and omits at least one step outside $\{s_{\pi(j)}, s_{\pi(k)}\}$, leaving these three vectors independent of the zero-sum constraint). Likewise, collinearity of consecutive steps is a proper closed subset. Every $s$ outside this finite union of lower-dimensional sets satisfies $p(s) = 1$.
-\end{itemize}
-\end{remark}
+\paragraph{Why $n \ge 3$ and dimension $2$ are essential.}
+For $n = 1$, no nonzero step can sum to $\0$, so $\calA_1 = \varnothing$; for $n = 2$, every admissible list has $s_2 = -s_1$, so both orderings backtrack immediately and $p(s) = 0$. Similarly, in dimension $1$ every closed walk of $n \ge 2$ nonzero steps must reverse direction at least once, forcing $p(s) = 0$. In dimension $d \ge 3$ with $n \ge 4$, by contrast, generic lists have $p(s) = 1$, because any two non-adjacent segments miss each other in three or more dimensions outside a lower-dimensional set of coincidences. Thus the plane $\R^2$ with $n \ge 3$ is the unique nontrivial setting.
 
 \section{The Conjecture and Baseline Results}
 
@@ -336,53 +274,17 @@ Moreover, this maximum is attained by the admissible list $s^{(n)} = (s_1, s_2, 
 \]
 \end{conjecture}
 
-\begin{proposition}[Conjectured lower bound and equivalent formulations]
+\begin{proposition}[The conjectured lower bound]
 \label{prop:lower}
-\lean{Rwd.conjecturedList, Rwd.isSimpleWalk_conjecturedList_iff, Rwd.treatProb_conjecturedList, Rwd.two_div_sub_one_le_maxTreatProb, Rwd.mainConjecture_iff_forall_le, Rwd.mainConjecture_iff_conjecturedList}
+\lean{Rwd.conjecturedList, Rwd.treatProb_conjecturedList}
 \leanok
-\uses{def:steplist, prop:equiv, prob:rwd, prop:sym}
-For every integer $n \ge 3$, the list $s^{(n)}$ satisfies $s^{(n)} \in \calA_n$ and
-\[
-  p\bigl(s^{(n)}\bigr) = \frac{2}{n-1}.
-\]
-Consequently, $p^*(n) \ge \frac{2}{n-1}$, and \cref{conj:main} is equivalent both to the universal upper bound $p(s) \le \frac{2}{n-1}$ for all $s \in \calA_n$ and to $s^{(n)}$ attaining $p^*(n)$ for every $n \ge 3$.
+\uses{conj:main, prop:separating}
+The list $s^{(n)}$ is admissible and satisfies $p(s^{(n)})=2/(n-1)$.
 \end{proposition}
 
-\begin{proof}
-\leanok
-Since $n \ge 3$, we have $2 - n \le -1 < 0$, so every entry of $s^{(n)}$ is nonzero, and
-\[
-  \sum_{i=1}^n s_i = (2-n, 0) + (0, 2-n) + (n-2)(1,1) = \0;
-\]
-hence $s^{(n)} \in \calA_n$. See \cref{fig:walks} for an illustration with $n = 5$.
+We prove \cref{prop:lower} in \cref{sec:support} as a quick special case of the first family of maximizing lists; \cref{fig:walks} illustrates simple and self-intersecting walks for $s^{(5)}$. For the upper bound in \cref{sec:proof}, we need no assumption on the directions or lengths of the steps beyond admissibility.
 
-Fix a permutation $\pi \in S_n$. By cyclic-shift invariance (\cref{prop:sym}(3)), we may replace $\pi$ by a cyclic shift so that $\pi(1) = 1$. Let $m \in \{2,\dots,n\}$ be the unique index with $\pi(m) = 2$, and set $k = m - 2 \in \{0,1,\dots,n-2\}$, the number of $(1,1)$ steps separating $s_1$ from $s_2$ along the cycle.
-
-\medskip
-\noindent\emph{Case 1: $k = 0$ or $k = n - 2$ (equivalently, $s_1$ and $s_2$ are cyclically adjacent).}
-If $k = 0$, the walk takes the steps $s_1, s_2, (1,1), \dots, (1,1)$ in order. Its half-open step segments are
-\begin{align*}
-  h_1 &= \{(x, 0) : 2-n < x \le 0\}, \\
-  h_2 &= \{(2-n, y) : 2-n < y \le 0\}, \\
-  h_{j+2} &= \{(t, t) : 2-n+j-1 \le t < 2-n+j\} \qquad (1 \le j \le n-2).
-\end{align*}
-These $n$ sets are visibly pairwise disjoint: $h_1$ and $h_2$ are separated by $x > 2-n$ versus $x = 2-n$; every point of $\bigcup_{j=1}^{n-2} h_{j+2}$ satisfies $x = y \in [2-n,0)$, whereas the only points on $h_1$ or $h_2$ with $x = y$ would be $(0,0) \notin \bigcup_{j=1}^{n-2} h_{j+2}$ and $(2-n,2-n) \notin h_2$; and the diagonal intervals $[2-n+j-1, 2-n+j)$ are pairwise disjoint. By \cref{prop:equiv}(iii), the walk is simple.
-
-If $k = n - 2$, reversing $\pi$ and cyclically moving its final entry $s_1$ back to the front yields a permutation with $\pi(1) = 1$ and $\pi(2) = 2$ (a $k = 0$ walk); because all remaining steps $s_3 = \dots = s_n = (1,1)$ are identical, every such ordering traverses the exact same step sequence $(s_1, s_2, (1,1), \dots, (1,1))$, so this walk is also simple by \cref{prop:sym}(3).
-
-\medskip
-\noindent\emph{Case 2: $1 \le k \le n - 3$ ($s_1$ and $s_2$ are not cyclically adjacent).}
-Here $v_0 = (0,0)$, $v_1 = (2-n,0)$, $v_{k+1} = (2-n+k, k)$, and $v_{k+2} = (2-n+k, k+2-n)$. Consider the point $q = (2-n+k, 0)$. Since $1 \le k \le n - 3$, both $\lambda := \frac{n-2-k}{n-2}$ and $\mu := \frac{k}{n-2}$ lie strictly in $(0,1)$, and
-\[
-  q = v_0 + \lambda s_1 = v_{k+1} + \mu s_2.
-\]
-Hence $q \in h_1 \cap h_{k+2}$, so the walk is not simple by \cref{prop:equiv}(iii).
-
-\medskip
-Combining the two cases, $\gamma_{s^{(n)},\pi}$ is simple if and only if $\pi^{-1}(1)$ and $\pi^{-1}(2)$ are cyclically adjacent modulo $n$. For $\pi \sim \Unif(S_n)$, conditioned on $\pi^{-1}(1)$, the position $\pi^{-1}(2)$ is uniformly distributed over the $n - 1$ remaining indices, exactly $2$ of which are cyclically adjacent to $\pi^{-1}(1)$ (distinct since $n \ge 3$). Therefore $p(s^{(n)}) = 2/(n-1)$.
-\end{proof}
-
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
   scale=0.84,
@@ -401,7 +303,6 @@ Combining the two cases, $\gamma_{s^{(n)},\pi}$ is simple if and only if $\pi^{-
   home/.style={circle, fill=white, draw=NavyBlue, very thick, inner sep=2.2pt},
   cross/.style={circle, fill=BrickRed, inner sep=2pt}
 ]
-
 % Panel (a): (s_1, s_2, s_3, s_4, s_5)
 \begin{scope}[shift={(0,0)}]
   \draw[gridstyle] (-3,-3) grid (0,0);
@@ -419,9 +320,8 @@ Combining the two cases, $\gamma_{s^{(n)},\pi}$ is simple if and only if $\pi^{-
   \node[above, font=\scriptsize, NavyBlue] at (-1.5,0.06) {$s_1$};
   \node[left, font=\scriptsize, NavyBlue] at (-3.06,-1.5) {$s_2$};
   \node[below right, font=\scriptsize, NavyBlue] at (-1.5,-1.55) {$s_3,s_4,s_5$};
-  \node[below, font=\small, align=center] at (-1.5,-3.35) {(a) Simple ($k=0$)\\[-1pt]\footnotesize $(s_1,s_2,s_3,s_4,s_5)$};
+  \node[below, font=\small, align=center] at (-1.5,-3.35) {(a) Simple\\[-1pt]\footnotesize $(s_1,s_2,s_3,s_4,s_5)$};
 \end{scope}
-
 % Panel (b): Cyclic shift (s_4, s_5, s_1, s_2, s_3)
 \begin{scope}[shift={(3.8,-2)}]
   \draw[gridstyle] (-1,-1) grid (2,2);
@@ -440,7 +340,6 @@ Combining the two cases, $\gamma_{s^{(n)},\pi}$ is simple if and only if $\pi^{-
   \node[left, font=\scriptsize, NavyBlue] at (-1.06,0.5) {$s_2$};
   \node[below, font=\small, align=center] at (0.5,-1.35) {(b) Cyclic shift of (a)\\[-1pt]\footnotesize $(s_4,s_5,s_1,s_2,s_3)$};
 \end{scope}
-
 % Panel (c): Self-intersecting (s_1, s_3, s_2, s_4, s_5)
 \begin{scope}[shift={(11.6,-1)}]
   \draw[gridstyle] (-3,-2) grid (0,1);
@@ -459,21 +358,12 @@ Combining the two cases, $\gamma_{s^{(n)},\pi}$ is simple if and only if $\pi^{-
   \node[below left, font=\scriptsize, BrickRed] at (-2.04,-0.04) {$q$};
   \node[above, font=\scriptsize, NavyBlue] at (-1.05,0.06) {$s_1$};
   \node[left, font=\scriptsize, NavyBlue] at (-2.06,-1.15) {$s_2$};
-  \node[below, font=\small, align=center] at (-1.5,-2.35) {(c) Self-intersecting ($k=1$)\\[-1pt]\footnotesize $(s_1,s_3,s_2,s_4,s_5)$};
+  \node[below, font=\small, align=center] at (-1.5,-2.35) {(c) Self-intersecting\\[-1pt]\footnotesize $(s_1,s_3,s_2,s_4,s_5)$};
 \end{scope}
-
 \end{tikzpicture}
-\caption{Walks for the conjectured extremal list $s^{(5)} = ((-3,0),(0,-3),(1,1),(1,1),(1,1))$. (a)~When $s_1$ and $s_2$ are cyclically adjacent, the walk traces a triangle whose hypotenuse is subdivided by collinear steps. (b)~A cyclic shift translates the triangle so that home $\0$ (open circle) lies along the subdivided hypotenuse, visited only at start and finish. (c)~When $s_1$ and $s_2$ are separated by $k=1$ diagonal step, they cross transversely at $q = (-2,0)$.}
+\caption{Walks for the conjectured extremal list $s^{(5)} = ((-3,0),(0,-3),(1,1),(1,1),(1,1))$. (a)~When $s_1$ and $s_2$ are cyclically adjacent, the walk traces a triangle whose hypotenuse is subdivided by collinear steps. (b)~A cyclic shift translates the triangle so that home $\0$ (open circle) lies along the subdivided hypotenuse, visited only at start and finish. (c)~Separating $s_1$ and $s_2$ by a diagonal step causes them to cross at $q = (-2,0)$.}
 \label{fig:walks}
 \end{figure}
-
-\begin{remark}[Linear equivalence class and non-uniqueness]
-\label{rem:linequiv}
-\lean{Rwd.treatProb_linear_equiv_conjecturedList}
-\leanok
-\uses{prop:sym, prop:lower}
-By \cref{prop:sym}(2), every admissible list of the form $(w_1, w_2, u, \dots, u)$ where $w_1, w_2 \in \R^2$ are linearly independent and $u = -\frac{1}{n-2}(w_1 + w_2)$ is a $\GL_2(\R)$-image of $s^{(n)}$, and hence also achieves treat probability $2/(n-1)$. Moreover, for $n \ge 4$, lists outside the $\GL_2(\R)$-orbit of $s^{(n)}$ can also attain $2/(n-1)$---in fact, \cref{thm:opencone} shows that $2/(n-1)$ is achieved throughout a full-dimensional open cone in $\calA_n$ for every $n \ge 3$, and \cref{prop:depth2} exhibits an explicit maximizer for $n = 5$ outside the entire half-plane cone. Characterizing the full set of maximizers in $\calA_n$ therefore remains a broader open question beyond \cref{conj:main}.
-\end{remark}
 
 \section{Proof of the sharp bound}
 \label{sec:proof}
@@ -486,855 +376,644 @@ By \cref{prop:sym}(2), every admissible list of the form $(w_1, w_2, u, \dots, u
 For every integer $n\ge 3$, we have $p^*(n)=2/(n-1)$.
 \end{theorem}
 
-We first turn a simple polygon into a positive parenthesization, then
-bound the number of words with such a parenthesization. Exact cyclic
-rooting converts the count to the stated probability.
+The proof splits cleanly into three modular stages. First, we show geometrically that any simple closed walk (in either its forward or reversed orientation) can be dissected into a binary tree of adjacent blocks that always turn strictly left. Second, a purely combinatorial parity argument proves that at most $(m-1)!$ permutations of $m$ labeled arrows admit such a binary tree. Third, fixing one step to go first converts this count into the probability bound $2(m-1)!/m! = 2/(n-1)$ and automatically produces the saturation property used in \cref{sec:support} to classify all maximizers.
 
-\begin{definition}[Positive parenthesization]
-\label{def:positive-word}
-\lean{Rwd.MainLie.Tree,Rwd.MainLie.Tree.word,Rwd.MainLie.Positive,Rwd.MainLie.Good,Rwd.MainLie.goodPerms}
+\begin{definition}[Planar determinant]
+\label{def:det}
+\lean{Rwd.det2}
 \leanok
-Given vectors $v_a\in\R^2$ indexed by labels $a$, write
-$V(w)=\sum_{a\text{ in }w}v_a$ for the sum along a word $w$.
-A binary parenthesization is \emph{positive} if every fork, with consecutive
-left and right subwords $L,R$, satisfies $\det(V(L),V(R))>0$.
-A word is \emph{positive} if it has such a parenthesization.
+\uses{def:steplist}
+For $a,b\in\R^2$, write $\det(a,b)=a_1b_2-a_2b_1$.
+Its sign is positive when $b$ points strictly to the left (counterclockwise) of $a$, negative when $b$ points to the right, and zero when $a$ and $b$ are parallel. Swapping the two arguments negates the determinant, and $\det$ is linear in each argument separately (sums and scalar multiples pass through).
 \end{definition}
 
 \subsection{Positive cyclic dissection}\label{sec:positive-dissection}
 
-Write $\det(a,b)=a_1b_2-a_2b_1$, and use $\Sigma W=V(W)$ for the vector
-sum of a word. A single vector is a positive word.
+Fix any first label $r \in [n]$, called the \emph{root}; the remaining $m = n - 1$ labels, in order, form its \emph{tail}.
 
-\begin{definition}[Simple polygons and edge vectors]
-\label{def:simple-poly}
-\lean{Rwd.SimplePoly, Rwd.SimplePoly.edge, Rwd.SimplePoly.injective_v,
-  Rwd.SimplePoly.ofInjectiveAndInter, Rwd.SimplePoly.ofStepList}
+\begin{definition}[Readings]
+\label{def:positive-word}
+\lean{Rwd.MainLie.vector, Rwd.MainLie.Reading, Rwd.MainLie.Weak}
 \leanok
-\uses{prop:equiv}
-A simple polygon $P=(p_0,\ldots,p_{k-1})$ has $k\ge 3$ distinct vertices.
-Its adjacent closed edges meet only at their common vertex, and its
-nonadjacent edges are disjoint. Indices are cyclic, and the directed
-edge vectors are $u_i=p_{i+1}-p_i$. In particular, collinear consecutive
-edges are allowed if they do not overlap. The successive waypoints
-$v_0,\ldots,v_{n-1}$ of a simple walk give such a polygon by
-\cref{prop:equiv}.
+\uses{def:det}
+For a row $w=(i_1,\ldots,i_j)$ of labels in $[n]$, write
+$V(w)=\sum_{a=1}^j s_{i_a}$ for its net displacement vector. A single label
+has a \emph{positive reading}. Two rows $u$ and $v$ with positive
+readings can be concatenated, in that order, whenever $\det(V(u),V(v))>0$.
+Any binary parenthesization built from such joins gives a \emph{positive reading} of the resulting row.
+For a \emph{weak reading}, we relax each join condition to $\det(V(u),V(v)) \ge 0$.
 \end{definition}
 
-\begin{lemma}[Sign at a lexicographic minimum]
-\label{lem:lex-min-turn}
-\lean{Rwd.SimplePoly.lexLe, Rwd.SimplePoly.exists_lexMin,
-  Rwd.SimplePoly.det2_ne_zero_of_lexMin, Rwd.SimplePoly.shift,
-  Rwd.SimplePoly.reverse, Rwd.SimplePoly.edge_reverse,
-  Rwd.SimplePoly.lexMin_reverse, Rwd.SimplePoly.det2_reverse_at_rev}
+To treat both orientations of a closed walk symmetrically, we let $B$ stand for either $\det$ or $-\det$ throughout a single reading. Notice that swapping the two children at every join reverses the entire row and flips the sign convention between $\det$ and $-\det$. Because the net displacement of a polygonal chain from point $P$ to point $Q$ is the chord $Q - P$, joining a chain from $P$ to $Q$ with a chain from $Q$ to $R$ requires
+\[
+  D(P,Q,R) := B(Q-P, R-P) = B(Q-P, R-Q) > 0,
+\]
+where the second equality uses $B(Q-P, Q-P) = 0$.
+
+\paragraph{An abstract fold and rerooting at a chosen edge.}
+It is convenient to state the dissection induction for an abstract property of polygonal chains, rather than fixing one concrete data structure. Call a predicate on directed chains a \emph{test} for $B$ if it holds for every single edge $(P,Q)$ and passes to the concatenation of a chain from $P$ to $Q$ with a chain from $Q$ to $R$ whenever $D(P,Q,R) > 0$. Having a positive reading (with respect to $B$) is one example of a test; later we will pass a second geometric test for $-B$ into the very same induction to rule out the wrong orientation.
+
+Given any test $T$ for $B$, we can strengthen it to a stronger predicate $T^*$ on chains from $P$ to $Q$: require that $T$ holds for the chain, and additionally that whenever we close the chain by any return chain from $Q$ to $P$ accepted by $T$, cutting out any single edge $(X,Y)$ of the original chain leaves a chain from $Y$ to $X$ accepted by $T$.
+
+Remarkably, $T^*$ is itself a test for $B$. For a single edge $(P,Q)$, cutting out $(P,Q)$ leaves only the accepted return from $Q$ to $P$. At a join of a left child $C_1$ (from $P$ to $Q$) and a right child $C_2$ (from $Q$ to $R$) with $D(P,Q,R) > 0$, suppose we close the cycle with an accepted return $W$ from $R$ to $P$ and cut an edge inside $C_1$. Expanding the determinant shows that $D$ is cyclically invariant:
+\[
+  D(P,Q,R) = D(Q,R,P) = D(R,P,Q).
+\]
+Hence $D(Q,R,P) > 0$, so concatenating $C_2$ with $W$ gives an accepted return from $Q$ to $P$ for the child $C_1$; applying $C_1$'s strengthened hypothesis immediately yields an accepted chain after the cut. Cutting inside $C_2$ is completely symmetric using $D(R,P,Q) > 0$.
+
+\begin{lemma}[A simple walk can be read]
+\label{lem:positive-dissection}
+\lean{Rwd.Dissection.goodTail_of_simpleWalk}
 \leanok
-\uses{def:simple-poly}
-At the vertex $p_i$ minimizing $(x,y)$ lexicographically, the determinant
-$\det(u_{i-1},u_i)$ is nonzero. Reversing the vertex order negates this
-determinant at the same geometric vertex.
+\uses{prop:equiv, def:positive-word}
+For every root of a simple walk, either the tail or its reversal has a positive reading.
 \end{lemma}
 
-\begin{proof}
+\begin{proof}[Proof of \cref{lem:positive-dissection}]
 \leanok
-The two outward rays to the neighboring vertices have nonzero,
-lexicographically positive direction vectors. If these were collinear,
-they would point along the same ray and the two incident segments
-would overlap. Reversal interchanges and negates the incoming and
-outgoing vectors, so it changes the sign.
+By \cref{prop:equiv}, the $n$ waypoints of a simple walk are pairwise distinct, and the open step segments avoid both every waypoint and one another. We prove by strong induction on the polygon size $n \ge 3$ a more flexible statement: given any test $T$ for $B$ and any test $S$ for $-B$, at least one of $T$ or $S$ accepts the tail obtained by removing a prescribed boundary edge from the closed simple polygon. Applying this to the readability tests (using the reversed word for $B = -\det$, and transferring the binary splits directly from edge vectors to label positions even when two steps have the same vector) gives the lemma.
+
+To carry out the induction, we isolate one local helper: consider an open simple chain of $k \le n - 2$ edges from $u$ to $v$ (with all vertices distinct and no edge touching a non-incident vertex or another open edge). Suppose the entire chain lies strictly on one side of some line through an external point $h$, avoids the open segments $hu$ and $hv$, and satisfies $D(h,u,v) > 0$. We claim that for any test $P$ with sign $B$, prepending this chain to any $P$-accepted return from $v$ to $h$ produces a $P$-accepted chain from $u$ to $h$.
+
+Before proving the claim, we see why it closes the main induction. Let $o$ be the start of the prescribed root edge, and choose a polygon vertex $h$ maximizing the Euclidean distance $\|h - o\|$. Because $n \ge 3$, we have $h \ne o$. The line through $h$ perpendicular to $o - h$ strictly supports the rest of the polygon, since every other vertex $z \ne h$ satisfies
+\[
+  2(o - h) \cdot (z - h)
+   = \|o - h\|^2 + \|z - h\|^2 - \|z - o\|^2 \ge \|z - h\|^2 > 0,
+\]
+where $a \cdot b = a_1 b_1 + a_2 b_2$ and $\|a\|^2 = a \cdot a$. Let $u$ and $v$ be the two polygon neighbors of $h$ along the cycle $h, u, \dots, v, h$. The vectors $u - h$ and $v - h$ cannot be collinear: since both lie on the positive side of the supporting line, collinearity would give $v - h = c(u - h)$ for some $c > 0$, placing the point $(v + ch)/(1+c) = (h + cu)/(1+c)$ inside both open edges $hu$ and $vh$, contradicting simplicity. Thus $B(u - h, v - h) \ne 0$. Replacing $(B, T, S)$ by $(-B, S, T)$ if necessary, we may assume $D(h,u,v) = B(u - h, v - h) > 0$. Applying the claim with the strengthened test $T^*$ to the $(n-2)$-edge chain from $u$ to $v$ and the single-edge return $vh$ gives a $T^*$-accepted chain from $u$ to $h$. Because the root edge starts at $o \ne h$, it is distinct from $hu$ and therefore belongs to the chain $u, \dots, v, h$; closing the cycle with the single edge $hu$ and cutting at the root edge yields a $T$-accepted tail starting immediately after the root edge.
+
+It remains to prove the prepending claim by induction on the chain length $k \ge 1$. If $k = 1$, the chain is the single edge $uv$; since $D(u,v,h) = D(h,u,v) > 0$, we simply join $uv$ onto the accepted return from $v$ to $h$ (no outer induction is invoked, so the base case $n = 3$ holds immediately). For $k \ge 2$, change to affine coordinates using $u - h$ and $v - h$ as basis vectors so that
+\[
+  h = (0,0), \qquad u = (1,0), \qquad v = (0,1).
+\]
+By bilinearity, $B$ equals the standard coordinate determinant multiplied by the positive constant $D(h,u,v)$. Call any point $(x,y)$ on the chain \emph{marked} if $x > 0$, $y > 0$, and its \emph{height} $Y = x + y$ satisfies $Y \le 1$; geometrically, these are the points of the triangle $huv$ that do not lie on the two sides $hu, hv$ (\cref{fig:fan}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=2.7cm,y=2.7cm,line join=round,line cap=round,
+    every node/.style={font=\small}]
+  \foreach \shift in {0,6} {
+    \begin{scope}[xshift=\shift cm]
+      \fill[NavyBlue!5] (0,0)--(1,0)--(0,1)--cycle;
+      \draw[NavyBlue,thick] (1,0)--(0,0)--(0,1);
+      \draw[NavyBlue,dashed] (1,0)--(0,1);
+      \fill (0,0) circle (1.4pt) node[below left] {$h$};
+      \fill (1,0) circle (1.4pt) node[below] {$u$};
+      \fill (0,1) circle (1.4pt) node[left] {$v$};
+    \end{scope}
+  }
+  \draw[black,very thick] (1,0)--(.88,.39)--(.38,.29)--(.14,.7)--(0,1);
+  \draw[densely dotted] (.67,0)--(0,.67);
+  \draw[BrickRed,thick] (0,0)--(.38,.29);
+  \fill[BrickRed] (.38,.29) circle (1.8pt) node[above right] {$z$};
+  \begin{scope}[xshift=6cm]
+    \draw[black,very thick] (1,0)--(1.17,.53)--(.58,1.05)--(0,1);
+    \draw[BrickRed,thick] (0,0)--(.98,.98) node[right] {$x=y$};
+    \fill[BrickRed] (.5,.5) circle (1.5pt);
+  \end{scope}
+\end{tikzpicture}
+\caption{The two cases of the single-support dissection in coordinates $h=(0,0)$, $u=(1,0)$, $v=(0,1)$. Left: a marked point exists, so cutting to a lowest marked vertex $z$ splits the chain cleanly. Right: no marked points exist, so the base $uv$ is clear and the bisecting ray $x = y$ rules out the reversed orientation.}
+\label{fig:fan}
+\end{figure}
+
+To analyze how edges cross the two boundary lines $x = 0$, $y = 0$ and the bisecting line $y - x = 0$, let $Q$ denote any one of the three linear forms $x$, $y$, or $y - x$. Call a directed segment $IK$ \emph{low} (with respect to $Q$) if $Q_I \le 0 < Q_K$ and
+\[
+  C(I,K) := Q_I(Y_K - 1) - Q_K(Y_I - 1) \ge 0.
+\]
+Geometrically, this condition says that the segment $IK$ crosses the line $Q = 0$ at the interpolation parameter $-Q_I / (Q_K - Q_I) \in [0, 1)$, and the height of that crossing point is
+\[
+  1 - \frac{C(I,K)}{Q_K - Q_I} \le 1.
+\]
+Whenever $IK$ is an actual edge of the chain, the supporting linear form through $h$ is strictly positive everywhere on $IK$ as well as on the positive rays $u - h$, $v - h$, and $(u - h) + (v - h)$; hence the crossing point automatically lies on the open positive ray of $Q = 0$ (having height $Y > 0$, avoiding both $h$ and the negative extension).
+
+We first show that if the chain contains any marked point $Z$, then it also contains a marked \emph{vertex} of height at most $Y_Z$. If $Z$ is already a vertex we are done. Otherwise $Z = (1-t)I + tK$ lies in the interior of some chain edge $IK$ ($0 < t < 1$), where by reversing the edge if necessary we take $Y_I \le Y_K$. Moreover, we may ensure $I \notin \{u, v\}$: if $Y_I < Y_K$ then $Y_I < Y_Z \le 1$ whereas $Y_u = Y_v = 1$; if $Y_I = Y_K$ then at least one endpoint of $IK$ differs from $u$ and $v$ because $k \ge 2$ prevents $uv$ from being an edge of the chain. Now $Y_I \le Y_Z \le 1$, and we claim $I$ is marked, i.e., $x_I > 0$ and $y_I > 0$. Indeed, if $Q_I \le 0$ for either $Q = x$ or $Q = y$, then $Q_Z > 0$ forces $Q_K > 0$, and linearity of $Q$ and $Y$ gives
+\[
+  t\, C(I,K) = C(I,Z) = Q_I(Y_Z - 1) - Q_Z(Y_I - 1) \ge 0,
+\]
+since $Q_I \le 0$, $Y_Z \le 1$, $Q_Z > 0$, and $Y_I \le 1$. Thus $IK$ is low for $Q$, meaning it meets the positive ray $Q = 0$ at height at most $1$---either inside the forbidden open side $hu$ or $hv$, or at its tip ($u$ or $v$). Both outcomes are impossible: the chain avoids the open sides $hu$ and $hv$, the tip cannot be $I$ by choice nor $K$ since $Q_K > 0$, and a tip in the open interior of $IK$ violates simplicity. Thus $I$ is a marked vertex with $Y_I \le Y_Z$.
+
+\emph{Case 1: a marked vertex exists.} Pick a marked vertex $z$ of minimum height $Y_z$. The open segment $hz$ is completely clear of the chain: any point on $hz$ has $x, y > 0$ and height strictly less than $Y_z$, so if it belonged to the chain there would be a marked vertex even lower than $z$. Cutting the chain at $z$ produces two strictly shorter chains, from $u$ to $z$ and from $z$ to $v$. Both remain on the positive side of the supporting line through $h$, avoid their open bounding sides ($hu, hz$ and $hz, hv$), and satisfy $D(h,u,z) > 0$ and $D(h,z,v) > 0$ because $x_z, y_z > 0$. By the inner induction on $k$, we first prepend the $z$--$v$ chain onto the return from $v$ to $h$ (obtaining an accepted chain from $z$ to $h$), and then prepend the $u$--$z$ chain onto that result.
+
+\emph{Case 2: no marked point exists.} Then the open base $uv$ (every point of which has $x, y > 0$ and $Y = 1$) misses every vertex and edge of the chain. Closing the chain with the directed edge $vu$ therefore produces a simple closed polygon on $k + 1 \le n - 1$ vertices. We apply the outer induction hypothesis to this smaller polygon rooted at the edge $vu$, passing our desired test $P$ for $B$ together with the following geometric test $S$ for $-B$: set $Q = y - x$, and define $S$ to accept a chain if, whenever its closing chord $IK$ is low for $Q$, at least one individual edge of the chain is low for $Q$.
+
+Single edges trivially satisfy $S$. To verify that $S$ is a test for $-B$, consider a join of two chains from $I$ to $J$ and from $J$ to $K$ whose chord $IK$ is low for $Q$ and whose turn satisfies $-B(J - I, K - I) > 0$. Passing from $(x,y)$ to $(Q,Y) = (y - x, x + y)$ has Jacobian determinant $-2 < 0$, so reversing the sign cancels the orientation flip and gives
+\[
+  0 < \det_{Q,Y}(J - I, K - I) = (Q_K - Q_I)\bigl(f(Q_J) - Y_J\bigr),
+\]
+where $Y = f(Q)$ is the straight line through $(Q_I, Y_I)$ and $(Q_K, Y_K)$, with $f(0) \le 1$ because $IK$ is low. Because $Q_K - Q_I > 0$, the point $(Q_J, Y_J)$ lies strictly below the line $Y = f(Q)$. Therefore, whichever of the two subchords $IJ$ (if $Q_J > 0$) or $JK$ (if $Q_J \le 0$) crosses $Q = 0$ does so by a convex combination of its endpoints whose height is at most the same convex combination of $f$, namely $f(0) \le 1$; hence that child chord is also low and supplies a low edge by induction.
+
+However, $S$ cannot accept the chain from $u$ to $v$: its chord $uv$ goes from $u = (1,0)$ ($Q_u = -1 \le 0$, $Y_u = 1$) to $v = (0,1)$ ($Q_v = 1 > 0$, $Y_v = 1$), so $uv$ is low for $Q = y - x$. If $S$ accepted the chain, some actual chain edge would cross the positive ray $x = y > 0$ at height $Y \le 1$, producing a marked point---contradiction. Hence the outer induction must return $P$ for the chain from $u$ to $v$. Joining it to the accepted return from $v$ to $h$ via $D(u,v,h) = D(h,u,v) > 0$ completes the proof.
 \end{proof}
 
-\begin{definition}[Cyclic positivity]
-\label{def:cyclic-positive}
-\lean{Rwd.MainLie.CyclicGood}
+\subsection{Counting positive words}\label{sec:positive-words}
+
+Forget the closed walk for a moment. We consider any $m \ge 1$ distinct labels carrying arbitrary vectors in $\R^2$, with no zero-sum condition.
+
+\begin{lemma}[The factorial count]
+\label{lem:positive-count}
+\lean{Rwd.MainLie.score, Rwd.MainLie.score_append, Rwd.MainLie.card_mixed_le}
 \leanok
 \uses{def:positive-word}
-A zero-sum cyclic word is \emph{cyclically positive} if deleting any one
-occurrence and reading from just after it gives a positive word. The
-root is an occurrence, even when several vectors are equal.
-\end{definition}
-
-\begin{lemma}[Gluing along a cut]
-\label{lem:cyclic-glue}
-\lean{Rwd.MainLie.good_replace, Rwd.MainLie.cyclicGood_rotate,
-  Rwd.MainLie.cyclicGood_append_of_cuts, Rwd.MainLie.cyclicGood_triangle}
-\leanok
-\uses{def:cyclic-positive}
-Suppose that the closed cyclic words $(A,d)$ and $(e,B)$ are cyclically
-positive, with $d=\Sigma B$ and $e=\Sigma A$. Then $(A,B)$ is cyclically
-positive. A triangle with positive orientation in its listed vertex order
-has a cyclically positive boundary word.
+Among all permutations of $m$ distinct labels, let $G$ be a set consisting of permutations with positive readings, together with optionally one additional permutation that has only a weak reading. Then $|G| \le (m-1)!$.
 \end{lemma}
 
 \begin{proof}
 \leanok
-Replacing a single leaf of a positive bracketing by a positive word
-with the same vector sum preserves every determinant above that leaf.
-For a root in $A$, take the complement in $(A,d)$, and replace the cut
-vector $d$ by the positive complement $B$ of $e$ in $(e,B)$. For a
-root in $B$, replace $e$ by $A$ in the same way. These are precisely
-the corresponding complements in $(A,B)$. The property is unchanged
-by cyclic rotation. For a triangle, the three consecutive determinants
-are equal by the zero sum, so each two-vector complement has positive
-determinant.
+Think of each permutation $w \in G$ as having a binary lamp that can be switched on ($1$) or off ($0$), while all permutations outside $G$ remain permanently off. Given any binary parenthesization (tree) of the $m$ labels, we define a parity test that outputs a single bit in $\{0,1\}$: independently choose either the given left-right order or the swapped right-left order at every internal join of the tree, generating $2^{m-1}$ permutations, and output the parity (sum modulo $2$) of the lamps on those $2^{m-1}$ outcomes.
+
+\paragraph{Pigeonhole on fixed-first attachments.}
+Fix one label $a_0$. For each of the $(m-1)!$ orderings of the remaining $m - 1$ labels, form the ``comb'' parenthesization that starts with $a_0$ and attaches the remaining labels one by one (each attachment trying both the left end and the right end of the current block). Suppose for contradiction that $|G| > (m-1)!$. Then the $2^{|G|}$ lamp settings outnumber the $2^{(m-1)!}$ bitstrings of parity answers on these $(m-1)!$ combs, so two distinct lamp settings must produce identical parity answers on every comb test. Equivalently, their bitwise difference (XOR) is a nonzero lamp assignment that outputs $0$ (even) on every comb test.
+
+\paragraph{Every tree test also outputs $0$.}
+In any binary parenthesization, trace the path from the leaf $a_0$ up to the root; along this path, sibling subtrees are attached one by one to the growing block containing $a_0$. Whenever a sibling subtree is itself a join $(YZ)$ of two smaller blocks attached to a block $X$, we can compare the parity of attaching $(YZ)$ to $X$ against two sequential single-block attachments:
+\[
+\begin{array}{c|cccc}
+  \text{attach } Y,\text{ then } Z & XYZ & YXZ & ZXY & ZYX\\
+  \text{attach } Z,\text{ then } Y & XZY & ZXY & YXZ & YZX
+\end{array}
+\]
+The two rows together list eight orderings, of which $YXZ$ and $ZXY$ appear once in each row and cancel modulo $2$. The four remaining orderings ($XYZ, ZYX, XZY, YZX$) are precisely the four outcomes of attaching $(YZ)$ to $X$ in either order with $Y, Z$ in either order. Because cancellation holds modulo $2$ even when $X, Y, Z$ are embedded inside a larger tree (this is the Jacobi identity over $\mathbb{F}_2$), replacing an attachment of $(YZ)$ by the XOR of the two sequential attachments preserves parity and strictly reduces the size of the off-path subtrees. Repeating this rewrite expresses any binary parenthesization as a modulo-$2$ sum of comb tests, so our nonzero difference assignment must output $0$ on \emph{every} tree test.
+
+\paragraph{Yet one tree test outputs $1$.}
+Assign to every permutation $w = (w_1, \dots, w_m)$ its signed-area score
+\[
+  A(w) := \sum_{1 \le i < j \le m} \det(s_{w_i}, s_{w_j}).
+\]
+Among all permutations in $G$ where the two original lamp settings disagree (i.e., where the difference lamp is $1$), choose a permutation $w^*$ minimizing $A(w)$, breaking ties by preferring a strictly positive row over the one optional weak row. Evaluate the parity test for $w^*$'s own positive (or weak) parenthesization.
+
+Because
+\[
+  A(uv) = A(u) + A(v) + \det(V(u), V(v)),
+\]
+swapping the two children $u$ and $v$ at any join changes the score by $-2\det(V(u), V(v))$, regardless of how the labels inside $u$ and $v$ are ordered. Furthermore, all $2^{m-1}$ choices of left-right decisions produce distinct permutations: because the two children of any join have disjoint label sets, the first label of the resulting subword uniquely identifies which child was placed first. Therefore, every outcome other than $w^*$ itself undergoes at least one swap at a join with $\det(V(u), V(v)) > 0$ (or $\ge 0$ for the optional weak row), so it either has strictly smaller score than $A(w^*)$ or ties $A(w^*)$ when $w^*$ is the unique weak row. By our choice of $w^*$, no other outcome can have difference lamp $1$ (in the tie case, any other outcome $w' \in G$ with difference lamp $1$ would be strictly positive, so tie-breaking would have selected $w'$ instead of the weak row $w^*$). Hence the test sees exactly one lit lamp and outputs $1$, contradicting that every tree test outputs $0$.
 \end{proof}
 
-\begin{lemma}[A cut at the positive minimum]
-\label{lem:polygon-ear-diagonal}
-\lean{Rwd.SimplePoly.InClosedTri, Rwd.SimplePoly.baryA, Rwd.SimplePoly.baryB,
-  Rwd.SimplePoly.baryC, Rwd.SimplePoly.closedSeg_inter_tri_of_no_vert,
-  Rwd.SimplePoly.earCut_edge_inter_tri, Rwd.SimplePoly.earCut,
-  Rwd.SimplePoly.closedSeg_diag_disjoint_of_max_baryA,
-  Rwd.SimplePoly.diag_bary_pos, Rwd.SimplePoly.splitLeft, Rwd.SimplePoly.splitRight}
+\subsection{Rooting the cyclic orders}\label{sec:rooted-orders}
+
+\begin{lemma}[Rooted orders]
+\label{lem:root-count}
+\lean{Rwd.MainLie.RootedSimple, Rwd.MainLie.treatProb_eq_rootedSimple}
 \leanok
-\uses{def:simple-poly, lem:lex-min-turn}
-For $k\ge4$, index the lexicographic minimum by $0$ and suppose
-$\det(u_{k-1},u_0)>0$. Put $O=p_0$, $U=p_1$, $V=p_{k-1}$, and let
-$T$ be the closed triangle with vertices $O,U,V$. Write $\alpha(x)$
-for the affine barycentric coordinate of $O$ in this triangle.
-\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*,itemsep=2pt]
-\item If no $p_j$, $2\le j\le k-2$, lies in $T$, each retained edge
-  $[p_j,p_{j+1}]$, $1\le j\le k-2$, meets $T$ only at possible contacts
-  $U,V$. Deleting $O$ and closing along $[V,U]$ gives a simple polygon.
-\item Otherwise choose $W=p_j$ in the indicated range and in $T$
-  to maximize $\alpha(W)$. The open diagonal $(O,W)$ misses every
-  edge of $P$. The polygons $(p_0,\ldots,p_j)$ and
-  $(p_0,p_j,\ldots,p_{k-1})$ are simple, and both have a positive
-  determinant at their common lexicographic minimum $O$.
+\uses{prop:sym}
+For every $s \in \calA_n$, every root label $r \in [n]$, and $m = n - 1$,
+\begin{equation}\label{eq:root}
+  p(s) = \frac{\#\{\text{tails giving a simple walk after } r\}}{m!}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\leanok
+Cutting any permutation $\pi \in S_n$ immediately before the label $r$ and recording $r$'s original position in $[n]$ yields a bijection between $S_n$ and pairs consisting of a tail (a permutation of $[n] \setminus \{r\}$) together with a cyclic shift in $[n]$. By cyclic-shift invariance (\cref{prop:sym}(3)), all $n$ shifts of a given rooted order agree on simplicity. Canceling the factor of $n$ from numerator and denominator in $p(s)$ gives \cref{eq:root}.
+\end{proof}
+
+\begin{lemma}[The tail count]
+\label{lem:rooted-positive-bound}
+\lean{Rwd.MainLie.quota}
+\leanok
+\uses{lem:root-count, lem:positive-dissection, lem:positive-count}
+For every $s \in \calA_n$ (writing $m = n - 1$), we have $p(s) \le 2/(n-1)$. To attain equality, it suffices to exhibit $2(m-1)!$ simple tails for a single root $r$. Conversely, whenever $p(s) = 2/(n-1)$, every weakly readable tail after any root $r$ produces a simple walk.
+\end{lemma}
+
+\begin{proof}
+\leanok
+Fix a root $r \in [n]$, let $T$ be the set of tails after $r$ that give a simple walk, and let $G$ consist of all positively readable tails together with, if desired, one designated weakly readable tail $w_0$. By \cref{lem:positive-dissection}, every simple tail lies in either $G$ or its set of reversals $G^{\mathrm{rev}} = \{w^{\mathrm{rev}} : w \in G\}$. Applying \cref{lem:positive-count} to $G$ therefore yields
+\[
+  |T| \le |G \cup G^{\mathrm{rev}}| \le 2|G| \le 2(m-1)!.
+\]
+Dividing by $m!$ in \cref{eq:root} gives $p(s) \le 2/m = 2/(n-1)$, and if $|T| \ge 2(m-1)!$ for some root $r$ then equality holds. Finally, when $p(s) = 2/(n-1)$, we have $|T| = 2(m-1)!$, forcing the subset $T \subseteq G \cup G^{\mathrm{rev}}$ to equal the entire covering set $G \cup G^{\mathrm{rev}}$. In particular, $w_0 \in G \subseteq T$, so the chosen weak tail $w_0$ gives a simple walk.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:main}]
+\leanok
+By \cref{lem:rooted-positive-bound}, no list in $\calA_n$ has treat probability exceeding $2/(n-1)$, while \cref{prop:lower} exhibits a list that attains this value.
+\end{proof}
+
+\section{Classification of maximizing step lists}
+\label{sec:support}
+
+A nonzero linear form $\ell(x,y) = \alpha x + \beta y$ (with $\alpha, \beta$ not both zero) splits the plane into two open half-planes $\ell > 0$ and $\ell < 0$ separated by the line $\ell = 0$.
+
+\begin{definition}[Maximizing configurations]
+\label{def:shapes}
+\lean{Rwd.StepList.HasTransverseOpenHalfPlane, Rwd.StepList.IsAlternatingFive, Rwd.StepList.IsStrictAlternatingFive, Rwd.StepList.HasStrictPentagon, Rwd.StepList.HasMaximizingGeometry}
+\leanok
+\uses{def:steplist, def:det}
+Consider the following two geometric conditions on an admissible list $s \in \calA_n$:
+\begin{description}
+\item[Separating step.] There exist a distinguished label $r \in [n]$ and a linear form $\ell \colon \R^2 \to \R$ such that $\ell(s_r) > 0$ and $\ell(s_i) < 0$ for all $i \ne r$, and moreover every nonempty proper subset $S \subsetneq [n] \setminus \{r\}$ satisfies
+\[
+  \det\Bigl(s_r,\sum_{i\in S}s_i\Bigr)\ne0.
+\]
+\item[Strict pentagon.] The list has length $n = 5$, and its labels can be permuted so that for every index $i$ modulo $5$,
+\[
+  \det(s_i,s_{i+1})>0,\qquad
+  0<\det(s_i,s_{i+2})<\det(s_{i+2},s_{i+3}).
+\]
+\end{description}
+\end{definition}
+
+\begin{theorem}[Classification of maximizing step lists]
+\label{thm:classification}
+\lean{Rwd.StepList.treatProb_eq_maximum_iff_hasMaximizingGeometry}
+\leanok
+\uses{def:shapes, lem:rooted-positive-bound, prop:separating, prop:pentagon, lem:escape, lem:findstar, lem:cover}
+A step list $s \in \calA_n$ ($n \ge 3$) attains $p(s) = 2/(n-1)$ if and only if it has a separating step or is a strict pentagon.
+\end{theorem}
+
+In particular, for every $n \ne 5$ the separating-step condition is the unique maximizing geometry. We first verify that both configurations attain $2/(n-1)$ (\cref{sec:sufficiency}), and then prove necessity (\cref{sec:necessity,sec:three-to-five,sec:five-star}) using a single consequence of equality: every weakly readable block of distinct labels must occur as the prefix of a simple walk (\cref{lem:prefix}) and therefore cannot self-intersect.
+
+\begin{proposition}[An integer example]
+\label{prop:integer}
+\lean{Rwd.integerPentagon, Rwd.integerPentagon_isStrictAlternatingFive}
+\leanok
+\uses{def:shapes}
+The admissible five-step list
+\[
+  (2,0),\quad (1,2),\quad (-2,1),\quad (-2,-1),\quad (1,-2)
+\]
+is a strict pentagon.
+\end{proposition}
+
+\begin{proof}
+\leanok
+The five vectors are nonzero and sum to $(0,0)$. Computing the consecutive determinants gives $\det(s_i, s_{i+1}) = 4, 5, 4, 5, 4$ for $i = 1, \dots, 5$, while the two-step determinants are $\det(s_i, s_{i+2}) = 2, 3, 3, 2, 4$, each strictly positive and strictly smaller than $\det(s_{i+2}, s_{i+3})$ (by margins $2, 2, 1, 2, 1$, respectively). Thus the list is a strict pentagon; \cref{fig:pentagon} shows simple and crossing walks formed from it.
+\end{proof}
+
+By \cref{prop:pentagon} below, this list attains $p(s) = 1/2$. Moreover, the two families in \cref{thm:classification} are disjoint: in any strict pentagon and for any candidate label $r$, the three other steps $s_{r+1}, s_{r+2}, s_{r+4}$ have $\det(s_{r+1}, s_{r+2}), \det(s_{r+2}, s_{r+4}), \det(s_{r+4}, s_{r+1}) > 0$, so the Pl\"ucker identity~\eqref{eq:balance} gives a strictly positive linear combination of them summing to $\0$, preventing any linear form from being negative on all four steps other than $s_r$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  scale=0.78,
+  >=Stealth,
+  steparrow/.style={
+    thick,
+    postaction={decorate},
+    decoration={
+      markings,
+      mark=at position #1 with {\arrow{Stealth[length=5pt,width=4pt]}}
+    }
+  },
+  steparrow/.default=0.56,
+  gridstyle/.style={very thin, black!15},
+  vtx/.style={circle, fill=NavyBlue, inner sep=1.5pt},
+  home/.style={circle, fill=white, draw=NavyBlue, very thick, inner sep=2.2pt},
+  cross/.style={circle, fill=BrickRed, inner sep=2pt}
+]
+% Panel (a): (s_1, s_2, s_3, s_4, s_5) -- 0 diagonal jumps (simple)
+\begin{scope}[shift={(0,0)}]
+  \draw[gridstyle] (-1,0) grid (3,3);
+  \draw[steparrow, NavyBlue] (0,0) -- (2,0);
+  \draw[steparrow, NavyBlue] (2,0) -- (3,2);
+  \draw[steparrow, NavyBlue] (3,2) -- (1,3);
+  \draw[steparrow, NavyBlue] (1,3) -- (-1,2);
+  \draw[steparrow, NavyBlue] (-1,2) -- (0,0);
+  \node[vtx] at (2,0) {};
+  \node[vtx] at (3,2) {};
+  \node[vtx] at (1,3) {};
+  \node[vtx] at (-1,2) {};
+  \node[home] at (0,0) {};
+  \node[below, font=\scriptsize, NavyBlue] at (1,-0.06) {$s_1$};
+  \node[right, font=\scriptsize, NavyBlue] at (2.55,1.0) {$s_2$};
+  \node[above right, font=\scriptsize, NavyBlue] at (2.0,2.52) {$s_3$};
+  \node[above left, font=\scriptsize, NavyBlue] at (0.0,2.52) {$s_4$};
+  \node[left, font=\scriptsize, NavyBlue] at (-0.55,1.0) {$s_5$};
+  \node[below, font=\small, align=center] at (1,-0.55) {(a) Simple (0 diagonals)\\[-1pt]\footnotesize $(s_1,s_2,s_3,s_4,s_5)$};
+\end{scope}
+% Panel (b): (s_1, s_2, s_4, s_3, s_5) -- 2 diagonal jumps (simple)
+\begin{scope}[shift={(5.7,0)}]
+  \draw[gridstyle] (-1,0) grid (3,3);
+  \draw[steparrow, NavyBlue] (0,0) -- (2,0);
+  \draw[steparrow, NavyBlue] (2,0) -- (3,2);
+  \draw[steparrow, NavyBlue] (3,2) -- (1,1);
+  \draw[steparrow, NavyBlue] (1,1) -- (-1,2);
+  \draw[steparrow, NavyBlue] (-1,2) -- (0,0);
+  \node[vtx] at (2,0) {};
+  \node[vtx] at (3,2) {};
+  \node[vtx] at (1,1) {};
+  \node[vtx] at (-1,2) {};
+  \node[home] at (0,0) {};
+  \node[below, font=\scriptsize, NavyBlue] at (1,-0.06) {$s_1$};
+  \node[right, font=\scriptsize, NavyBlue] at (2.55,1.0) {$s_2$};
+  \node[above, font=\scriptsize, NavyBlue] at (2.05,1.55) {$s_4$};
+  \node[above, font=\scriptsize, NavyBlue] at (-0.05,1.55) {$s_3$};
+  \node[left, font=\scriptsize, NavyBlue] at (-0.55,1.0) {$s_5$};
+  \node[below, font=\small, align=center] at (1,-0.55) {(b) Simple (2 diagonals)\\[-1pt]\footnotesize $(s_1,s_2,s_4,s_3,s_5)$};
+\end{scope}
+% Panel (c): (s_1, s_3, s_5, s_4, s_2) -- 3 diagonal jumps (crossing)
+\begin{scope}[shift={(11.8,2)}]
+  \draw[gridstyle] (-1,-2) grid (2,1);
+  \draw[steparrow=0.72, NavyBlue] (0,0) -- (2,0);
+  \draw[steparrow, NavyBlue] (2,0) -- (0,1);
+  \draw[steparrow=0.75, NavyBlue] (0,1) -- (1,-1);
+  \draw[steparrow, NavyBlue] (1,-1) -- (-1,-2);
+  \draw[steparrow, NavyBlue] (-1,-2) -- (0,0);
+  \node[vtx] at (2,0) {};
+  \node[vtx] at (0,1) {};
+  \node[vtx] at (1,-1) {};
+  \node[vtx] at (-1,-2) {};
+  \node[home] at (0,0) {};
+  \node[cross] at (0.5,0) {};
+  \node[above right, font=\scriptsize, NavyBlue] at (1.0,0.52) {$s_3$};
+  \node[below, font=\scriptsize, NavyBlue] at (1.48,-0.06) {$s_1$};
+  \node[right, font=\scriptsize, NavyBlue] at (0.82,-0.55) {$s_5$};
+  \node[below right, font=\scriptsize, NavyBlue] at (0.05,-1.52) {$s_4$};
+  \node[left, font=\scriptsize, NavyBlue] at (-0.55,-1.0) {$s_2$};
+  \node[below, font=\small, align=center] at (0.5,-2.55) {(c) Crossing (3 diagonals)\\[-1pt]\footnotesize $(s_1,s_3,s_5,s_4,s_2)$};
+\end{scope}
+\end{tikzpicture}
+\caption{Walks for the strict integer pentagon of \cref{prop:integer}. By \cref{prop:pentagon}, an ordering is simple if and only if its cyclic sequence of jumps contains an even number of diagonals ($\pm 2 \bmod 5$). (a)~The convex ring has $0$ diagonals. (b)~Swapping $s_3$ and $s_4$ introduces $2$ diagonals and indents one corner cleanly. (c)~The consecutive diagonal run $s_1, s_3, s_5$ produces $3$ diagonals and forces $s_1$ and $s_5$ to cross at $(1/2,0)$.}
+\label{fig:pentagon}
+\end{figure}
+
+\begin{lemma}[Prescribing a prefix]
+\label{lem:prefix}
+\lean{Rwd.StepList.read, Rwd.StepList.realize_block}
+\leanok
+\uses{lem:rooted-positive-bound}
+Whenever $p(s) = 2/(n-1)$, every weakly readable row $u$ of distinct labels occurs as the prefix of some simple ordering of $[n]$. The row $u$ may even use all $n$ labels.
+\end{lemma}
+
+\begin{proof}
+\leanok
+If any labels remain outside $u$, build a weak reading $w$ from $[n] \setminus u$ in any order: whenever we insert the next unused label $i$ next to the current block $B$, negating $\det(s_i, V(B)) = -\det(V(B), s_i)$ guarantees that at least one of the two placements $(i, B)$ or $(B, i)$ has nonnegative determinant. (If $u$ already uses all $n$ labels, leave $w$ empty.)
+
+Now consider the complete permutation $u w$, which we write with a separator as $u \mid w$. Because the total sum of all $n$ steps is $\0$, if the prefix $u$ is a join $(X Y)$ of two weakly readable blocks with $\det(V(X), V(Y)) \ge 0$, then $V(X) + V(Y) + V(w) = \0$ implies
+\[
+  \det(V(Y), V(w)) = \det(V(Y), -V(X) - V(Y)) = \det(V(X), V(Y)) \ge 0.
+\]
+Hence we may detach the right child $Y$ from $u$ and attach it to the front of $w$ (or replace $w$ by $Y$ if $w$ is empty), turning $(X Y) \mid w$ into $X \mid (Y w)$ while keeping both sides weakly readable. Repeating this step along the leftmost branch of $u$'s tree eventually leaves a single root label on the left and a weakly readable tail of all remaining $n - 1$ labels on the right. By \cref{lem:rooted-positive-bound}, this complete ordering $u w$ produces a simple walk.
+\end{proof}
+
+\subsection{Two ways to attain the bound}
+\label{sec:sufficiency}
+
+\begin{proposition}[A separating step]
+\label{prop:separating}
+\lean{Rwd.StepList.treatProb_eq_target_of_separator}
+\leanok
+\uses{def:shapes, lem:positive-count, lem:rooted-positive-bound, lem:root-count}
+Every admissible step list with a separating step attains $p(s) = 2/(n-1)$.
+\end{proposition}
+
+\begin{proof}
+\leanok
+Fix the separating label $r$ as the root, with linear form $\ell$ satisfying $\ell(s_r) > 0$ and $\ell(s_i) < 0$ for all $i \ne r$. Arrange the remaining $m = n - 1$ labels around a directed circle; fixing one reference label on the circle yields $(m-1)! = (n-2)!$ distinct circular orderings. For each circular ordering, there are $m$ places to cut the circle into a linear tail, and we choose two cuts: one maximizing and one minimizing the signed-area score $A$ from \cref{lem:positive-count}.
+
+Consider a tail $u v$ obtained by splitting into any nonempty prefix $u$ and nonempty suffix $v$. Since $V(u) + V(v) = -s_r$, rotating the cut to produce the tail $v u$ changes the score by
+\[
+  A(uv) - A(vu) = 2\det(V(u), V(v)) = 2\det(s_r, V(u)) \ne 0,
+\]
+where nonvanishing is the subset-transversality condition in \cref{def:shapes}. At a maximizing cut, $A(uv) \ge A(vu)$ therefore forces $\det(s_r, V(u)) > 0$ for every nonempty proper prefix $u$; at a minimizing cut, $\det(s_r, V(u)) < 0$ for every such prefix.
+
+We claim that both resulting walks are simple. Write $y(x) = \det(s_r, x)$ for a signed coordinate transverse to $s_r$. Every interior waypoint $s_r + V(u)$ of the tail has $y > 0$ at a maximizing cut (and $y < 0$ at a minimizing cut), whereas the root step itself lies on $y = 0$. Along any tail edge, $y$ interpolates linearly between its two endpoints, and since $n \ge 3$ at least one endpoint of every tail edge is an interior waypoint. Thus no tail edge can hit $y = 0$ except at the start of the first tail edge (which is the root step's excluded right endpoint) and the closing end of the last tail edge (which returns to $\0$ at $t = n$). Meanwhile, two distinct tail edges cannot intersect each other because $\ell(s_i) < 0$ for every $i \ne r$, so $\ell$ decreases strictly along the entire tail.
+
+Finally, the two cuts on each circle are distinct because the sign of $\det(s_r, s_{w_1})$ on the first tail step recovers whether the cut was maximizing or minimizing, and rejoining the tail's ends recovers the original circular ordering. This exhibits $2(n-2)!$ distinct simple tails after $r$, which gives $p(s) = 2/(n-1)$ by \cref{lem:rooted-positive-bound}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:lower}]
+\leanok
+In $s^{(n)}$, the $n - 2$ copies of $(1,1)$ cancel $s_1 = (2-n, 0)$ and $s_2 = (0, 2-n)$, and all $n$ vectors are nonzero since $n \ge 3$. Take the separating label $r = 1$ and the linear form $\ell(x,y) = y - 2x$: we have $\ell(s_1) = 2(n-2) > 0$, $\ell(s_2) = -(n-2) < 0$, and $\ell(s_i) = -1 < 0$ for $3 \le i \le n$. For any nonempty proper subset $S$ of $\{2, \dots, n\}$ of size $k$ ($1 \le k \le n - 2$), the determinant $\det(s_1, \sum_{i \in S} s_i)$ equals $(2 - n)$ times the vertical sum of $S$, which is either $k$ (if $2 \notin S$) or $k - (n - 1)$ (if $2 \in S$). Neither can vanish, so $s^{(n)}$ has a separating step and \cref{prop:separating} gives $p(s^{(n)}) = 2/(n-1)$.
+\end{proof}
+
+\begin{lemma}[An intersection test]
+\label{lem:rulers}
+\lean{Rwd.det2_plucker, Rwd.FiveRays.rulers, Rwd.FiveRays.not_simple}
+\leanok
+\uses{prop:equiv, def:det}
+Consider two steps $a$ and $c$ along a walk separated by an intervening block of net displacement $b$. Set $\Delta = \det(c,a)$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*,itemsep=2pt]
+  \item If the half-open segments of $a$ and $c$ meet, then there exist $u, v \in [0, 1)$ satisfying
+  \begin{equation}\label{eq:rulers}
+    (1 - u)\Delta = \det(b, c), \qquad v\Delta = \det(a, b);
+  \end{equation}
+  in particular, both $\det(b,c)$ and $\det(a,b)$ lie in the closed interval between $0$ and $\Delta$.
+  \item Conversely, if $\det(b,c)$ and $\det(a,b)$ both lie strictly between $0$ and $\Delta$, then the open segments of $a$ and $c$ intersect, so the walk is not simple.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
 \leanok
-The orientation of $T$ in the order $(O,U,V)$ is positive, since
-$\det(u_{k-1},u_0)=\det(U-O,V-O)$.
+Translating so that step $a$ starts at $\0$, the half-open segments of $a$ and $c$ intersect precisely when $ua = a + b + vc$ for some $u, v \in [0, 1)$. Taking determinants of both sides against $c$ (using $\det(c,c) = 0$) and against $a$ (using $\det(a,a) = 0$) yields \cref{eq:rulers}, proving~(1).
 
-\emph{Empty ear.} By simplicity a retained edge cannot meet $[O,U]$
-or $[O,V]$ except at $U$ or $V$. In the empty-ear case its endpoints
-are outside $T$ unless they are $U$ or $V$. Consequently the endpoints
-of its intersection with $T$, if any, lie on the base $[U,V]$.
-An intersection at an interior point of the base cannot be a singleton:
-the point is interior to the retained edge, and locally $T$ is one side
-of the base line, including the line itself. A nontrivial intersection
-with both endpoints on the base forces collinearity with the base.
-If the retained edge then meets the open base, it either contains
-$U$ or $V$ in its interior or is the edge $[U,V]$ itself. The first
-possibility violates simplicity, and the second is excluded by
-$k\ge4$ and the cyclic indices. This proves the stated contacts and
-justifies closing the retained chain with the chord.
-
-\emph{Diagonal.} The chosen vertex $W$ cannot lie on $[O,U]$ or
-$[O,V]$, by the exact edge-intersection law. Thus its barycentric
-coordinates at $U$ and $V$ are strictly positive. At every point
-$x$ on the open diagonal, $\alpha(x)>\alpha(W)$. If an original
-edge through $x$ is not one of the two edges incident to $O$, one
-of its endpoints $y$ has $\alpha(y)\ge\alpha(x)$ by affinity.
-That endpoint is not $O$, and has too large a coordinate to be $U$
-or $V$ or any of the eligible vertices inside $T$. The segment from
-$x$ to $y$ must therefore exit $T$ through $[O,U]$ or $[O,V]$ at a
-point of strictly positive $\alpha$. This contact is neither $U$
-nor $V$, contradicting simplicity.
-The two edges incident to $O$ miss the open diagonal because the
-coordinates at $U,V$ there are positive. The chord hence closes both
-arcs into simple polygons. Finally, writing $W-O=\beta(U-O)+\gamma(V-O)$
-with $\beta,\gamma>0$ gives $\det(U-O,W-O)>0$ and
-$\det(W-O,V-O)>0$, the two required determinants at $O$.
+For~(2), suppose both $\det(b,c)$ and $\det(a,b)$ lie strictly between $0$ and $\Delta$ (which implies $\Delta \ne 0$). Set $u = 1 - \det(b,c)/\Delta$ and $v = \det(a,b)/\Delta$; then $u, v \in (0,1)$. Multiplying the candidate meeting equation $ua = a + b + vc$ by $\Delta$ reduces it to the planar Pl\"ucker identity
+\begin{equation}\label{eq:balance}
+  \det(b,c)a + \det(c,a)b + \det(a,b)c = \0,
+\end{equation}
+which holds identically for all $a, b, c \in \R^2$ by direct expansion in coordinates. Hence $ua = a + b + vc$, violating pairwise disjointness of half-open segments (\cref{prop:equiv}).
 \end{proof}
 
-\begin{definition}[Signed ray count]
-\label{def:signed-ray}
-\lean{Rwd.Fiber.segCross0, Rwd.Fiber.edgeWind, Rwd.Fiber.chainWind,
-  Rwd.SimplePoly.negEdgeWind, Rwd.SimplePoly.polygonWind}
+\begin{proposition}[A strict pentagon]
+\label{prop:pentagon}
+\lean{Rwd.StepList.Pentagon.color, Rwd.StepList.Pentagon.sign, Rwd.StepList.Pentagon.classify, Rwd.StepList.treatProb_eq_half_of_strictPentagon}
 \leanok
-\uses{def:simple-poly}
-For the open positive horizontal ray from the origin, assign to
-the edge $a\to b$ the integer $C(a,b)$:
+\uses{def:shapes, prop:equiv, lem:rulers, lem:rooted-positive-bound}
+Label a strict pentagon in ring order $1, 2, 3, 4, 5 \pmod 5$. In any ordering of the five labels, count the cyclic jumps between non-neighbors (including the wrap-around jump from the fifth label back to the first). The walk is simple if and only if this count is even. In particular, its treat probability is $1/2$.
+\end{proposition}
+
+\begin{proof}
+\leanok
+Call a jump of $\pm 2 \pmod 5$ a \emph{diagonal} and give it sign $-1$; give every neighbor jump ($\pm 1 \bmod 5$) sign $+1$. The product of the five jump signs around an ordering equals $+1$ when the diagonal count is even and $-1$ when it is odd.
+
+We first show that any non-simple ordering has sign $-1$. Write $A_i = \det(s_i, s_{i+1}) > 0$ and $B_i = \det(s_i, s_{i+2}) > 0$; up to sign, these ten positive numbers give the determinants of all pairs of distinct steps, so no two steps are parallel. In particular, consecutive steps along a walk meet only at their shared endpoint and cannot violate simplicity. Because $n = 5$, any two non-adjacent steps along a walk are separated by a single intervening step in one cyclic direction, forming a consecutive triple $(a, b, c)$.
+
+If steps $a$ and $c$ meet across $b$, then by \cref{eq:rulers} the three nonzero determinants $\det(a,b)$, $\det(b,c)$, and $\det(c,a)$ share the same sign, with $|\det(c,a)|$ at least as large as the other two. Reversing the triple to $(c, b, a)$ if necessary, we may assume all three determinants are positive. Their forward ring gaps are each $1$ or $2$ and sum to a multiple of $5$, so in cyclic order the three gaps must be $2, 2, 1$. Starting at the first of the two jumps of size $2$, say at label $i$, the three determinants are $B_i = \det(s_i, s_{i+2})$, $B_{i+2} = \det(s_{i+2}, s_{i-1})$, and $A_{i-1} = \det(s_{i-1}, s_i)$. The last one is strictly largest: $B_{i+2} < A_{i-1}$ is the strict pentagon inequality directly, while taking $\det(s_i, \cdot)$ of $\sum_{k=1}^5 s_k = \0$ yields $A_i + B_i - B_{i-2} - A_{i-1} = 0$, so
 \[
- C(a,b)=
- \begin{cases}
-  1 & a_2\le0<b_2\ \text{and }\det(a,b)>0,\\
- -1 & b_2\le0<a_2\ \text{and }\det(a,b)<0,\\
-  0 & \text{otherwise}.
- \end{cases}
+  A_{i-1} - B_i = A_i - B_{i-2} > 0
 \]
-Thus an upward crossing counts positively and a downward crossing
-negatively, with a half-open convention in height. At a query point
-$q$ use $E_q(a,b)=C(a-q,b-q)$. The count on a walk is the sum over its
-directed edges. We use the leftward ray for polygons, obtained by
-negating the vertices and the query point in this rightward-ray formula.
+by the strict pentagon inequality at $i - 2$. Therefore the unique gap of size $1$ must be from $c$ to $a$, forcing the triple $(a, b, c)$ in the original ordering to make two consecutive diagonal jumps in the same direction (either $+2, +2$ or $-2, -2$).
+
+Rotate the ordering to start at that consecutive diagonal run, writing it as $(a, m, c, d, e)$. Since $a$ and $c$ are $m \pm 2$, the two remaining labels $d, e$ must be $m \pm 1$, whose jump $e - d = \pm 2$ is a third diagonal. Moreover, $a + c \equiv 2m \equiv d + e \pmod 5$ implies $d - c \equiv a - e \pmod 5$, so the two connecting jumps $c \to d$ and $e \to a$ have equal signs, multiplying to $+1$. The product of all five jump signs is therefore $(-1)^3 = -1$. Equivalently, every ordering of sign $+1$ yields a simple walk.
+
+Finally, multiplying every label by $2 \pmod 5$ is a permutation of $[5]$ (with inverse multiplication by $3 \pmod 5$) that exchanges neighbor jumps ($\pm 1$) with diagonal jumps ($\pm 2$), negating all five jump signs and thus flipping the sign of every ordering. Doubling therefore maps the non-simple orderings (all of which have sign $-1$) injectively into the set of orderings of sign $+1$. By \cref{lem:rooted-positive-bound}, at most $5!/2 = 60$ orderings are simple, so at least $60$ orderings are non-simple. Thus
+\[
+  60 \le \#\{\text{non-simple orderings}\} \le \#\{\text{sign } +1 \text{ orderings}\} \le \#\{\text{simple orderings}\} \le 60.
+\]
+All four counts equal $60$, so the simple orderings are precisely those of sign $+1$, and $p(s) = 60/120 = 1/2$.
+\end{proof}
+
+\subsection{What a maximizing step list cannot do}
+\label{sec:necessity}
+
+For the converse direction of \cref{thm:classification}, assume $s \in \calA_n$ ($n \ge 3$) satisfies $p(s) = 2/(n-1)$.
+
+\begin{lemma}[Overshoot]
+\label{lem:escape}
+\lean{Rwd.StepList.escape, Rwd.StepList.ray}
+\leanok
+\uses{lem:prefix, prop:equiv}
+If $\varnothing \ne S \subsetneq [n] \setminus \{a\}$ and $\sum_{j \in S} s_j = -t s_a$ for some $t > 0$, then
+\begin{equation}\label{eq:overshoot}
+  t > 1.
+\end{equation}
+In particular, no two steps in $s$ can point in opposite directions, so parallel steps always point the same way.
+\end{lemma}
+
+\begin{proof}
+\leanok
+Take a weakly readable row $u$ built from the labels in $S$ (as in the proof of \cref{lem:prefix}). Because $\det(s_a, V(u)) = \det(s_a, -t s_a) = 0$, concatenating $a$ in front of $u$ produces a weakly readable row $a u$. By \cref{lem:prefix}, $a u$ begins some simple walk, and because $S \subsetneq [n] \setminus \{a\}$ is proper, at least one step follows $u$. That next step begins at the point $s_a + V(u) = (1 - t)s_a$. If $t \le 1$, then $1 - t \in [0, 1)$, so this starting waypoint falls directly onto the half-open first step segment $[0, s_a)$, contradicting \cref{prop:equiv}. Hence $t > 1$.
+
+Now suppose two distinct steps $s_a, s_b$ pointed in opposite directions, say $s_b = -t s_a$ with $t > 0$. Since $n \ge 3$, both $\{b\} \subsetneq [n] \setminus \{a\}$ and $\{a\} \subsetneq [n] \setminus \{b\}$ are proper nonempty subsets. Applying \cref{eq:overshoot} to both gives $t > 1$ and $1/t > 1$, which is impossible.
+\end{proof}
+
+From now on, we identify each label with its step vector and write $a \to b$ (``$b$ is a \emph{successor} of $a$'') to mean $\det(a, b) > 0$.
+
+\paragraph{The shallow case gives a separating step.}
+Suppose some step $a$ has at most one successor---that is, deleting a single label $r \ne a$ leaves $a$ with no successors, so $\det(a, s_j) \le 0$ for every $j \ne r$. Every step $s_j$ ($j \ne r$) with $\det(a, s_j) = 0$ is parallel to $a$ and therefore points in the same direction as $a$ by \cref{lem:escape}, giving $a \cdot s_j > 0$. Define the tilted linear form
+\[
+  \ell(z) := \det(a, z) - \varepsilon (a \cdot z).
+\]
+Choosing $\varepsilon > 0$ sufficiently small keeps $\ell(s_j) < 0$ on all finitely many steps with $\det(a, s_j) < 0$, while making $\ell(s_j) = -\varepsilon(a \cdot s_j) < 0$ on every forward parallel step as well. Thus $\ell(s_j) < 0$ for every $j \ne r$. Summing over $j \ne r$ and using $\sum_{j=1}^n s_j = \0$ yields $\ell(s_r) = -\sum_{j \ne r} \ell(s_j) > 0$. Finally, for any nonempty proper subset $S \subsetneq [n] \setminus \{r\}$, write $u = \sum_{j \in S} s_j$; both $S$ and its complement in $[n] \setminus \{r\}$ are nonempty, so both have strictly negative sums under $\ell$, giving $-\ell(s_r) < \ell(u) < 0$. If $u$ were parallel to $s_r$, then $u = -t s_r$ with $t = -\ell(u)/\ell(s_r) \in (0, 1)$, contradicting \cref{eq:overshoot}. Therefore $r$ is a separating step.
+
+We may assume from now on that every step has at least two successors. We will show that the list must be a strict pentagon.
+
+\subsection{From three arrows to five}
+\label{sec:three-to-five}
+
+\begin{definition}[Triangles and marks]
+\label{def:triangle}
+\lean{Rwd.FiveRays.Tri, Rwd.FiveRays.Mark}
+\leanok
+\uses{def:det}
+Call a triple of labels $abc$ a \emph{triangle} if $a \to b \to c \to a$. When one of the three positive determinants $\det(a,b)$, $\det(b,c)$, $\det(c,a)$ is strictly larger than the other two, we \emph{mark} the opposite label; in particular, $b$ is marked when $\det(c,a) > \det(a,b)$ and $\det(c,a) > \det(b,c)$.
 \end{definition}
 
-\begin{lemma}[Triangle counts]
-\label{lem:ray-triangles}
-\lean{Rwd.Fiber.segCross0_neg, Rwd.Fiber.segCross0_triangle,
-  Rwd.Fiber.segCross0_tri_nonneg, Rwd.Fiber.segCross0_tri_pos,
-  Rwd.Fiber.segCross0_eq_zero_of_fst_nonpos, Rwd.SimplePoly.triWind_nonneg,
-  Rwd.SimplePoly.triWind_one, Rwd.SimplePoly.polygonWind_eq_zero_of_left}
+Three basic properties follow immediately for any triangle $abc$:
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=2pt]
+  \item \emph{The two-of-three rule:} In the Pl\"ucker identity~\eqref{eq:balance}, all three scalar coefficients $\det(b,c)$, $\det(c,a)$, $\det(a,b)$ are strictly positive. Taking $\det(u, \cdot)$ of \eqref{eq:balance} gives
+  \[
+    \det(b,c)\det(u,a) + \det(c,a)\det(u,b) + \det(a,b)\det(u,c) = 0.
+  \]
+  Hence if $u \to a$ and $u \to b$, then $\det(u,c) < 0$, so $c \to u$. Replacing $u$ by $-u$ gives the dual form: if $a \to u$ and $b \to u$, then $u \to c$.
+  \item \emph{Every triangle has a unique mark:} Suppose two determinants tied, say $\det(a,b) = \det(c,a)$. Dividing \cref{eq:balance} by $\det(c,a) > 0$ gives
+  \[
+    b + c = -\frac{\det(b,c)}{\det(c,a)}\, a.
+  \]
+  Because $a$ has at least two successors and $c \to a$ is not one of them, some successor of $a$ lies outside $\{a, b, c\}$, so $\{b, c\}$ is a proper subset of $[n] \setminus \{a\}$. By \cref{eq:overshoot}, the ratio $\det(b,c)/\det(c,a)$ exceeds $1$, making $\det(b,c)$ strictly larger than the tied values (so $a$ is uniquely marked). Cyclic rotation settles the other two ties.
+  \item \emph{Crossing vs.\ readability:} If $b$ is marked in $abc$, then $0 < \det(a,b), \det(b,c) < \det(c,a)$, so the row $abc$ crosses by \cref{lem:rulers}(2). Otherwise $abc$ admits a weak reading: if $\det(a,b) \ge \det(c,a)$ then $\det(a, b + c) = \det(a,b) - \det(c,a) \ge 0$ joins $a$ to $(bc)$; if $\det(b,c) \ge \det(c,a)$ then $\det(a + b, c) = \det(b,c) - \det(c,a) \ge 0$ joins $(ab)$ to $c$.
+\end{enumerate}
+
+\paragraph{Blocked joins.}
+Whenever two weakly readable blocks $U$ and $W$ of disjoint labels concatenate into a row $U W$ that contains a crossing (in the sense of \cref{lem:rulers}(2)), we must have $\det(V(U), V(W)) < 0$: otherwise $U W$ would itself be weakly readable, so \cref{lem:prefix} would realize it as the prefix of a simple walk, contradicting \cref{lem:rulers}(2). We refer to such a forced negative turn as a \emph{blocked join} and write $U \mid W$.
+
+\begin{lemma}[Two replacements]
+\label{lem:hinge}
+\lean{Rwd.FiveRays.contact, Rwd.FiveRays.joint}
 \leanok
-\uses{def:signed-ray}
-Reversing an edge negates its count. The boundary of a triangle has
-count zero at a point outside its closed convex hull, even if the
-triangle is degenerate. A positively oriented triangle has
-nonnegative count everywhere, and count one at every strict interior
-point. A leftward ray based weakly to the left of all vertices of a
-walk gives count zero.
+\uses{def:triangle, lem:escape, lem:rulers, lem:prefix}
+Let $abc$ be a triangle marked at $b$, and let $d \ne a$ and $e \ne c$ be replacement labels such that $dbc$ and $abe$ are triangles not marked at $d$ and $e$, respectively. Then $d \to e$.
 \end{lemma}
 
 \begin{proof}
 \leanok
-Translate the query point to the origin and use a rightward ray.
-Swapping the endpoints exchanges the two nonzero cases of $C$.
-A straddling edge from $a$ to $b$ has horizontal intercept
-$\det(a,b)/(b_2-a_2)$, so the formula counts exactly those straddlers
-whose intercept is positive. The two height classes $y\le0$ and $y>0$
-give either no straddling edges of a triangle or one in each
-direction. In a positively oriented triangle the upward straddler's
-intercept lies weakly to the right of the downward straddler's:
-the triangle is on the left of its upward edge, and at a fixed
-height this is the side of smaller $x$. Hence the count is $0$ or
-$1$, including when the query point lies on the boundary. At a
-strict interior point the intercepts are on opposite sides of zero,
-with the upward one positive. At an exterior point they cannot
-straddle zero or equal zero, since their connecting segment lies
-in the triangle. For a triangle of negative orientation use edge
-reversal; for a collinear triangle with straddlers the intercepts
-coincide. Finally, when the query point is weakly to the left of
-every vertex, the open ray to its left misses every edge.
-\end{proof}
-
-\begin{lemma}[Displacement of the query point]
-\label{lem:ray-displacement}
-\lean{Rwd.Fiber.edgeWind_sub_eq, Rwd.Fiber.chainWind_sub_eq,
-  Rwd.SimplePoly.polygonWind_eq_of_seg_disjoint}
-\leanok
-\uses{def:signed-ray, lem:ray-triangles}
-If $[x,y]$ is disjoint from every edge of a closed polygonal walk,
-its signed ray count is the same at $x$ and at $y$.
-\end{lemma}
-
-\begin{proof}
-\leanok
-For an edge $a\to b$ disjoint from $[x,y]$, the two triangles
+First consider any two consecutive triangles $ypq$ and $pqx$ sharing the edge $pq$, and suppose $k = \det(p,q)$ is strictly largest in neither triangle (i.e., $y$ is not marked in $ypq$ and $x$ is not marked in $pqx$). We claim that the four-label row $ypqx$ contains a crossing. If $p$ is marked in $ypq$ or $q$ is marked in $pqx$, then the three-label subword $ypq$ or $pqx$ already crosses. Otherwise the unique marks must lie at $q$ in $ypq$ (so $\det(y,p) > k$) and at $p$ in $pqx$ (so $\det(q,x) > k$). Set $h = p + q$; then
 \[
- (a-x,b-x,b-y), \qquad (a-x,b-y,a-y)
+  \det(y,h) = \det(y,p) - \det(q,y) > 0, \qquad \det(h,x) = \det(q,x) - \det(x,p) > 0,
 \]
-are contained in the convex difference $[a,b]-[x,y]$, which omits
-the origin. Their rightward-ray counts are zero by
-\cref{lem:ray-triangles}. Adding their boundary sums and canceling
-the common side gives
-\[
- E_y(a,b)-E_x(a,b)=C(b-x,b-y)-C(a-x,a-y).
-\]
-The right-hand side telescopes around the closed walk. Negating
-both coordinates gives the same displacement rule for the leftward
-ray.
+because $q$ is marked in $ypq$ and $p$ is marked in $pqx$. Moreover, $hqy$ is a triangle ($\det(h,q) = k > 0$, $q \to y$, $y \to h$) in which both $h$ and $q$ point to $h + x$ (since $\det(h, h + x) = \det(h, x) > 0$ and $\det(q, h + x) = \det(q,x) - k > 0$); by the dual two-of-three rule, $h + x \to y$, meaning $\det(h, y) + \det(x, y) > 0$, i.e., $\det(y, h) < \det(x, y)$. Symmetrically, in the triangle $phx$, $y + h$ points to both $p$ and $h$ (since $\det(y + h, p) = \det(y,p) - k > 0$ and $\det(y + h, h) = \det(y,h) > 0$), so the two-of-three rule gives $x \to y + h$, i.e., $\det(h,x) < \det(x,y)$. Thus $0 < \det(y,h), \det(h,x) < \det(x,y)$, and \cref{lem:rulers}(2) certifies that $y$ and $x$ cross across the middle block $pq$.
+
+Now apply this four-label crossing criterion twice to our triangles $abc$, $dbc$, and $abe$. Because $b$ is marked in $abc$, the edge $ab$ is not largest in $cab$, and by hypothesis $e$ is not marked in $abe$; hence the four-label row $cabe$ crosses. Similarly, $bc$ is not largest in $bca$ and $d$ is not marked in $dbc$, so $dbca$ crosses. All five labels $a,b,c,d,e$ are distinct (the triangles already separate pairs inside each triple, $d \ne a$ and $e \ne c$ by assumption, and $d \to b \to e$ prevents $d = e$). Suppose for contradiction that $d \not\to e$, so $\det(e,d) \ge 0$ and the pair $ed$ is weakly readable. Because $b$ is marked in $abc$, neither $a$ nor $c$ is marked, so both $cab$ and $bca$ are weakly readable. Therefore both $cab \mid ed$ (containing $cabe$) and $ed \mid bca$ (containing $dbca$) are blocked joins. Since $V(cab) = V(bca)$, this forces both $\det(V(cab), V(ed)) < 0$ and $\det(V(ed), V(cab)) < 0$, which is impossible. Hence $d \to e$.
 \end{proof}
 
-\begin{lemma}[Winding and a positive bracketing]
-\label{lem:positive-word-wind}
-\lean{Rwd.SimplePoly.edgeRun_sum, Rwd.SimplePoly.wind, Rwd.SimplePoly.wind_fork,
-  Rwd.SimplePoly.wind_nonneg_of_positive, Rwd.SimplePoly.wind_eq_polygonWind}
+\subsection{The five-label star}
+\label{sec:five-star}
+
+\begin{definition}[Star]
+\label{def:star}
+\lean{Rwd.FiveRays.Rays}
 \leanok
-\uses{def:positive-word, def:signed-ray, lem:ray-triangles}
-Trace a positive word $W$ from a point $a$ and close it by its
-return chord. The resulting signed leftward-ray count is nonnegative
-at every query point. If $W$ has a top split $L\,|\,R$ and the query
-point lies strictly inside the triangle with vertices
-\[
-  a,\qquad b=a+\Sigma L,\qquad c=b+\Sigma R,
-\]
-then the count is at least one.
-\end{lemma}
-
-\begin{proof}
-\leanok
-A run of consecutive edges sums to its endpoint difference, so its
-trace from the initial vertex recovers that boundary arc. The signed
-count of the closed trace of $W$ equals the sum of the counts of the
-closed traces of $L$ from $a$ and $R$ from $b$, plus the
-count of the triangle $(a,b,c)$. Indeed the extra subword chords
-$b\to a$ and $c\to b$ cancel with the corresponding triangle edges,
-leaving the required closing edge $c\to a$. The triangle determinant
-is $\det(\Sigma L,\Sigma R)>0$. Each leaf closes by retracing its
-edge and contributes zero. Induction and \cref{lem:ray-triangles}
-give the claim; no disjointness between the bracketing triangles
-is required.
-\end{proof}
-
-\begin{lemma}[The reverse of an empty-ear child]
-\label{lem:empty-ear-reverse}
-\lean{Rwd.exists_ear_probe, Rwd.SimplePoly.ear_probe_inside,
-  Rwd.SimplePoly.earCut_segment_disjoint, Rwd.SimplePoly.exists_wind_pos_near_chord,
-  Rwd.SimplePoly.earCut_reverse_not_cyclicGood}
-\leanok
-\uses{lem:polygon-ear-diagonal, def:cyclic-positive, lem:ray-displacement,
-  lem:positive-word-wind}
-In the empty-ear case of \cref{lem:polygon-ear-diagonal}, the reversed
-child polygon cannot have a cyclically positive boundary word.
-\end{lemma}
-
-\begin{proof}
-\leanok
-Suppose it did. Root the reversal at its copy of the chord $U\to V$.
-The remaining path from $V$ to $U$ has a positive bracketing and
-at least two edges. The triangle of its top split has positive
-orientation and has $U\to V$ as its closing side. The removed
-triangle $(O,U,V)$ has the same oriented side.
-
-Let $M=(U+V)/2$ and $q=(1-t)M+tO$ for sufficiently small $t>0$.
-This point is strictly inside both triangles. For the top triangle,
-the two side determinants off the shared side are already positive
-at $M$ and stay positive by continuity. On the shared side the
-determinant is $t\det(V-U,O-U)>0$. For the ear, the barycentric coordinates
-are $t,(1-t)/2,(1-t)/2$. In particular the segment $[O,q]$ has
-$\alpha\ge t>0$. By the empty-ear contact property it misses all
-retained edges, and it misses the chord, on which $\alpha=0$.
-
-The winding of the reversed child about $q$ is at least one by
-\cref{lem:positive-word-wind}, including the closing chord.
-But it equals its winding about $O$ by \cref{lem:ray-displacement}.
-The latter is zero, since $O$ is weakly to the left of all retained
-vertices. This is a contradiction.
-\end{proof}
-
-\begin{lemma}[Positive cyclic dissection]
-\label{lem:positive-dissection}
-\lean{Rwd.SimplePoly.cyclicGood_edges_of_lexMin}
-\leanok
-\uses{lem:lex-min-turn, lem:cyclic-glue, lem:polygon-ear-diagonal,
-  lem:empty-ear-reverse}
-If a simple polygon has positive determinant at its lexicographic
-minimum, its cyclic edge word is cyclically positive.
-\end{lemma}
-
-\begin{proof}
-\leanok
-Induct on the number of vertices. A triangle is covered by
-\cref{lem:cyclic-glue}. Otherwise use the cut in
-\cref{lem:polygon-ear-diagonal}. In the diagonal case both smaller
-polygons have positive determinant at their lexicographic minima;
-their two cyclically positive boundaries glue after deleting the
-oppositely directed copies of the diagonal.
-
-In the empty-ear case the child is simple and its determinant at
-its own lexicographic minimum is nonzero. If negative, its reversal
-would be positive there by \cref{lem:lex-min-turn}. Induction would
-then give a cyclically positive reversal, contradicting
-\cref{lem:empty-ear-reverse}. The child is therefore positive at its
-minimum. Glue its cyclically positive boundary to the positively
-oriented ear triangle by \cref{lem:cyclic-glue}. The cyclic
-conclusion does not depend on the indexing shift used to make the cut.
-\end{proof}
-
-\subsection{Counting positive words}\label{sec:positive-words}
-
-
-
-\begin{lemma}[Leading word of a positive tree]
-\label{lem:positive-leading}
-\lean{Rwd.MainLie.Tree.Flips,Rwd.MainLie.score,Rwd.MainLie.Positive.leading,Rwd.MainLie.WordAlgebra.eval_eq_sum_flips,Rwd.MainLie.WordAlgebra.coeff_word,Rwd.MainLie.WordAlgebra.coeff_eq_zero_of_ge}
-\leanok
-\uses{def:positive-word}
-In the associative algebra over $\mathbb F_2$ with words as a basis and
-concatenation as product, replace the forks of a positive tree by commutators
-$[X,Y]=XY-YX$. The coefficient of its original word $w$ is $1$, and every
-other word with nonzero coefficient has strictly smaller score
-\[
-  A(w)=\sum_{i<j}\det(v_{w_i},v_{w_j}).
-\]
-\end{lemma}
-
-\begin{proof}
-\leanok
-The expanded terms are indexed by independent choices at the forks:
-keep or exchange the two children. Each term has sign $\pm1$ before
-reduction modulo $2$. These choices index terms even when some resulting
-words coincide. Each pair of leaves contributes to $A$ at the fork at
-which their paths first meet. The total contribution of that fork is
-$\det(V(L),V(R))$ if it is kept and its negative if it is exchanged,
-regardless of choices below or above the fork. Hence exchanging any
-nonempty set of forks lowers $A$ by twice the sum of their positive
-contributions. The unexchanged term is the unique term at the original
-score and contributes coefficient $1$.
-\end{proof}
-
-\begin{lemma}[Fixed-first comb span]
-\label{lem:fixed-first-combs}
-\lean{Rwd.MainLie.WordAlgebra.br_jacobi,Rwd.MainLie.WordAlgebra.comb,Rwd.MainLie.WordAlgebra.br_mem_anchored,Rwd.MainLie.WordAlgebra.eval_mem_anchored}
-\leanok
-\uses{def:positive-word}
-For $m\ge 1$ distinct labels and a fixed label $a$, all iterated brackets
-using each label once are in the span of the $(m-1)!$ left combs
-\[
-  [\cdots[[a,b_1],b_2],\ldots,b_{m-1}],
-\]
-where $(b_1,\ldots,b_{m-1})$ ranges over the orders of the other labels.
-For $m=1$ the comb is just $a$.
-\end{lemma}
-
-\begin{proof}
-\leanok
-In any associative algebra, expansion gives
-$[X,[Y,Z]]=[[X,Y],Z]-[[X,Z],Y]$. If $C$ is a left comb beginning with $a$
-and $T$ is a bracket tree on disjoint labels, then $[C,T]$ is a combination
-of such combs on the combined labels. Induct on $T$: a leaf appends a
-letter, and at a fork the displayed identity reduces the claim to its
-two smaller children, using bilinearity to expand the inner brackets.
-Now induct on the whole tree. At its root place the child containing $a$
-on the left by antisymmetry, expand that child into left combs by
-induction, and apply the claim to the other child.
-\end{proof}
-
-\begin{lemma}[Positive-word bound]
-\label{lem:positive-count}
-\lean{Rwd.MainLie.card_goodPerms_le_factorial}
-\leanok
-\uses{def:positive-word,lem:positive-leading,lem:fixed-first-combs}
-Among the orders of $m\ge1$ labeled vectors in $\R^2$, at most $(m-1)!$
-are positive. The vectors may coincide or sum to a nonzero vector.
-\end{lemma}
-
-\begin{proof}
-\leanok
-Choose one positive parenthesization for each positive order and form
-its bracket vector. These vectors are independent: in a nonzero
-relation take an order of maximal score among the nonzero coefficients
-and examine the coordinate of that very word. Its own bracket vector
-has coefficient $1$ there, and no other bracket vector in the relation
-can contribute, even in a score tie, by \cref{lem:positive-leading}.
-The letters of the word algebra are the labels, not their vector
-values. Thus all these bracket vectors use each letter once, and
-\cref{lem:fixed-first-combs} bounds their number.
-\end{proof}
-
-\subsection{Rooting the cyclic orders}\label{sec:rooted-orders}
-
-\begin{lemma}[Exact rooted probability]
-\label{lem:root-count}
-\lean{Rwd.MainLie.RootedSimple,Rwd.MainLie.treatProb_eq_rootedSimple}
-\leanok
-\uses{prob:rwd,prop:sym}
-Fix an admissible list $s$ of $n$ steps and a label $a$. If
-$\mathcal R_a(s)$ is the set of simple orders starting with $a$, then
-\[
-  p(s)=\frac{|\mathcal R_a(s)|}{(n-1)!}.
-\]
-\end{lemma}
-
-\begin{proof}
-\leanok
-Rotate any simple order to put $a$ first and record its former position.
-This gives a bijection between the simple orders and
-$\mathcal R_a(s)\times\{1,\ldots,n\}$ by cyclic invariance.
-The factor $n$ is exact even with repeated vectors, since $a$ is a unique
-label. Dividing by $n!$ gives the formula.
-\end{proof}
-
-\begin{lemma}[Rooted simplicity and positive tails]
-\label{lem:rooted-positive-bound}
-\lean{Rwd.MainLie.GoodTail,Rwd.MainLie.tailVectors,Rwd.MainLie.goodTail_of_isSimpleWalk,Rwd.MainLie.card_rootedSimple_le,Rwd.MainLie.treatProb_le_positiveCount}
-\leanok
-\uses{def:positive-word,lem:positive-dissection,lem:root-count,rem:collinear,prop:sym}
-For $n\ge3$ let $B_a(s)$ count the positive orders of the $n-1$ labels
-other than $a$. Every simple order starting with $a$ has a positive
-tail or a positive reversed tail. Consequently
-\[
-  |\mathcal R_a(s)|\le 2B_a(s),
-  \qquad
-  p(s)\le\frac{2B_a(s)}{(n-1)!}.
-\]
-\end{lemma}
-
-\begin{proof}
-\leanok
-At a lexicographically least vertex of the simple polygon, the two
-vectors pointing to its neighbors are nonzero and lexicographically
-positive. If collinear they would lie on the same ray, so the two
-adjacent edges would overlap beyond their common endpoint. Thus the
-determinant of the incoming and outgoing edges is nonzero. If it is
-positive, \cref{lem:positive-dissection}, omitting edge $a$, gives a
-positive tail. If it is negative, reverse the polygon traversal. The
-determinant at the same vertex changes sign, and omitting the reversed
-edge of $a$ gives the reversed tail with every vector negated.
-Negating all vectors preserves all fork determinants, so the reversed
-tail itself is positive. Assign each leaf the label at its position
-in the word: this lifts the vector bracketing to a labeled one even if
-some vector values coincide.
-
-Deletion of the initial label $a$ is injective on rooted orders.
-Its image lies in the union of the positive tails and their reversals;
-reversal is a bijection on the remaining labeled orders. This gives the
-factor $2$, and \cref{lem:root-count} gives the probability bound. In
-Lean the positive-count comparison fixes label zero. The arbitrary-root
-form follows by relabeling (\cref{prop:sym}).
-\end{proof}
-
-\begin{proof}[Proof of \cref{thm:main}]
-\leanok
-By \cref{lem:positive-count,lem:rooted-positive-bound}, every admissible
-list of $n\ge3$ steps satisfies
-\[
-  p(s)\le\frac{2(n-2)!}{(n-1)!}=\frac{2}{n-1}.
-\]
-The list in \cref{prop:lower} attains this bound, proving
-\cref{conj:main}.
-\end{proof}
-
-\section{Maximizers and structural tools}
-\label{sec:support}
-
-Write $u\wedge v=\det(u,v)$ for the planar determinant.
-
-\subsection{Equality and half-plane maximizers}
-
-\begin{proposition}[Equality and a strictness test]
-\label{prop:rooted-equality}
-\lean{Rwd.MainLie.treatProb_eq_target_iff, Rwd.MainLie.treatProb_lt_of_positiveCount_lt}
-\leanok
-\uses{lem:root-count, lem:rooted-positive-bound, lem:positive-count, prop:sym, thm:main}
-Let $s \in \calA_n$ and choose a label $a$. Then
-\[
-  p(s)=p^*(n) \quad\Longleftrightarrow\quad
-  |\mathcal R_a(s)|=2(n-2)!.
-\]
-If $B_a(s)<(n-2)!$, then $p(s)<p^*(n)$. In particular, every maximizer
-has $B_a(s)=(n-2)!$ for each $a$.
-\end{proposition}
-
-\begin{proof}
-\leanok
-The first statement follows by multiplying the exact ratio in \cref{lem:root-count}
-by $(n-1)!$ and using \cref{thm:main}. For the second, the bound in
-\cref{lem:rooted-positive-bound} gives $p(s)\le 2B_a(s)/(n-1)!$;
-the formal comparison uses the first label, to which any $a$ can be
-relabeled by \cref{prop:sym}. The saturation condition follows from
-\cref{lem:positive-count}.
-\end{proof}
-
-These are counting tests for optimality. A full geometric classification of
-the maximizers remains open.
-
-\begin{definition}[Half-plane conditions]
-\label{def:support-halfplane}
-\lean{Rwd.StepList.HasClosedHalfPlane, Rwd.StepList.HasOpenHalfPlane}
-\leanok
-\uses{def:steplist}
-The \emph{closed half-plane condition} requires a label $a$ and a linear
-functional $\ell\colon\R^2\to\R$ with $\ell(s_a)>0$ and
-$\ell(s_j)\le 0$ for every $j\ne a$. The \emph{open half-plane condition}
-requires $\ell(s_j)<0$ for every $j\ne a$ instead.
+\uses{def:triangle}
+Call an ordered five-tuple $abcde$ a \emph{star} if $abc$ and $cde$ are triangles and $e \to a$.
 \end{definition}
 
-\begin{theorem}[An open cone of maximizers]
-\label{thm:opencone}
-\lean{Rwd.StepList.treatProb_eq_of_openHalfPlane_generic, Rwd.conjecturedList_hasOpenHalfPlane}
+The two-of-three rule immediately forces all five consecutive cyclic triples of a star to be triangles:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item In triangle $cab$, since $e \to c$ and $e \to a$, we get $b \to e$.
+  \item In triangle $ecd$, since $b \to e$ and $b \to c$, we get $d \to b$.
+  \item In triangle $bea$ (now a triangle via $b \to e \to a \to b$), since $d \to b$ and $d \to e$, we get $a \to d$.
+\end{itemize}
+Thus rotating a star one position gives another star ($bcdea$, $cdeab$, $deabc$, $eabcd$), every pair of labels among $\{a,b,c,d,e\}$ is strictly ordered by $\to$, and all five labels are distinct.
+
+\begin{lemma}[Rigidity of a star]
+\label{lem:cover}
+\lean{Rwd.FiveRays.Rays.center, Rwd.FiveRays.Rays.cover}
 \leanok
-\uses{def:support-halfplane, lem:root-count, prop:lower, thm:main}
-Suppose $s\in\calA_n$ satisfies the open half-plane condition with witness
-$(a,\ell)$ and
-\[
-  s_a\wedge\sum_{j\in S}s_j\ne 0
-  \qquad (\varnothing\ne S\subsetneq [n]\setminus\{a\}).
-\]
-Then $p(s)=2/(n-1)$. In particular, this gives a nonempty open cone of
-maximizers in $\calA_n$, containing $s^{(n)}$ from \cref{prop:lower}.
-\end{theorem}
-
-\begin{proof}
-\leanok
-Fix a cyclic order of the $m=n-1$ labels other than $a$. Its $m$ cuts have
-periodic transverse heights given by applying $s_a\wedge(\,\cdot\,)$ to the
-partial sums. Any two cuts differ by a nonempty proper block, so their
-heights are distinct. Starting at the unique minimum or maximum cut,
-the chain after $s_a$ stays strictly on one side of its line except at
-the endpoints. The functional $\ell$ decreases strictly along that chain,
-so it has no self-intersection. Both cuts give simple rooted walks.
-The $(m-1)!$ cyclic orders give at least $2(m-1)!$ such walks; the ratio
-in \cref{lem:root-count} and \cref{thm:main} give equality.
-
-For $s^{(n)}$ take $a=1$ and $\ell(x,y)=y-2x$. The second coordinate of
-any nonempty proper sum of the other steps is nonzero: it is the number
-of selected diagonal steps, minus $n-2$ if the second step was selected.
-Thus the conditions hold at $s^{(n)}$. For each fixed witness $(a,\ell)$,
-the strict inequalities and nonvanishing of finitely many determinants
-define an open set in the zero-sum subspace, invariant under positive
-scaling. Their union is the claimed open cone.
-\end{proof}
-
-\begin{definition}[Closed Tukey depth]
-\label{def:support-depth}
-\lean{Rwd.StepList.HasClosedDepth, Rwd.StepList.HasClosedDepthTwo}
-\leanok
-\uses{def:steplist}
-For an integer $k\ge 0$, the list has \emph{closed Tukey depth at most $k$}
-if some set $U\subseteq[n]$ with $|U|\le k$ and some linear functional
-$\ell$ satisfy $\ell(s_i)>0$ for at least one $i\in U$ and
-$\ell(s_j)\le 0$ for every $j\notin U$. The two-label predicate
-\leancode{Rwd.StepList.HasClosedDepthTwo} uses $U=\{a,b\}$ with
-$\ell(s_a)>0$; the two labels may coincide.
-\end{definition}
-
-\begin{remark}
-\label{rem:support-depth}
-\lean{Rwd.StepList.HasClosedDepth.mono, Rwd.StepList.not_hasClosedDepth_zero,
-  Rwd.StepList.hasClosedDepth_one_iff, Rwd.StepList.hasClosedDepth_two_iff,
-  Rwd.StepList.hasClosedDepth_relabel, Rwd.StepList.hasClosedDepth_mapLinear}
-\leanok
-\uses{def:support-halfplane, def:support-depth}
-The predicate is monotone in $k$ and never holds for $k=0$. For $k=1$ it
-is the closed half-plane condition, and for $k=2$ it is equivalent to
-the two-label predicate. Relabeling transports $U$, and an invertible
-linear map $A$ transports the witness functional to $\ell\circ A^{-1}$,
-so either operation preserves the predicate.
-\end{remark}
-
-\subsection{Local crossing tests and a five-step maximizer}
-
-\begin{proposition}[Collinear lists and opposite pairs]
-\label{prop:support-opposite}
-\lean{Rwd.StepList.treatProb_eq_zero_of_collinear,
-  Rwd.StepList.treatProb_le_one_sub_two_div_of_opposite}
-\leanok
-\uses{rem:collinear, prop:lower}
-For $n\ge 2$, a collinear admissible list has $p(s)=0$. For $n\ge 3$,
-if two distinct labels satisfy $s_b=-c s_a$ with $c>0$, then
-\[
-  p(s)\le 1-\frac{2}{n-1}.
-\]
-\end{proposition}
-
-\begin{proof}
-\leanok
-On a line, the zero-sum condition forces both signs, hence an opposite
-cyclic adjacency in every order. In the second case, the two specified
-labels are adjacent in a fraction $2/(n-1)$ of orders, and each such
-order backtracks by \cref{rem:collinear}.
-\end{proof}
-
-\begin{lemma}[Monotone two-chain crossing]
-\label{lem:support-twochain}
-\lean{Rwd.StepList.not_isSimpleWalk_of_twoChain_cross}
-\leanok
-\uses{prop:equiv}
-Write a walk's ordered steps as $(a_1,\ldots,a_k,b_1,\ldots,b_{n-1-k},e)$
-with $1\le k\le n-2$. It is not simple if
-\[
-  e\wedge a_i<0\quad(1\le i\le k),\qquad
-  e\wedge b_j>0\quad(1\le j\le n-1-k),\qquad
-  a_k\wedge b_1>0.
-\]
+\uses{def:star, lem:hinge, lem:prefix, lem:escape}
+In every star $abcde$, each consecutive cyclic triple is marked in the middle, and no labels exist outside $\{a, b, c, d, e\}$.
 \end{lemma}
 
 \begin{proof}
 \leanok
-In coordinates $X(x)=e\cdot x$ and $Y(x)=e\wedge x$ the chains are
-graphs over the same height interval $[Y_{\min},0]$. At height zero their
-horizontal difference, first minus second, is $X(0)-X(-e)=e\cdot e>0$.
-At height $Y_{\min}+\varepsilon$ for small $\varepsilon>0$ it is
+Call a consecutive triple $abc$ \emph{open} if its middle label $b$ is unmarked; then $abc$ is weakly readable and is marked at either $a$ or $c$. Notice two consequences of the two-of-three rule:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item If $a$ is marked in $abc$, then $\det(a+b, b) = \det(a,b) > 0$ and $\det(a+b, c) = \det(b,c) - \det(c,a) > 0$. Since $b, c, d$ form a triangle, the two-of-three rule on $bcd$ gives $d \to a + b$, i.e., $\det(d,b) > \det(a,d)$.
+  \item Symmetrically, if $c$ is marked in $abc$, then $a$ and $b$ both point to $b + c$, so the dual two-of-three rule on $abe$ gives $b + c \to e$, i.e., $\det(b,e) > \det(e,c)$.
+\end{itemize}
+
+\emph{Part 1: every consecutive triple is marked in the middle.}
+We first show that any open triple $abc$ satisfies $\det(a,d) < \det(d,b)$. Suppose instead that $\det(a,d) \ge \det(d,b)$. By the first bullet above, $a$ cannot be marked in $abc$, so $c$ is marked and hence $\det(b,e) > \det(e,c)$. Moreover,
 \[
-  -\frac{\varepsilon(e\cdot e)(a_k\wedge b_1)}
-         {(-e\wedge a_k)(e\wedge b_1)}<0,
+  \det(V(abc), d) = \det(a,d) - \det(d,b) + \det(c,d) > 0,
 \]
-as is seen by parametrizing the two edges at the turnaround. The graphs
-therefore meet at an interior height, giving two distinct times in $[0,n)$.
+so $abc \mid d$ cannot be a blocked join; thus $bcd$ cannot cross, forcing $bcd$ to be open as well. Because $\det(b,e) > \det(e,c)$, the exact same hypothesis ($\det(b,e) \ge \det(e,c)$) now holds one step further around the star at $bcd$. Repeating this deduction three more times around the star yields $\det(c,a) > \det(a,d)$, $\det(d,b) > \det(b,e)$, and $\det(e,c) > \det(c,a)$, which combine with $\det(a,d) \ge \det(d,b)$ and $\det(b,e) > \det(e,c)$ into the impossible cycle
+\[
+  \det(a,d) \ge \det(d,b) > \det(b,e) > \det(e,c) > \det(c,a) > \det(a,d).
+\]
+Thus every open triple $abc$ must satisfy $\det(a,d) < \det(d,b)$.
+
+Now suppose some triple $abc$ is open, and look one step backward at $eab$. If $eab$ were \emph{not} open (i.e., $a$ were marked in $eab$, so $eab$ crosses), then both $e \mid abc$ and $de \mid abc$ would be blocked joins (since $de$ is weakly readable). From $e \mid abc$ blocked we get $\det(e, a+b+c) < 0$, which using $\det(e,a) > 0$ gives $\det(b,e) > \det(e,c)$. From $de \mid abc$ blocked we get $\det(V(de), V(abc)) < 0$, and therefore $\det(V(abc), V(de)) > 0$, so $abc \mid de$ is \emph{not} blocked; hence $bcd$ cannot cross and must be open. Applying our first claim to the open triple $bcd$ gives $\det(b,e) < \det(e,c)$, contradicting $\det(b,e) > \det(e,c)$. Consequently, $eab$ must also be open. Passing openness backward around the star forces all five consecutive triples to be open, yielding the five strict inequalities
+\[
+  \det(a,d) < \det(d,b) < \det(b,e) < \det(e,c) < \det(c,a) < \det(a,d),
+\]
+a contradiction. Thus no triple is open, and every consecutive triple is marked in the middle.
+
+\emph{Part 2: no extra labels exist.}
+First observe that $b$ is the unique label completing a triangle $aic$: if $aic$ were a triangle with $i \ne b$, then $aicde$ would be a second star. Applying Part~1 to both stars shows that $bcd$ is marked at $c$, $icd$ is marked at $c$ (not $i$), and $bca$ is marked at $b$ (not $a$); hence replacing $b$ by $i$ and $d$ by $a$ in $bcd$ satisfies \cref{lem:hinge} and forces $i \to a$, contradicting $a \to i$.
+
+Now suppose there were an extra label $i \notin \{a,b,c,d,e\}$. Whenever $a \to i$, we cannot have $i$ parallel to $c$ (since $c \to a$ and $a \to i$ rule out parallel $c, i$ by \cref{lem:escape}), nor can we have $i \to c$ (that would make $aic$ a triangle with $i \ne b$, impossible by the uniqueness just proved); therefore $a \to i$ implies $c \to i$. Advancing by two positions around the star reaches all five labels (visiting $a, c, e, b, d$ in turn). Thus either every star label points to $i$ (so $-i$ points to all three corners of triangle $abc$), or no star label points to $i$. In the latter case, no star label can be parallel to $i$ either: if some star label $x$ were parallel to $i$, it would point in the same direction as $i$ by \cref{lem:escape}, so its predecessor in the star would also point to $i$. Hence $i$ itself points to all five star labels, and in particular to all three corners of triangle $abc$. Either way, the two-of-three rule on $abc$ is violated. Therefore every label belongs to $\{a,b,c,d,e\}$.
 \end{proof}
 
-\begin{lemma}[Bad consecutive triples]
-\label{lem:support-bad-triple}
-\lean{Rwd.StepList.IsBadTriple, Rwd.StepList.IsBadTripleOrder,
-  Rwd.StepList.not_isSimpleWalk_of_isBadTripleOrder}
+\begin{lemma}[Finding a star]
+\label{lem:findstar}
+\lean{Rwd.FiveRays.panel}
 \leanok
-\uses{prop:equiv, rem:collinear}
-A three-element set of labels is \emph{bad} if it contains an opposite pair
-or its vectors can be ordered as $(x,y,z)$ with
-$x\wedge y$, $y\wedge z$, and $z\wedge x$ all strictly positive.
-For an ordered triple of vectors $(x,y,z)$ write
-$(d_1,d_2,d_3)=(x\wedge y,y\wedge z,z\wedge x)$.
-An ordering is \emph{bad} if $y=-r x$ or $z=-r y$ for some $r>0$,
-or there is $\epsilon\in\{-1,1\}$ such that
-\[
-  0<\epsilon d_1\le\epsilon d_3,\qquad
-  0<\epsilon d_2\le\epsilon d_3.
-\]
-For $n\ge 4$, a bad ordering of any three consecutive steps
-at positions $r,r+1,r+2$, $1\le r\le n-2$, prevents simplicity.
+\uses{def:star, lem:hinge, lem:escape, lem:cover}
+If every step has at least two successors, then the list contains a star.
 \end{lemma}
 
 \begin{proof}
 \leanok
-The opposite-pair cases backtrack. Otherwise, put
-$\alpha=d_2/d_3$ and $\beta=d_1/d_3$, both in $(0,1]$.
-The Pl\"ucker identity gives $\alpha x+y+\beta z=0$.
-If the triple starts at $u$, then
-$u+(1-\alpha)x=u+x+y+\beta z$ is a point of both the first and
-third closed edges. These edges are cyclically nonadjacent when $n\ge 4$.
-The weak dominance inequalities thus also cover endpoint contacts.
+We first prove a general helper: for any label $p$ and any forbidden label $x$, there exists a triangle $pij$ with $j \ne x$. Consider the set $U = \{k \in [n] : p \to k\}$ of successors of $p$, which is nonempty because $p$ has at least two successors. On $U$, the relation $\to$ is transitive: if $k, i, j \in U$ satisfy $k \to i \to j$, then $k$ and $j$ cannot be parallel (since $i \to j$ while $k \to i$ puts $j$ and $k$ on opposite sides of $i$, contradicting \cref{lem:escape}), and we cannot have $j \to k$ either (otherwise $kij$ would be a triangle with $p$ pointing to all three corners, contradicting the two-of-three rule); hence $k \to j$. Choose $i \in U$ maximizing the set of predecessors $\{k \in U : k \to i\}$ under inclusion, and pick a successor $j \ne x$ of $i$ (possible since $i$ has at least two successors). Then $j \notin U$: if $p \to j$, transitivity on $U$ would make $j$'s predecessor set in $U$ strictly larger than $i$'s (containing all of $i$'s predecessors together with $i$ itself), contradicting maximality. Since $p \to i \to j$ also prevents $p$ and $j$ from being parallel by \cref{lem:escape}, we obtain $j \to p$, so $pij$ is the required triangle with $j \ne x$.
+
+Next, given any triangle $xpq$ whose corner $x$ is unmarked, we can replace $x$ by some label $j \ne x$ forming a triangle $jpq$. Indeed, apply the helper above to $p$ with forbidden label $x$ to obtain a triangle $pij$ with $j \ne x$. We cannot have $j \to q$: otherwise $qxpij$ would be a star (composed of triangles $qxp$ and $pij$ with $j \to q$), and \cref{lem:cover} would force $x$ to be marked in $qxp$, contradicting our hypothesis. Moreover, $j \to p \to q$ rules out parallel $j$ and $q$ by \cref{lem:escape}, so $q \to j$ and $jpq$ is a triangle with $j \ne x$.
+
+Finally, at least one triangle exists (by the helper), so among all triangles we may choose a triangle $abc$ minimizing its largest determinant $\det(c,a)$ (writing it so that $b$ is the marked corner). Neither $a$ nor $c$ is marked in $abc$, so applying our replacement step to $abc$ and to $cab$ yields labels $d \ne a$ and $e \ne c$ such that $dbc$ and $abe$ are triangles. Neither replacement label can be marked in its new triangle: if $d$ were marked in $dbc$, its largest determinant $\det(b,c)$ would be strictly smaller than $\det(c,a)$, contradicting minimality of $abc$; similarly $e$ cannot be marked in $abe$ because $\det(a,b) < \det(c,a)$. By \cref{lem:hinge}, we conclude $d \to e$. Combining the triangles $eab$ and $bcd$ with $d \to e$ yields the star $eabcd$.
 \end{proof}
 
-\begin{proposition}[Alternating angular order on five labels]
-\label{prop:support-five}
-\lean{Rwd.StepList.IsAlternatingFive, Rwd.exists_relabel_isAlternatingFive,
-  Rwd.StepList.not_hasClosedHalfPlane_of_isAlternatingFive}
+\begin{proof}[Proof of \cref{thm:classification}]
 \leanok
-\uses{def:support-halfplane}
-For $s\in\calA_5$, call the order \emph{alternating} if
-$D_i=s_i\wedge s_{i+1}>0$ and $E_i=s_i\wedge s_{i+2}>0$ for all $i$,
-with indices modulo $5$. Every list failing the closed half-plane condition
-and satisfying $s_i\wedge s_j\ne0$ for $i\ne j$ can be relabeled into this order.
-Conversely, every alternating list fails the closed half-plane condition.
-\end{proposition}
+Sufficiency is given by \cref{prop:separating} and \cref{prop:pentagon} (together with relabeling invariance, \cref{prop:sym}(1)). For necessity, suppose $s \in \calA_n$ attains $p(s) = 2/(n-1)$. If some step has at most one successor, the tilted-form construction after \cref{lem:escape} produces a separating step. Otherwise every step has at least two successors, so \cref{lem:findstar} yields a star $abcde$. By \cref{lem:cover}, no extra labels exist (forcing $n = 5$) and every consecutive triple of the star is marked in the middle.
 
-\begin{proof}
-\leanok
-For the first assertion, the tournament $i\to j$ when $s_i\wedge s_j>0$
-has out-degree two at each label: out-degree $0$ or $4$ violates closure,
-and out-degree $1$ or $3$ gives a half-plane witness. Take label $1$
-with out-neighbors $2,3$, ordered so $2\to3$. Label $3$ must beat both
-remaining labels; name them so that $2\to4$. Degree two now forces
-$4\to5$ and all the prescribed arrows. Conversely, in alternating order
-$s_i$ is a positive linear combination of $s_{i-1}$ and $s_{i+1}$,
-by the determinant formula in that basis. A functional nonpositive on
-both neighbors is thus nonpositive on $s_i$.
+Reading the star three places at a time permutes $\{a,b,c,d,e\}$ into the ring order $adbec$. At the first position $a$, the star triangles $dea$ and $abc$ give $a \to d$ and $a \to b$ (so $\det(a,d) > 0$ and $\det(a,b) > 0$), while the middle mark of $eab$ gives $\det(a,b) < \det(b,e)$. Applying the same check to each of the five rotations of the star verifies all five strict pentagon inequalities in ring order $adbec$, completing the classification.
 \end{proof}
-
-\begin{lemma}[Two nonsimple five-step orders]
-\label{lem:support-five-obstructions}
-\lean{Rwd.pentagramPerm, Rwd.fig8Perm, Rwd.not_isSimpleWalk_pentagram,
-  Rwd.not_isSimpleWalk_fig8}
-\leanok
-\uses{prop:support-five, lem:support-twochain, prop:equiv, prop:sym}
-For an alternating list, neither the pentagram $(1,3,5,2,4)$ nor the
-figure-eight $(1,2,4,5,3)$ is simple.
-\end{lemma}
-
-\begin{proof}
-\leanok
-For the figure-eight use \cref{lem:support-twochain} with $e=s_3$ and
-$k=2$. For the pentagram, the Grassmann--Pl\"ucker relation yields
-$D_{i-1}D_{i+1}>D_i E_{i+2}$. Choose $j$ maximizing $D_j$, so
-$E_{j+2}<\min(D_{j-1},D_{j+1})$. If $D_{j+3}\le D_{j+2}$, the same
-inequality at $j+2$ gives $E_{j+4}<D_{j+1}$; otherwise at $j+3$ it
-gives $E_j<D_{j-1}$. Thus some $i$ has both $E_{i+1},E_{i+3}<D_i$.
-Rotate labels to $i=1$, which only rotates the pentagram walk. By the
-three-vector Pl\"ucker identity,
-\[
-  \frac{E_2}{D_1}s_1
-    = -s_4-\frac{E_4}{D_1}s_2
-    = s_1+s_3+s_5+\left(1-\frac{E_4}{D_1}\right)s_2.
-\]
-This point is interior to the first and fourth edges.
-\end{proof}
-
-\begin{proposition}[A maximizer at closed depth two]
-\label{prop:depth2}
-\lean{Rwd.depthTwoPentagon, Rwd.depthTwoPentagon_isAlternatingFive,
-  Rwd.not_hasClosedHalfPlane_depthTwoPentagon, Rwd.treatProb_depthTwoPentagon}
-\leanok
-\uses{def:support-depth, rem:support-depth, prop:support-five, prop:equiv, prop:sym, thm:main}
-The list
-\[
-  s^{\mathrm{pent}}=((2,0),(1,2),(-2,1),(-2,-1),(1,-2))
-\]
-is admissible, has closed Tukey depth exactly two, and satisfies
-$p(s^{\mathrm{pent}})=1/2=p^*(5)$.
-\end{proposition}
-
-\begin{proof}
-\leanok
-The coordinate $y$ is positive exactly on labels $2$ and $3$.
-The list is alternating by direct determinant calculation, so
-\cref{prop:support-five} excludes a closed half-plane witness.
-In each of the identity order and its five single swaps of cyclically
-adjacent labels, the five half-open edges are pairwise disjoint, as verified
-by substituting the integer coordinates in the segment equations. Their unordered
-adjacency sets are distinct, so they give six of the twelve unoriented
-cyclic classes in \cref{prop:sym}. This gives a lower bound of $1/2$;
-the upper bound is \cref{thm:main}.
-\end{proof}
-
-\subsection{Openness and general position}
-
-\begin{proposition}[Stability of simplicity]
-\label{prop:support-openness}
-\lean{Rwd.StepList.exists_pos_isSimpleWalk_of_close,
-  Rwd.StepList.exists_pos_treatProb_le_of_close}
-\leanok
-\uses{prop:equiv, rem:collinear}
-For fixed $s\in\calA_n$ and a simple order $\pi$, there is a $\delta>0$
-such that $\pi$ is still simple for every admissible $s'$ with
-$\|s_i'-s_i\|_\infty<\delta$ at every label. Consequently each $s$ has
-a neighborhood in $\calA_n$ on which $p(s')\ge p(s)$.
-\end{proposition}
-
-\begin{proof}
-\leanok
-Disjoint nonadjacent closed edges have positive distance. Adjacent
-edges of a simple list either have nonzero determinant or point in the
-same direction, in which case their dot product is positive. These
-conditions persist under a sufficiently small perturbation.
-Use \cref{prop:equiv}, then take a common neighborhood over the finitely
-many simple orders of $s$.
-\end{proof}
-
-\begin{proposition}[Perturbation within a sign chart]
-\label{prop:support-gp}
-\lean{Rwd.StepList.IsGeneralPosition, Rwd.StepList.exists_perturb_openDepth_generalPosition}
-\leanok
-\uses{def:steplist}
-Write $s_i=(x_i,y_i)$. A list is in \emph{general position} if every
-nonempty proper subset sum has both coordinates nonzero, and the sums
-over any two disjoint nonempty subsets whose union is proper have
-nonzero determinant. Suppose $1\le d<n$, $x_i>0$ for $i\le d$, and
-$x_i\le0$ for $i>d$. For each $\delta>0$ there is an admissible
-general-position list $s'$ with $\|s_i'-s_i\|_\infty<\delta$ for every
-$i$, whose first $d$ steps have positive first coordinate and remaining
-steps have strictly negative first coordinate.
-\end{proposition}
-
-\begin{proof}
-\leanok
-Decrease the last $n-d$ first coordinates by the same small amount
-and add their total loss to the first one. This balances the sum and
-makes the sign chart strict. Each forbidden vanishing is the zero
-set of a nonzero polynomial on the zero-sum subspace: for a coordinate
-test put opposite vectors at labels inside and outside the subset;
-for a determinant test put independent vectors at one label in each
-subset and their negative sum at a label outside the union. Avoiding
-the finite collection of zero sets is dense, so a further perturbation
-can preserve the strict signs and the desired tolerance.
-\end{proof}
-
-By \cref{prop:support-openness,thm:main}, every maximizer has a
-neighborhood of maximizers relative to $\calA_n$.
 
 \section{Lean verification}
 \label{sec:lean}
 
-The development uses Lean~4 and Mathlib. The root import \leancode{Rwd}
-exposes the original proposition \leancode{Rwd.MainConjecture} and its
-proof \leancode{Rwd.mainConjecture}. The distinction lets
-\cref{conj:main} retain the original statement verbatim; the proof is
-recorded at \cref{thm:main}.
+The entire formal development uses Lean~4 with Mathlib and consists of nine production files totaling under 1,600 lines. Importing the root module \leancode{Rwd} exposes both the original conjecture statement \leancode{Rwd.MainConjecture} (\cref{conj:main}) and its proof \leancode{Rwd.mainConjecture} (\cref{thm:main}), together with the complete classification \leancode{Rwd.StepList.treatProb_eq_maximum_iff_hasMaximizingGeometry} (\cref{thm:classification}). An independent test file, \leancode{scripts/Reference.lean}, verifies by definitional equality that the compacted definitions of walks, simplicity, treat probability, and maximizing geometries match the pre-compaction formalization (including the audited problem statement).
 
-The \texttt{\textbackslash lean} annotations identify the exact kernel
-declarations, while \texttt{\textbackslash leanok} marks verified
-statements and \texttt{\textbackslash uses} records dependencies.
-\cref{tab:leanmap} and the declaration table in the repository README
-list the same declarations, one entry for each. The verification script
-checks this correspondence, builds the Lean project with warnings
-treated as errors, audits the listed declarations for standard axioms,
-and compiles the paper. The formal proof needs no general-position
-assumption or external geometric certificate.
+Throughout this manuscript, the blueprint macros \texttt{\textbackslash lean}, \texttt{\textbackslash leanok}, and \texttt{\textbackslash uses} record the corresponding Lean declarations, kernel-verified status, and logical dependencies. The verification script \leancode{scripts/check.py} enforces 1-to-1 synchronization between the paper tags, \cref{tab:leanmap}, and the repository README; builds all Lean modules with warnings treated as errors under the default heartbeat budget; audits every project constant and every cited declaration for standard axioms only (\leancode{propext}, \leancode{Classical.choice}, \leancode{Quot.sound}); runs \leancode{scripts/Reference.lean}; and compiles this paper cleanly from scratch.
 
+\clearpage
 \begingroup
-\renewcommand{\arraystretch}{1.13}
+\renewcommand{\arraystretch}{1.10}
 \setlength{\tabcolsep}{4.5pt}
 \setlength{\LTcapwidth}{\textwidth}
 \begin{xltabular}{\textwidth}{@{}>{\footnotesize}l
   >{\footnotesize\raggedright\arraybackslash}p{3.0cm}
   >{\footnotesize\raggedright\arraybackslash}X
   >{\footnotesize\raggedright\arraybackslash}p{1.53cm}@{}}
-\caption{The tagged declarations, grouped by paper item and source module.
-All names are relative to \leancode{Rwd}.}
+\caption{Lean declarations by paper item and module, relative to \leancode{Rwd}.}
 \label{tab:leanmap}\\
 \toprule
 Paper item & Module & Lean declaration(s) & Status \\
@@ -1351,54 +1030,36 @@ Paper item & Module & Lean declaration(s) & Status \\
 \bottomrule
 \endlastfoot
 \cref{def:steplist} & \leancode{Basic} & \leancode{Plane}, \leancode{StepList} & Verified \\
-\cref{def:walk} & \leancode{Basic} & \leancode{StepList.waypoint}, \leancode{StepList.walk}, \leancode{StepList.continuous_walk} & Verified \\
+\cref{def:walk} & \leancode{Basic} & \leancode{StepList.waypoint}, \leancode{StepList.walk} & Verified \\
 \cref{def:simple} & \leancode{Basic} & \leancode{StepList.preimageInWalk}, \leancode{StepList.IsSimpleWalk}, \leancode{StepList.treatProb} & Verified \\
-\cref{rem:reparam} & \leancode{Basic} & \leancode{StepList.isSimpleWalk_iff_reparam} & Verified \\
-\cref{prop:equiv} & \leancode{Equivalences} & \leancode{StepList.isSimpleWalk_iff_injOn_Ico}, \leancode{StepList.isSimpleWalk_iff_isEmbedding_circleWalk}, \leancode{StepList.isSimpleWalk_iff_pairwise_disjoint_halfOpen}, \leancode{StepList.isSimpleWalk_iff_closedStepSeg_inter} & Verified \\
-\cref{rem:collinear} & \leancode{Equivalences} & \leancode{StepList.closedStepSeg_inter_of_pos_smul_adj}, \leancode{StepList.disjoint_halfOpenStepSeg_of_pos_smul_adj}, \leancode{StepList.not_isSimpleWalk_of_opposite_adj} & Verified \\
+\cref{prop:equiv} & \leancode{Equivalences} & \leancode{StepList.isSimpleWalk_iff_injOn_Ico}, \leancode{StepList.simple_iff_unique}, \leancode{StepList.isSimpleWalk_iff_pairwise_disjoint_halfOpen} & Verified \\
 \cref{prob:rwd} & \leancode{Basic} & \leancode{maxTreatProb} & Verified \\
-\cref{prob:rwd} & \leancode{Conjecture} & \leancode{isGreatest_maxTreatProb} & Verified \\
-\cref{prop:sym} & \leancode{Symmetries} & \leancode{StepList.treatProb_relabel}, \leancode{StepList.treatProb_mapLinear}, \leancode{dihedralSubgroup}, \leancode{StepList.isSimpleWalk_comp_dihedral}, \leancode{card_dihedralSubgroup}, \leancode{StepList.card_cyclicOrdering}, \leancode{StepList.treatProb_eq_cyclicOrdering_ratio} & Verified \\
-\cref{rem:degenerate} & \leancode{Symmetries} & \leancode{StepList.isEmpty_one}, \leancode{StepList.treatProb_two_eq_zero} & Verified \\
+\cref{prob:rwd} & \leancode{MainLie.Main} & \leancode{isGreatest_maxTreatProb} & Verified \\
+\cref{prop:sym} & \leancode{Symmetries} & \leancode{StepList.treatProb_relabel}, \leancode{StepList.treatProb_mapLinear}, \leancode{StepList.isSimpleWalk_comp_finCycle}, \leancode{StepList.isSimpleWalk_comp_reversePerm} & Verified \\
 \cref{conj:main} & \leancode{Conjecture} & \leancode{MainConjecture} & Statement \\
-\cref{prop:lower} & \leancode{Conjecture} & \leancode{conjecturedList}, \leancode{isSimpleWalk_conjecturedList_iff}, \leancode{treatProb_conjecturedList}, \leancode{two_div_sub_one_le_maxTreatProb}, \leancode{mainConjecture_iff_forall_le}, \leancode{mainConjecture_iff_conjecturedList} & Verified \\
-\cref{rem:linequiv} & \leancode{Conjecture} & \leancode{treatProb_linear_equiv_conjecturedList} & Verified \\
+\cref{prop:lower} & \leancode{Conjecture} & \leancode{conjecturedList} & Verified \\
+\cref{prop:lower} & \leancode{MainLie.Main} & \leancode{treatProb_conjecturedList} & Verified \\
 \cref{thm:main} & \leancode{MainLie.Main} & \leancode{mainConjecture} & Verified \\
-\cref{def:positive-word} & \leancode{MainLie.Tree} & \leancode{MainLie.Tree}, \leancode{MainLie.Tree.word}, \leancode{MainLie.Positive}, \leancode{MainLie.Good}, \leancode{MainLie.goodPerms} & Verified \\
-\cref{def:simple-poly} & \leancode{MainLie.Polygon} & \leancode{SimplePoly}, \leancode{SimplePoly.edge}, \leancode{SimplePoly.injective_v}, \leancode{SimplePoly.ofInjectiveAndInter}, \leancode{SimplePoly.ofStepList} & Verified \\
-\cref{lem:lex-min-turn} & \leancode{MainLie.Polygon} & \leancode{SimplePoly.lexLe}, \leancode{SimplePoly.exists_lexMin}, \leancode{SimplePoly.det2_ne_zero_of_lexMin}, \leancode{SimplePoly.shift}, \leancode{SimplePoly.reverse}, \leancode{SimplePoly.edge_reverse}, \leancode{SimplePoly.lexMin_reverse}, \leancode{SimplePoly.det2_reverse_at_rev} & Verified \\
-\cref{def:cyclic-positive} & \leancode{MainLie.Cycle} & \leancode{MainLie.CyclicGood} & Verified \\
-\cref{lem:cyclic-glue} & \leancode{MainLie.Cycle} & \leancode{MainLie.good_replace}, \leancode{MainLie.cyclicGood_rotate}, \leancode{MainLie.cyclicGood_append_of_cuts}, \leancode{MainLie.cyclicGood_triangle} & Verified \\
-\cref{lem:polygon-ear-diagonal} & \leancode{MainLie.Polygon} & \leancode{SimplePoly.InClosedTri}, \leancode{SimplePoly.baryA}, \leancode{SimplePoly.baryB}, \leancode{SimplePoly.baryC}, \leancode{SimplePoly.closedSeg_inter_tri_of_no_vert}, \leancode{SimplePoly.earCut_edge_inter_tri}, \leancode{SimplePoly.earCut}, \leancode{SimplePoly.closedSeg_diag_disjoint_of_max_baryA}, \leancode{SimplePoly.diag_bary_pos}, \leancode{SimplePoly.splitLeft}, \leancode{SimplePoly.splitRight} & Verified \\
-\cref{def:signed-ray} & \leancode{MainLie.Ray} & \leancode{Fiber.segCross0}, \leancode{Fiber.edgeWind}, \leancode{Fiber.chainWind} & Verified \\
-\cref{def:signed-ray} & \leancode{MainLie.DissectionSupport} & \leancode{SimplePoly.negEdgeWind}, \leancode{SimplePoly.polygonWind} & Verified \\
-\cref{lem:ray-triangles} & \leancode{MainLie.Ray} & \leancode{Fiber.segCross0_neg}, \leancode{Fiber.segCross0_triangle}, \leancode{Fiber.segCross0_tri_nonneg}, \leancode{Fiber.segCross0_tri_pos}, \leancode{Fiber.segCross0_eq_zero_of_fst_nonpos} & Verified \\
-\cref{lem:ray-triangles} & \leancode{MainLie.DissectionSupport} & \leancode{SimplePoly.triWind_nonneg}, \leancode{SimplePoly.triWind_one}, \leancode{SimplePoly.polygonWind_eq_zero_of_left} & Verified \\
-\cref{lem:ray-displacement} & \leancode{MainLie.Ray} & \leancode{Fiber.edgeWind_sub_eq}, \leancode{Fiber.chainWind_sub_eq} & Verified \\
-\cref{lem:ray-displacement} & \leancode{MainLie.DissectionSupport} & \leancode{SimplePoly.polygonWind_eq_of_seg_disjoint} & Verified \\
-\cref{lem:positive-word-wind} & \leancode{MainLie.DissectionSupport} & \leancode{SimplePoly.edgeRun_sum}, \leancode{SimplePoly.wind}, \leancode{SimplePoly.wind_fork}, \leancode{SimplePoly.wind_nonneg_of_positive}, \leancode{SimplePoly.wind_eq_polygonWind} & Verified \\
-\cref{lem:empty-ear-reverse} & \leancode{MainLie.Ray} & \leancode{exists_ear_probe} & Verified \\
-\cref{lem:empty-ear-reverse} & \leancode{MainLie.DissectionSupport} & \leancode{SimplePoly.ear_probe_inside}, \leancode{SimplePoly.earCut_segment_disjoint}, \leancode{SimplePoly.exists_wind_pos_near_chord}, \leancode{SimplePoly.earCut_reverse_not_cyclicGood} & Verified \\
-\cref{lem:positive-dissection} & \leancode{MainLie.Dissection} & \leancode{SimplePoly.cyclicGood_edges_of_lexMin} & Verified \\
-\cref{lem:positive-leading} & \leancode{MainLie.Tree} & \leancode{MainLie.Tree.Flips}, \leancode{MainLie.score}, \leancode{MainLie.Positive.leading}, \leancode{MainLie.WordAlgebra.eval_eq_sum_flips}, \leancode{MainLie.WordAlgebra.coeff_word}, \leancode{MainLie.WordAlgebra.coeff_eq_zero_of_ge} & Verified \\
-\cref{lem:fixed-first-combs} & \leancode{MainLie.Tree} & \leancode{MainLie.WordAlgebra.br_jacobi}, \leancode{MainLie.WordAlgebra.comb}, \leancode{MainLie.WordAlgebra.br_mem_anchored}, \leancode{MainLie.WordAlgebra.eval_mem_anchored} & Verified \\
-\cref{lem:positive-count} & \leancode{MainLie.Tree} & \leancode{MainLie.card_goodPerms_le_factorial} & Verified \\
+\cref{def:det} & \leancode{Basic} & \leancode{det2} & Verified \\
+\cref{def:positive-word} & \leancode{MainLie.Tree} & \leancode{MainLie.vector}, \leancode{MainLie.Reading}, \leancode{MainLie.Weak} & Verified \\
+\cref{lem:positive-dissection} & \leancode{MainLie.Dissection} & \leancode{Dissection.goodTail_of_simpleWalk} & Verified \\
+\cref{lem:positive-count} & \leancode{MainLie.Tree} & \leancode{MainLie.score}, \leancode{MainLie.score_append}, \leancode{MainLie.card_mixed_le} & Verified \\
 \cref{lem:root-count} & \leancode{MainLie.Main} & \leancode{MainLie.RootedSimple}, \leancode{MainLie.treatProb_eq_rootedSimple} & Verified \\
-\cref{lem:rooted-positive-bound} & \leancode{MainLie.Main} & \leancode{MainLie.GoodTail}, \leancode{MainLie.tailVectors}, \leancode{MainLie.goodTail_of_isSimpleWalk}, \leancode{MainLie.card_rootedSimple_le}, \leancode{MainLie.treatProb_le_positiveCount} & Verified \\
-\cref{prop:rooted-equality} & \leancode{MainLie.Main} & \leancode{MainLie.treatProb_eq_target_iff}, \leancode{MainLie.treatProb_lt_of_positiveCount_lt} & Verified \\
-\cref{def:support-halfplane} & \leancode{HalfPlane} & \leancode{StepList.HasClosedHalfPlane}, \leancode{StepList.HasOpenHalfPlane} & Verified \\
-\cref{thm:opencone} & \leancode{HalfPlane} & \leancode{StepList.treatProb_eq_of_openHalfPlane_generic}, \leancode{conjecturedList_hasOpenHalfPlane} & Verified \\
-\cref{def:support-depth} & \leancode{HighDepth} & \leancode{StepList.HasClosedDepth} & Verified \\
-\cref{def:support-depth} & \leancode{DepthTwo} & \leancode{StepList.HasClosedDepthTwo} & Verified \\
-\cref{rem:support-depth} & \leancode{HighDepth} & \leancode{StepList.HasClosedDepth.mono}, \leancode{StepList.not_hasClosedDepth_zero}, \leancode{StepList.hasClosedDepth_one_iff}, \leancode{StepList.hasClosedDepth_two_iff}, \leancode{StepList.hasClosedDepth_relabel}, \leancode{StepList.hasClosedDepth_mapLinear} & Verified \\
-\cref{prop:support-opposite} & \leancode{HalfPlane} & \leancode{StepList.treatProb_eq_zero_of_collinear}, \leancode{StepList.treatProb_le_one_sub_two_div_of_opposite} & Verified \\
-\cref{lem:support-twochain} & \leancode{HalfPlane} & \leancode{StepList.not_isSimpleWalk_of_twoChain_cross} & Verified \\
-\cref{lem:support-bad-triple} & \leancode{HighDepth} & \leancode{StepList.IsBadTriple}, \leancode{StepList.IsBadTripleOrder}, \leancode{StepList.not_isSimpleWalk_of_isBadTripleOrder} & Verified \\
-\cref{prop:support-five} & \leancode{SmallCases} & \leancode{StepList.IsAlternatingFive}, \leancode{exists_relabel_isAlternatingFive}, \leancode{StepList.not_hasClosedHalfPlane_of_isAlternatingFive} & Verified \\
-\cref{lem:support-five-obstructions} & \leancode{SmallCases} & \leancode{pentagramPerm}, \leancode{fig8Perm}, \leancode{not_isSimpleWalk_pentagram}, \leancode{not_isSimpleWalk_fig8} & Verified \\
-\cref{prop:depth2} & \leancode{SmallCases} & \leancode{depthTwoPentagon}, \leancode{depthTwoPentagon_isAlternatingFive}, \leancode{not_hasClosedHalfPlane_depthTwoPentagon}, \leancode{treatProb_depthTwoPentagon} & Verified \\
-\cref{prop:support-openness} & \leancode{DepthTwo} & \leancode{StepList.exists_pos_isSimpleWalk_of_close}, \leancode{StepList.exists_pos_treatProb_le_of_close} & Verified \\
-\cref{prop:support-gp} & \leancode{LowDepth} & \leancode{StepList.IsGeneralPosition}, \leancode{StepList.exists_perturb_openDepth_generalPosition} & Verified \\
+\cref{lem:rooted-positive-bound} & \leancode{MainLie.Main} & \leancode{MainLie.quota} & Verified \\
+\cref{def:shapes} & \leancode{MainLie.Main} & \leancode{StepList.HasTransverseOpenHalfPlane}, \leancode{StepList.IsAlternatingFive}, \leancode{StepList.IsStrictAlternatingFive}, \leancode{StepList.HasStrictPentagon}, \leancode{StepList.HasMaximizingGeometry} & Verified \\
+\cref{thm:classification} & \leancode{MainLie.Main} & \leancode{StepList.treatProb_eq_maximum_iff_hasMaximizingGeometry} & Verified \\
+\cref{prop:integer} & \leancode{MainLie.Main} & \leancode{integerPentagon}, \leancode{integerPentagon_isStrictAlternatingFive} & Verified \\
+\cref{lem:prefix} & \leancode{MainLie.Main} & \leancode{StepList.read}, \leancode{StepList.realize_block} & Verified \\
+\cref{prop:separating} & \leancode{MainLie.Main} & \leancode{StepList.treatProb_eq_target_of_separator} & Verified \\
+\cref{lem:rulers} & \leancode{Basic} & \leancode{det2_plucker} & Verified \\
+\cref{lem:rulers} & \leancode{FiveRays} & \leancode{FiveRays.rulers}, \leancode{FiveRays.not_simple} & Verified \\
+\cref{prop:pentagon} & \leancode{MainLie.Main} & \leancode{StepList.Pentagon.color}, \leancode{StepList.Pentagon.sign}, \leancode{StepList.Pentagon.classify}, \leancode{StepList.treatProb_eq_half_of_strictPentagon} & Verified \\
+\cref{lem:escape} & \leancode{MainLie.Main} & \leancode{StepList.escape}, \leancode{StepList.ray} & Verified \\
+\cref{def:triangle} & \leancode{FiveRays} & \leancode{FiveRays.Tri}, \leancode{FiveRays.Mark} & Verified \\
+\cref{lem:hinge} & \leancode{FiveRays} & \leancode{FiveRays.contact}, \leancode{FiveRays.joint} & Verified \\
+\cref{def:star} & \leancode{FiveRays} & \leancode{FiveRays.Rays} & Verified \\
+\cref{lem:cover} & \leancode{FiveRays} & \leancode{FiveRays.Rays.center}, \leancode{FiveRays.Rays.cover} & Verified \\
+\cref{lem:findstar} & \leancode{FiveRays} & \leancode{FiveRays.panel} & Verified \\
 \end{xltabular}
 \endgroup
 

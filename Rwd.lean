@@ -7,27 +7,17 @@ module
 
 public import Rwd.Basic
 public import Rwd.Conjecture
-public import Rwd.DepthTwo
 public import Rwd.Equivalences
-public import Rwd.HalfPlane
-public import Rwd.HighDepth
-public import Rwd.LowDepth
-public import Rwd.MainLie.Cycle
+public import Rwd.FiveRays
 public import Rwd.MainLie.Dissection
-public import Rwd.MainLie.DissectionSupport
 public import Rwd.MainLie.Main
-public import Rwd.MainLie.Polygon
-public import Rwd.MainLie.Ray
 public import Rwd.MainLie.Tree
-public import Rwd.SmallCases
 public import Rwd.Symmetries
 
 /-!
 # The Problem of the Randomly Walked Dog
 
 The planar maximum is `2 / (n - 1)` for every `n ≥ 3` (`Rwd.mainConjecture`).
-Positive cyclic dissections and maximal area in multilinear brackets prove
-the upper bound. The core contains the original audited formal statement and
-the sharp example. The separate maximizer-support modules supply half-plane,
-small-case, depth, and perturbation tools for studying equality.
+The maximizing lists are characterized by
+`Rwd.StepList.treatProb_eq_maximum_iff_hasMaximizingGeometry`.
 -/

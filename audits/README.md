@@ -1,6 +1,12 @@
 # Problem-Statement Formalization Audits
 
-Three independent audits of the Lean 4 problem statement and main conjecture ([Rwd/Basic.lean](../Rwd/Basic.lean), [Rwd/Conjecture.lean](../Rwd/Conjecture.lean), [Rwd/Equivalences.lean](../Rwd/Equivalences.lean), [Rwd/Symmetries.lean](../Rwd/Symmetries.lean)) against the informal problem in [README.md](../README.md#L5-L13) and [paper/rwd.tex](../paper/rwd.tex#L112-L477), performed on **2026-12-08** at revision `accf7ca`.
+Three independent audits of the Lean 4 problem statement and main conjecture ([Rwd/Basic.lean](https://github.com/yescallop/rwd/blob/accf7ca57b84948de1395dbfddf0807b97aadfb6/Rwd/Basic.lean), [Rwd/Conjecture.lean](https://github.com/yescallop/rwd/blob/accf7ca57b84948de1395dbfddf0807b97aadfb6/Rwd/Conjecture.lean), [Rwd/Equivalences.lean](https://github.com/yescallop/rwd/blob/accf7ca57b84948de1395dbfddf0807b97aadfb6/Rwd/Equivalences.lean), [Rwd/Symmetries.lean](https://github.com/yescallop/rwd/blob/accf7ca57b84948de1395dbfddf0807b97aadfb6/Rwd/Symmetries.lean)) against the informal problem in [README.md](https://github.com/yescallop/rwd/blob/accf7ca57b84948de1395dbfddf0807b97aadfb6/README.md#L5-L13) and [paper/rwd.tex](https://github.com/yescallop/rwd/blob/accf7ca57b84948de1395dbfddf0807b97aadfb6/paper/rwd.tex#L112-L512), performed on **2026-12-08** at revision `accf7ca`.
+
+## Scope of the Audits
+
+These reports concern the **problem statement at `accf7ca`**, not the later proofs of the bound or the classification of all maximizers. The individual reports are unchanged since `bec2ebe`. The findings and post-audit changes recorded below refer to those revisions. The informal wording and companion lemmas have since changed, so the original verdicts do **not** automatically transfer to this checkout.
+
+For the current [formalization status](../README.md#formalization-status), see [the step lists and walks](../Rwd/Basic.lean), [the conjecture](../Rwd/Conjecture.lean), and [both proofs](../Rwd/MainLie/Main.lean). Run `python3 scripts/check.py` at the repository root. Its separate [Lean comparison](../scripts/Reference.lean) checks the walk, event, probability, geometric conditions and both results against a later reference that already includes the classification. The proof library does not import this test.
 
 ## Individual Reports
 
@@ -24,15 +30,15 @@ Three independent audits of the Lean 4 problem statement and main conjecture ([R
 
 ## Validity & Invariance Conditions
 
-These verdicts remain valid on any later commit—**regardless of additions, refactors, or deletions in downstream proof modules** (e.g., `Rwd/DepthThree/`, `Rwd/ThreeRay/`, `Rwd/TwoThirds/`, `Rwd/ConicalTail/`, `Rwd/GiantStep/`, `Rwd/Fiber/`, `notes/`)—provided all four conditions below hold:
+The original carry-over test was conditional: these verdicts remain valid on a later commit—**regardless of additions, refactors, or deletions in downstream proof modules** (e.g., `Rwd/DepthThree/`, `Rwd/ThreeRay/`, `Rwd/TwoThirds/`, `Rwd/ConicalTail/`, `Rwd/GiantStep/`, `Rwd/Fiber/`, `notes/`)—provided all four conditions below hold:
 
 1. **Core formal statement files are unchanged** (or change only comments/proof bodies without altering definitions or theorem signatures):
-   - Minimal statement kernel: [Rwd/Basic.lean](../Rwd/Basic.lean), [Rwd/Conjecture.lean](../Rwd/Conjecture.lean)
-   - Companion equivalence chain imported by `Conjecture.lean`: [Rwd/Equivalences.lean](../Rwd/Equivalences.lean), [Rwd/Symmetries.lean](../Rwd/Symmetries.lean)
+   - Minimal statement kernel: [Rwd/Basic.lean](https://github.com/yescallop/rwd/blob/accf7ca57b84948de1395dbfddf0807b97aadfb6/Rwd/Basic.lean), [Rwd/Conjecture.lean](https://github.com/yescallop/rwd/blob/accf7ca57b84948de1395dbfddf0807b97aadfb6/Rwd/Conjecture.lean)
+   - Companion equivalence chain imported by `Conjecture.lean`: [Rwd/Equivalences.lean](https://github.com/yescallop/rwd/blob/accf7ca57b84948de1395dbfddf0807b97aadfb6/Rwd/Equivalences.lean), [Rwd/Symmetries.lean](https://github.com/yescallop/rwd/blob/accf7ca57b84948de1395dbfddf0807b97aadfb6/Rwd/Symmetries.lean)
 2. **Informal problem & conjecture text is unchanged**:
-   - [README.md](../README.md#L5-L13) (*Informal Problem* & *Conjecture*) and Sections 1–4 of [paper/rwd.tex](../paper/rwd.tex#L112-L477) (plus Table 1 if re-checking `\leanok` tags).
+   - [README.md](https://github.com/yescallop/rwd/blob/accf7ca57b84948de1395dbfddf0807b97aadfb6/README.md#L5-L13) (*Informal Problem* & *Conjecture*) and Sections 1–4 of [paper/rwd.tex](https://github.com/yescallop/rwd/blob/accf7ca57b84948de1395dbfddf0807b97aadfb6/paper/rwd.tex#L112-L512) (plus Table 1 if re-checking `\leanok` tags).
 3. **Toolchain and Mathlib pins are unchanged**:
-   - [lean-toolchain](../lean-toolchain) and [lake-manifest.json](../lake-manifest.json) (ensuring identical semantics for `Set.encard`, `Nat.card`, `sSup`, `Equiv.Perm`, and `Prod.norm`).
+   - [lean-toolchain](https://github.com/yescallop/rwd/blob/accf7ca57b84948de1395dbfddf0807b97aadfb6/lean-toolchain) and [lake-manifest.json](https://github.com/yescallop/rwd/blob/accf7ca57b84948de1395dbfddf0807b97aadfb6/lake-manifest.json) (ensuring identical semantics for `Set.encard`, `Nat.card`, `sSup`, `Equiv.Perm`, and `Prod.norm`).
 4. **Standard-axiom, sorry-free verification holds**:
    - Any theorem proving, refuting, or reducing `Rwd.MainConjecture` passes `python3 scripts/check.py` (zero `sorry`, zero warnings, and only `[propext, Classical.choice, Quot.sound]` in `#print axioms`).
 
@@ -81,6 +87,6 @@ Every auditor agreed that the informal story leaves a few choices implicit and t
 
 The non-blocking polish items surfaced across the three audits were subsequently applied on top of `accf7ca` **without modifying any definition body or theorem statement** in the `Rwd.MainConjecture` kernel (`Rwd/Basic.lean`, `Rwd/Conjecture.lean`):
 
-1. **Docstrings in [Rwd/Basic.lean](../Rwd/Basic.lean)**: Documented that `Rwd.Plane := ℝ × ℝ` inherits Mathlib's $\ell_\infty$ sup-norm while core definitions are norm-free, and qualified `Rwd.maxTreatProb`'s docstring for $n \ge 3$ vs. `n = 1`.
-2. **Same-direction collinear lemmas in [Rwd/Equivalences.lean](../Rwd/Equivalences.lean)**: Formalized `StepList.closedStepSeg_inter_of_pos_smul_adj` and `StepList.disjoint_halfOpenStepSeg_of_pos_smul_adj` so both halves of Remark 2.6 are Lean-verified.
-3. **Clarifications in [README.md](../README.md) and [paper/rwd.tex](../paper/rwd.tex)**: Added a brief formalization note under the verbatim informal quote in `README.md`, linked `audits/README.md`, refined §1(d) (*"compatible with simplicity"*) and Remark 2.4's scope, and synchronized `mainConjecture_iff_forall_le`, `mainConjecture_iff_conjecturedList`, and the Remark 2.6 lemmas across `\lean{...}`, Table 1, and `README.md`.
+1. **Docstrings in [Rwd/Basic.lean](https://github.com/yescallop/rwd/blob/bec2ebebbd3553db563de09657a6247380b29772/Rwd/Basic.lean)**: Documented that `Rwd.Plane := ℝ × ℝ` inherits Mathlib's $\ell_\infty$ sup-norm while core definitions are norm-free, and qualified `Rwd.maxTreatProb`'s docstring for $n \ge 3$ vs. `n = 1`.
+2. **Same-direction collinear lemmas in [Rwd/Equivalences.lean](https://github.com/yescallop/rwd/blob/bec2ebebbd3553db563de09657a6247380b29772/Rwd/Equivalences.lean)**: Formalized `StepList.closedStepSeg_inter_of_pos_smul_adj` and `StepList.disjoint_halfOpenStepSeg_of_pos_smul_adj` so both halves of Remark 2.6 are Lean-verified.
+3. **Clarifications in [README.md](https://github.com/yescallop/rwd/blob/bec2ebebbd3553db563de09657a6247380b29772/README.md) and [paper/rwd.tex](https://github.com/yescallop/rwd/blob/bec2ebebbd3553db563de09657a6247380b29772/paper/rwd.tex)**: Added a brief formalization note under the verbatim informal quote in `README.md`, linked `audits/README.md`, refined §1(d) (*"compatible with simplicity"*) and Remark 2.4's scope, and synchronized `mainConjecture_iff_forall_le`, `mainConjecture_iff_conjecturedList`, and the Remark 2.6 lemmas across `\lean{...}`, Table 1, and `README.md`.
